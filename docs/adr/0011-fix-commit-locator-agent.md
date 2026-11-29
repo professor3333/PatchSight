@@ -56,3 +56,15 @@ It builds no records until it meets both targets. A wrong commit becomes a recor
 The first evaluation on Kaggle (PatchSight `ccbf47a`) ran all 200 vulnerabilities, but GitHub refused the notebook's token: every tool call, and every tag listing behind the release comparisons, answered HTTP 401. The agent saw no repository and abstained on all 200. The run measures nothing about the agent, so it is not reported as a result; the evaluation is run again with a valid token.
 
 The pipeline let it run for hours because a 401 was handled like any other HTTP error: the tools turned it into an observation for the model. Now a refused token is an error of its own (`AuthError`) that the tools let through, `locator-agent-eval` asks GitHub whether it accepts the token before the first case, and the notebook does the same at setup for every mode that reads GitHub.
+
+## The second Kaggle run, 2026-11-29: stopped by the verifier
+
+The second run (PatchSight `9f3bf44`, a valid token) stopped after 1 hour 42 minutes of cases. The agent answered with a Weblate commit, and the verifier asked GitHub for the release comparison `weblate-5.11.4...weblate-5.12`. GitHub refused it with HTTP 422 ("Sorry, this diff is taking too long to generate"), and it refuses every page of that range too. The tools already turn such an error into an observation for the model, but the verifier let it through, which ended the evaluation. The notebook packages its zip only after the run, so the session's answers were lost too.
+
+Two changes follow, and one fix for a gap the same check exposed:
+
+- **A range GitHub cannot list discards the answer**, with the reason, and the run goes on. The verifier cannot confirm the commit is between the releases, so the answer cannot stand (rule 8).
+- **A long range is read in full.** GitHub's plain comparison lists only the newest 250 commits; 22 of the 174 comparisons in the local cache are longer, up to 1,989 commits. The verifier now pages through the older commits, 100 at a time, up to 3,000. Before, a correct fix in the older part of a long range was discarded.
+- **The notebook keeps a failed run's work.** When a long step fails, the steps after it are skipped and the zip is still written, with the failure in its `run-info.json`; `import-kaggle-run` says so. Adding the zip as input to the next run resumes from it.
+
+The heuristic baselines (E7) are unchanged: they read only the newest 250 commits of each range, as they did when they were measured.

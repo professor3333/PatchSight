@@ -27,7 +27,13 @@ from pydantic import BaseModel, ConfigDict
 from patchsight.pipeline.diffs.github import GitHubClient
 from patchsight.pipeline.http import HttpError, NotFoundError
 from patchsight.pipeline.ingest.aliases import AliasGroup
-from patchsight.pipeline.locator.baseline import Located, Variant, fixed_versions, locate
+from patchsight.pipeline.locator.baseline import (
+    Located,
+    Variant,
+    fixed_versions,
+    locate,
+    range_commits,
+)
 from patchsight.pipeline.pypi import PyPIClient
 from patchsight.pipeline.week1 import wilson
 
@@ -173,11 +179,9 @@ def run(
         located = locate(ids, advisories, case.package, github, pypi, variant)
         result = score(case, located)
         if result.outcome == "wrong" and located.repo and located.base and located.head:
-            # The same comparison the locator read, so it comes from the cache.
-            data = github.http.get_json(
-                f"/repos/{located.repo}/compare/{located.base}...{located.head}"
-            )
-            compared = [str(c["sha"]) for c in data.get("commits") or []]
+            # The same range the locator read, so it comes from the cache.
+            commits = range_commits(github, located.repo, located.base, located.head)
+            compared = [str(c["sha"]) for c in commits]
             inside = any(same_commit(c, t) for c in compared for t in case.truth)
             result = result.model_copy(update={"linked_in_range": inside})
         results.append(result)

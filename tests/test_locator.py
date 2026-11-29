@@ -10,7 +10,7 @@ from tenacity import wait_none
 
 from conftest import AdvisoryFactory
 from patchsight.pipeline.diffs.github import GitHubClient
-from patchsight.pipeline.locator import masked
+from patchsight.pipeline.locator import baseline, masked
 from patchsight.pipeline.locator.baseline import (
     Located,
     bracket,
@@ -59,7 +59,11 @@ def test_fixed_versions_come_from_the_ranges(make_advisory: AdvisoryFactory) -> 
     assert fixed_versions(advisory, "other") == []
 
 
-def _clients(tmp_path: Path, commits: list[dict[str, Any]]) -> tuple[GitHubClient, PyPIClient]:
+def _clients(
+    tmp_path: Path, commits: list[dict[str, Any]], shown: int | None = None
+) -> tuple[GitHubClient, PyPIClient]:
+    """``shown``: how many of the newest commits the plain comparison lists, as GitHub lists
+    only 250; pages of ``baseline.RANGE_PAGE`` then start from the oldest."""
     files = {
         FIX: [{"filename": "src/some_pkg/loader.py", "status": "modified"}],
         TEST_ONLY: [{"filename": "tests/test_loader.py", "status": "modified"}],
@@ -77,7 +81,12 @@ def _clients(tmp_path: Path, commits: list[dict[str, Any]]) -> tuple[GitHubClien
             names = ["v1.2", "v1.1", "v1.0", "nightly"]
             return httpx.Response(200, json=[{"name": n} for n in names])
         if path == "/repos/example/some-pkg/compare/v1.1...v1.2":
-            return httpx.Response(200, json={"commits": commits, "html_url": "x"})
+            listed = commits if shown is None else commits[-shown:]
+            if "page" in request.url.params:
+                size, page = int(request.url.params["per_page"]), int(request.url.params["page"])
+                listed = commits[(page - 1) * size : page * size]
+            return httpx.Response(200, json={
+                "commits": listed, "total_commits": len(commits), "html_url": "x"})  # fmt: skip
         if path.startswith("/repos/example/some-pkg/commits/"):
             sha = path.rsplit("/", 1)[-1]
             return httpx.Response(200, json={
@@ -111,6 +120,26 @@ def test_locate_takes_the_first_matching_commit_that_touches_python_source(
     assert found.requests > 0
     ranked = locate(["CVE-2099-0001"], [advisory], "some-pkg", github, pypi, "ranked")
     assert ranked.commit == FIX
+
+
+def test_a_range_longer_than_one_answer_is_read_in_full(
+    tmp_path: Path, make_advisory: AdvisoryFactory, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # The first matching commit is older than the newest ones the plain answer lists.
+    commits = [
+        _commit(FIX, "Fix path traversal (CVE-2099-0001)"),
+        _commit(OTHER, "Bump version"),
+        _commit(TEST_ONLY, "Fix flaky test"),
+    ]
+    monkeypatch.setattr(baseline, "RANGE_PAGE", 2)
+    github, pypi = _clients(tmp_path, commits, shown=2)
+    found = locate(["GHSA-0000-0000-0000"], [make_advisory()], "some-pkg", github, pypi)
+    assert (found.commit, found.compared) == (FIX, 3)
+    # A range longer than the pages read is not guessed at from part of it.
+    monkeypatch.setattr(baseline, "MAX_RANGE_PAGES", 1)
+    github, pypi = _clients(tmp_path / "again", commits, shown=2)
+    found = locate(["GHSA-0000-0000-0000"], [make_advisory()], "some-pkg", github, pypi)
+    assert (found.commit, found.reason) == (None, "comparison failed")
 
 
 def test_locate_abstains_when_nothing_matches(

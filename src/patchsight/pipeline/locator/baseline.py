@@ -33,6 +33,10 @@ Variant = Literal["baseline", "ranked"]
 VARIANTS: tuple[Variant, ...] = ("baseline", "ranked")
 MAX_TAG_PAGES = 10  # 1,000 tags: enough for every package in the sample
 MAX_VERIFIED = 5  # candidate commits verified per comparison before abstaining
+# GitHub's plain comparison lists only the newest 250 commits of a range; a longer one is
+# read page by page, oldest first, up to this many pages.
+RANGE_PAGE = 100
+MAX_RANGE_PAGES = 30
 _BASELINE = re.compile(r"cve-\d{4}-\d+|security|fix", re.IGNORECASE)
 _SECURITY = re.compile(r"cve-\d{4}-\d+|ghsa-|security|vulnerab|exploit|injection", re.IGNORECASE)
 _FIX = re.compile(r"\bfix", re.IGNORECASE)
@@ -129,6 +133,28 @@ def rank(message: str, ids: Iterable[str], variant: Variant) -> int | None:
     return None
 
 
+def range_commits(github: GitHubClient, repo: str, base: str, head: str) -> list[dict[str, Any]]:
+    """Every commit between two tags, oldest first. Raises ``HttpError`` when GitHub cannot
+    list the range in full: it refuses some large ones (HTTP 422), and one longer than
+    ``MAX_RANGE_PAGES`` pages is not read."""
+    path = f"/repos/{repo}/compare/{base}...{head}"
+    data = github.http.get_json(path)
+    commits: list[dict[str, Any]] = list(data.get("commits") or [])
+    total = int(data.get("total_commits") or len(commits))
+    if total <= len(commits):
+        return commits
+    pages = -(-total // RANGE_PAGE)
+    if pages > MAX_RANGE_PAGES:
+        raise HttpError(f"{path}: {total} commits, more than can be listed")
+    listed: list[dict[str, Any]] = []
+    for page in range(1, pages + 1):
+        answer = github.http.get_json(path, {"per_page": RANGE_PAGE, "page": page})
+        listed += answer.get("commits") or []
+    if len(listed) != total:
+        raise HttpError(f"{path}: listed {len(listed)} of {total} commits")
+    return listed
+
+
 def _touches_python_source(github: GitHubClient, repo: str, sha: str) -> bool:
     try:
         change = github.commit(repo, sha)
@@ -181,11 +207,10 @@ def locate(
                 continue
             base, head = pair
             try:
-                data = github.http.get_json(f"/repos/{repo}/compare/{base}...{head}")
+                commits = range_commits(github, repo, base, head)
             except (NotFoundError, HttpError):
                 reason = "comparison failed"
                 continue
-            commits = data.get("commits") or []
             ranked = sorted(
                 (
                     (r, i, str(c["sha"]))

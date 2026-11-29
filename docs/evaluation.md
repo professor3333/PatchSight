@@ -126,6 +126,7 @@ The table counts every night that extracted, so this result can change with each
   - Since 2026-11-27 the client sends no prompt over the provider's request limit. The prompt becomes a dead letter with no call and no quota spent, and the Kaggle roles, which have no such limit, can still take it.
   - That saves the quota the refusals used up (the 2026-11-26 run stopped at the daily cap with 4 vulnerabilities left), but it does not lower the rate.
   - Of the 3,505 backfill prompts, 25 (0.7%) are over the limit for the nightly role.
+  - **A prompt over the limit is now cut to fit instead** ([ADR 0013](adr/0013-llm-extraction-in-the-nightly.md#amendment-2026-11-29-a-prompt-over-the-request-limit-is-cut-to-fit)). Its advisory's details are cut first, then the diff it shows. All 25 fit, and no other prompt changes. 5 of the 6 dead letters were such prompts, and the 4 that could be asked again all got a valid answer, so the 6 would have been at most 1.
 - **A dead letter costs precision, never safety.** The record keeps every changed definition, with the failure named in its tier reason.
 - **Long answers are kept out.** Groq limits Qwen's output to 1,000 tokens a minute, so the nightly prompt holds at most 9 candidates, to keep answers under that ([ADR 0013](adr/0013-llm-extraction-in-the-nightly.md#amendment-2026-11-21-groqs-output-limit)).
 

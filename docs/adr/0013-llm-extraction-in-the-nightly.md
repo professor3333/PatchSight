@@ -62,3 +62,36 @@ The nightly kept its reports and trace but not its model answers, so a record it
 - **The answers are kept and imported.** The artifact holds the night's 29 answers: 25 vulnerabilities, 4 of them repaired. `fetch-nightly` added all 29 to the local cache.
 - **They replay exactly, where the prompt matches.** Of the 25 vulnerabilities, 12 rendered the same prompt locally and replayed with no model call, all 12 with the night's own outcome.
 - **The other 13 cannot replay against the pinned snapshot.** Their advisory text is new or has changed since the local OSV snapshot (2026-11-14), and the advisory text is part of the prompt, so the cache key differs. A shadow database therefore re-validates a nightly record only when its advisory reads the same in the shadow's snapshot as on its night; any other record keeps production's state, as before.
+
+## Amendment, 2026-11-29: a prompt over the request limit is cut to fit
+
+Since 2026-11-27 the client refuses to send a prompt over the provider's input limit for one request: Groq's 7,000 tokens. Such a prompt became a dead letter with no call made. That left the nightly's dead-letter rate at 4.4% (6 of 137 over 6 nights), against a target under 2%. 5 of those 6 were prompts over the limit. A prompt keeps its advisory whole and always keeps its first candidate, so an advisory with a long write-up, or one definition with hundreds of hunks, can pass any budget.
+
+**Decision.** A prompt above the provider's input limit is cut until it fits (`prompt.render`, with `LLMConfig.input_bounds`), and marked truncated.
+- **The size it is cut to:** at most the limit, less the output allowance and the repair note (5,600 tokens for Groq), so its repair round fits too.
+- **The order of the cut:**
+  1. The advisory's details are cut first, down to 2,000 characters at the least. Its summary stays whole, and a note says how much is not shown.
+  2. Then the lines shown per hunk are halved, down to 10.
+  3. Then the hunks shown per definition are halved, down to one. A definition then lists, and can cite, only the hunks it shows.
+  4. Then the lines go down to one.
+- **Candidates are still ranked against the whole advisory.** A shorter advisory leaves room under the budget, so a cut prompt can hold more candidates than before.
+- **A prompt within the limit renders exactly as before,** and so does every prompt for a role without such a limit, the Kaggle ones. Their cached answers, the regression set (0 differences) and `make reproduce` are unchanged.
+
+**Measured with 0 model calls,** on the 3,505 PyPI prompts as the nightly's extractor role renders them:
+- 25 were over the limit, and all 25 now fit, at 4,539 to 5,600 tokens. No other prompt changes.
+- 15 of the 25 had an advisory of 6,862 to 23,964 tokens, an exploit write-up larger than the whole limit.
+- 2, both docassemble from one fix, had a definition with 270 hunks (18,574 tokens even at one line a hunk). They go from 24,221 and 24,257 tokens to 4,569 and 4,575, and now hold 5 and 3 candidates instead of 1.
+
+**Checked live on 2026-11-29**, on the four that failed in the nightly and are in the pinned snapshot (both docassemble prompts, GHSA-vgf2-gvx8-xwc3 and GHSA-xvh5-g6gv-559v):
+- All four got a valid answer, 2 at the first call and 2 after one repair.
+- Each repair round fit under the limit.
+- The six calls cost 31,522 tokens.
+- Groq counted the largest cut prompt at 5,618 tokens, 18 more than our count, well within the 1,400 tokens of margin the repair allowance leaves.
+
+The nightly's fifth such dead letter, GHSA-v2wp-frmc-5q3v, is newer than the snapshot and could not be rendered offline. Groq refused it at 7,270 tokens, so it is cut by the same rule.
+
+**Consequences.**
+- **The nightly's 6 dead letters would have been at most 1:** GHSA-j8g8-j4j7-8j54. Groq refused both its requests, for a reason the trace does not keep; the evaluation page thinks the same size limit likely. One in 137 is 0.7%, under the target.
+- **The five records keep their failure note,** which keeps the nightly from trying the same model and prompt again (the backlog's rule). Their new answers have to be merged by hand.
+- **A cut prompt shows less of the advisory or the diff.** It is marked truncated, so it can never be high confidence, which is already the case for every published record (ADR 0008).
+

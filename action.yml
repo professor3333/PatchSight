@@ -68,6 +68,21 @@ runs:
         uv venv --quiet --python 3.12 "$VENV"
         uv pip install --quiet --python "$VENV/bin/python" "$ACTION_PATH"
 
+    - name: Name today's database cache
+      id: db-key
+      shell: bash
+      run: echo "key=patchsight-db-$(date -u +%Y-%m-%d)" >> "$GITHUB_OUTPUT"
+
+    # The database changes about once a day: restore the newest copy, so that `db update`
+    # downloads only when the published release differs (it compares SHA-256).
+    - name: Restore the database
+      id: db-restore
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ${{ runner.temp }}/patchsight-cache
+        key: ${{ steps.db-key.outputs.key }}
+        restore-keys: patchsight-db-
+
     - name: Scan
       id: scan
       shell: bash
@@ -107,6 +122,13 @@ runs:
         verdicts = ("CALLED", "IMPORTED_NOT_CALLED", "NOT_IMPORTED", "UNKNOWN")
         print(f"{len(results)} alerts: " + ", ".join(f"{v} {counts[v]}" for v in verdicts))
         PY
+
+    - name: Save the database
+      if: steps.db-restore.outputs.cache-hit != 'true'
+      uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ${{ runner.temp }}/patchsight-cache
+        key: ${{ steps.db-key.outputs.key }}
 
     - name: Upload to code scanning
       if: inputs.upload-sarif == 'true'

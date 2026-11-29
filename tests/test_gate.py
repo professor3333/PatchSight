@@ -130,7 +130,8 @@ def test_release_notes_carry_changes_gate_provenance_and_attribution(tmp_path: P
     db.write(path, records, {"GHSA-0001": "GHSA-0001", "GHSA-0002": "GHSA-0002"},
              {"db_version": "2026.11.18", "updated_from": "2026.11.17", "builder": "llm-v1",
               "code_commit": "abc", "snapshot_sha256": "def",
-              "import_names": json.dumps({"packages": 4, "with_names": 3})})  # fmt: skip
+              "import_names": json.dumps({"packages": 4, "with_names": 3}),
+              "callers": json.dumps({"records": 2, "with_callers": 1})})  # fmt: skip
     (tmp_path / "latest.json").write_text(json.dumps({
         "db_version": "2026.11.18", "schema_version": db.SCHEMA_VERSION, "url": "https://x/y.gz",
         "sha256": "f" * 64, "size": 1, "built_at": NOW.isoformat(), "records": 2,
@@ -154,6 +155,7 @@ def test_release_notes_carry_changes_gate_provenance_and_attribution(tmp_path: P
     assert "1 carried unchanged, 1 rebuilt, 0 new, 0 removed; 2 aliases added" in notes
     assert "## Release gate: passed" in notes
     assert "wheels on PyPI for 3 of 4 packages. The rest keep names derived" in notes
+    assert "- **Callers** for 1 of 2 records" in notes
     assert "IDs**" not in notes  # every vulnerability here has a record
     assert f"Asset SHA-256: `{'f' * 64}`" in notes
     assert "CC BY 4.0" in notes
@@ -247,3 +249,39 @@ def test_aliases_may_point_at_ledgered_vulnerabilities_without_records(tmp_path:
     finally:
         good.close()
         bad.close()
+
+
+def _callers(record: Record) -> db.Callers:
+    return db.Callers(
+        vulnerability=record.vulnerability, package=record.package,
+        symbols_digest=db.symbols_digest(record), version="1.0", filename="pkg-1.0.whl",
+        sha256="s" * 64, status="ok", seeds=1, seeds_found=1, graph_revision=5,
+        callers=(("pkg.api", "pkg.f0"),),
+    )  # fmt: skip
+
+
+def test_callers_of_an_unchanged_record_must_survive_a_rewrite(tmp_path: Path) -> None:
+    kept, changed = _record("GHSA-0001"), _record("GHSA-0002")
+    renamed = changed.model_copy(update={"entry_points": ("pkg.f0",)})  # re-extracted
+    keys = {r.vulnerability: r.vulnerability for r in (kept, changed)}
+    builds = [BuildEntry(vulnerability=k, input_hash="h", status="built") for k in keys]
+    names = [db.ImportNames(package="pkg", names=("pkg",), source="pkg-1.0.whl")]
+
+    def write(path: Path, records: list[Record], stored: list[db.Callers]) -> db.SymbolDatabase:
+        db.write(path, records, keys, {"db_version": path.stem}, builds=builds,
+                 import_names=names, callers=stored)  # fmt: skip
+        return db.SymbolDatabase(path)
+
+    previous = write(tmp_path / "old.sqlite", [kept, changed], [_callers(kept), _callers(changed)])
+    # The changed record may lose its callers; the unchanged one may not.
+    fine = write(tmp_path / "fine.sqlite", [kept, renamed], [_callers(kept)])
+    lost = write(tmp_path / "lost.sqlite", [kept, renamed], [])
+    try:
+        assert "callers_kept" not in _failed(gate.run(fine, previous))
+        report = gate.run(lost, previous)
+        assert _failed(report) == {"callers_kept"}
+        assert "GHSA-0001/pkg" in next(c.detail for c in report.checks if c.name == "callers_kept")
+        assert "GHSA-0002" not in next(c.detail for c in report.checks if not c.passed)
+    finally:
+        for opened in (previous, fine, lost):
+            opened.close()

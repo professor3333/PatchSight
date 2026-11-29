@@ -19,11 +19,14 @@ workflow then opens an issue with this report instead.
 * ``import_names``: every package with a record has import names read from its wheels (or
   a recorded reason why none could be read), and its records use them as import roots. A
   build that skipped ``import-names`` fails here.
+* ``callers_kept``: a record that had stored callers in the previous release, and still has
+  the symbols and entry points they were computed for, has them still (ADR 0017). A rewrite
+  that dropped the callers tables fails here.
 """
 
 from pydantic import BaseModel, ConfigDict
 
-from patchsight.db import SymbolDatabase
+from patchsight.db import SymbolDatabase, symbols_digest
 from patchsight.pipeline.build_db import MAX_SYMBOLS
 from patchsight.pipeline.llm_records import PUBLISH_HIGH
 
@@ -172,6 +175,22 @@ def run(candidate: SymbolDatabase, previous: SymbolDatabase) -> GateReport:
             + (f"; records not using them: {_sample(stale)}" if stale else ""),
         )
     )
+    old_callers, new_callers = previous.callers(), candidate.callers()
+    current = {(r.vulnerability, r.package): r for rs in records.values() for r in rs}
+    dropped = sorted(
+        f"{v}/{p}" for (v, p), c in old_callers.items()
+        if (v, p) in current and c.symbols_digest == symbols_digest(current[(v, p)])
+        and (v, p) not in new_callers
+    )  # fmt: skip
+    with_callers = sum(1 for c in new_callers.values() if c.callers)
+    detail = (
+        f"{with_callers} records have stored callers ({len(new_callers)} entries)"
+        if old_callers or new_callers
+        else "neither release stores callers"
+    )
+    if dropped:
+        detail += f"; dropped although unchanged: {_sample(dropped)}"
+    checks.append(Check(name="callers_kept", passed=not dropped, detail=detail))
     return GateReport(
         candidate_version=candidate.meta.get("db_version", "?"),
         previous_version=previous.meta.get("db_version", "?"),

@@ -9,7 +9,8 @@
 * **Actions** are strict-schema JSON, not native tool calls (ADR 0011): one client and
   schema for every provider, no tool outside the list, and every step cached by its request.
 * **Verifier:** an answer stands only if the commit exists, sits between the last vulnerable
-  and the first fixed tag, and touches non-test Python source. Otherwise it is discarded.
+  and the first fixed tag, and touches non-test Python source. Otherwise it is discarded,
+  and so is an answer whose range GitHub cannot list in full: it cannot be checked.
 * **State** is the plain list of messages. Responses are cached, so a run replays exactly.
 
 Everything the tools return is untrusted (advisory text, commit messages, code) and goes
@@ -39,6 +40,10 @@ SCHEMA_NAME = "patchsight_locator_step"
 MAX_STEPS = 8
 MAX_COMMITS_SHOWN = 60
 MAX_PATCH_LINES = 40
+# GitHub's plain comparison lists only the newest 250 commits of a range. The verifier pages
+# through the rest, oldest first, up to this many pages; a longer range cannot be checked.
+COMPARE_PAGE = 100
+MAX_COMPARE_PAGES = 30
 # A new observation gets at most this many tokens; older ones are shortened to KEEP_LINES
 # lines when the conversation would exceed the role's prompt budget.
 MAX_OBSERVATION_TOKENS = 1_000
@@ -226,19 +231,53 @@ class Tools:
         except (NotFoundError, HttpError):
             return None, "discarded: the commit does not exist"
         full = change.commits[0]
-        between = False
-        for compared_repo, base, head in self.task.comparisons:
-            if compared_repo != name:
-                continue
-            data = self.github.http.get_json(f"/repos/{name}/compare/{base}...{head}")
-            if any(str(c["sha"]) == full for c in data.get("commits") or []):
-                between = True
-                break
+        between, unread = self._between(name, full)
+        if not between and unread:
+            return None, (
+                f"discarded: GitHub cannot list every commit in {unread}, so whether it is "
+                "between the last vulnerable and the first fixed release cannot be checked"
+            )
         if not between:
             return None, "discarded: not between the last vulnerable and the first fixed release"
         if not any(classify_path(f.filename) == "python" for f in change.files):
             return None, "discarded: touches no non-test Python source"
         return full, "verified"
+
+    def _between(self, repo: str, full: str) -> tuple[bool, str | None]:
+        """Whether the commit is in one of the task's ranges for the repository; if not, the
+        first range GitHub could not list in full. It refuses some outright (HTTP 422: "this
+        diff is taking too long to generate"), and lists only the newest 250 commits of a
+        range unless asked page by page."""
+        unread = None
+        for compared_repo, base, head in self.task.comparisons:
+            if compared_repo != repo:
+                continue
+            path = f"/repos/{repo}/compare/{base}...{head}"
+            try:
+                data = self.github.http.get_json(path)
+            except AuthError:
+                raise
+            except HttpError:
+                unread = unread or f"{base}...{head}"
+                continue
+            commits = data.get("commits") or []
+            if any(str(c["sha"]) == full for c in commits):
+                return True, None
+            older = int(data.get("total_commits") or 0) - len(commits)
+            pages = -(-older // COMPARE_PAGE) if older > 0 else 0
+            for page in range(1, min(pages, MAX_COMPARE_PAGES) + 1):
+                try:
+                    data = self.github.http.get_json(path, {"per_page": COMPARE_PAGE, "page": page})
+                except AuthError:
+                    raise
+                except HttpError:
+                    unread = unread or f"{base}...{head}"
+                    continue
+                if any(str(c["sha"]) == full for c in data.get("commits") or []):
+                    return True, None
+            if pages > MAX_COMPARE_PAGES:
+                unread = unread or f"{base}...{head}"
+        return False, unread
 
 
 class AgentRun(BaseModel):

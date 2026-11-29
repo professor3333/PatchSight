@@ -24,7 +24,11 @@ OTHER = "a" * 40  # in the range, tests only
 OUTSIDE = "c" * 40  # exists, but not between the tags
 
 
-def _github(tmp_path: Path, message: str = "Fix path traversal") -> tuple[GitHubClient, PyPIClient]:
+def _github(
+    tmp_path: Path, message: str = "Fix path traversal", compare: str = "listed"
+) -> tuple[GitHubClient, PyPIClient]:
+    """``compare``: how GitHub answers the release comparison: ``listed`` in one answer,
+    ``long`` with the fix only on an older page, ``refused`` with HTTP 422."""
     commits = {
         FIX: (message, [{"filename": "src/some_pkg/loader.py", "status": "modified",
                          "additions": 2, "deletions": 1, "patch": "@@ -1 +1 @@\n-a\n+b"}]),
@@ -42,11 +46,26 @@ def _github(tmp_path: Path, message: str = "Fix path traversal") -> tuple[GitHub
         if path == "/repos/example/some-pkg/tags":
             return httpx.Response(200, json=[{"name": n} for n in ("v1.2", "v1.1", "v1.0")])
         if path == "/repos/example/some-pkg/compare/v1.1...v1.2":
-            return httpx.Response(200, json={"html_url": "x", "commits": [
-                {"sha": sha, "commit": {"message": commits[sha][0],
-                                        "author": {"date": "2026-01-02T00:00:00Z"}}}
-                for sha in (OTHER, FIX)
-            ]})  # fmt: skip
+            if compare == "refused":
+                return httpx.Response(
+                    422,
+                    json={
+                        "message": "Server Error: Sorry, this diff is taking too long to generate."
+                    },
+                )
+            listed = {"listed": (OTHER, FIX), "long": (OTHER,)}[compare]
+            if compare == "long" and "page" in request.url.params:
+                # 251 commits; the plain answer holds the newest 250, pages start oldest.
+                page = int(request.url.params["page"])
+                listed = (FIX,) if page == 1 else ()
+            return httpx.Response(200, json={
+                "html_url": "x", "total_commits": 251 if compare == "long" else 2,
+                "commits": [
+                    {"sha": sha, "commit": {"message": commits[sha][0],
+                                            "author": {"date": "2026-01-02T00:00:00Z"}}}
+                    for sha in listed
+                ],
+            })  # fmt: skip
         if path == "/search/commits":
             return httpx.Response(200, json={"items": [
                 {"sha": FIX, "commit": {"message": commits[FIX][0]}}]})  # fmt: skip
@@ -141,6 +160,31 @@ def test_the_verifier_discards_an_answer_it_cannot_confirm(
     run, _ = agent.locate(task, llm, MODEL, TEMPLATE, github)
     assert (run.outcome, run.commit) == ("discarded", None)
     assert why in run.reason
+
+
+def test_the_verifier_pages_through_a_range_longer_than_one_answer(
+    tmp_path: Path, make_advisory: AdvisoryFactory
+) -> None:
+    task, github = _task(tmp_path, make_advisory, compare="long")
+    llm, _ = _model(tmp_path, [_act("answer", repo="example/some-pkg", sha=FIX)])
+    run, _ = agent.locate(task, llm, MODEL, TEMPLATE, github)
+    assert (run.outcome, run.commit, run.reason) == ("found", FIX, "verified")
+
+
+def test_a_range_github_cannot_list_discards_the_answer_and_the_run_goes_on(
+    tmp_path: Path, make_advisory: AdvisoryFactory
+) -> None:
+    # GitHub refuses to compare some large ranges (HTTP 422). The answer cannot be checked,
+    # so it is discarded, with the reason; it is not an error that ends the evaluation.
+    task, github = _task(tmp_path, make_advisory, compare="refused")
+    llm, messages = _model(tmp_path, [
+        _act("compare_tags", repo="example/some-pkg", base="v1.1", head="v1.2"),
+        _act("answer", repo="example/some-pkg", sha=FIX),
+    ])  # fmt: skip
+    run, messages = agent.locate(task, llm, MODEL, TEMPLATE, github)
+    assert "error:" in messages[3]["content"]  # the tool told the model, as before
+    assert (run.outcome, run.commit) == ("discarded", None)
+    assert "cannot list every commit in v1.1...v1.2" in run.reason
 
 
 def test_other_repositories_are_refused(tmp_path: Path, make_advisory: AdvisoryFactory) -> None:

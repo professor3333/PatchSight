@@ -3397,10 +3397,20 @@ def regression_freeze_command(
     ),
     prompt: Annotated[Path, typer.Option(help="Prompt template.")] = Path("prompts/extract_v1.md"),
     cache: Annotated[Path, typer.Option(help="Cache root (HTTP and LLM).")] = Path(".cache"),
+    keep_cases: Annotated[
+        bool,
+        typer.Option(
+            "--keep-cases",
+            help="Keep the frozen set's vulnerabilities and strata, and pin their output again "
+            "from runs under a deliberately changed configuration.",
+        ),
+    ] = False,
 ) -> None:
     """Freeze the PyPI regression set from finished runs, offline, from the caches only.
 
-    Each case's replay must reproduce the run's own outcome, or nothing is written."""
+    Each case's replay must reproduce the run's own outcome, or nothing is written. With
+    ``--keep-cases``, the cases are the frozen set's own: a change that gives some runs new
+    entry points would otherwise move them between strata and so redraw the sample."""
     from patchsight.eval.safety import lenient_match
     from patchsight.pipeline import llm_records, pypi_extract
     from patchsight.pipeline.benchmarks import pypi_regression as regression
@@ -3410,7 +3420,13 @@ def regression_freeze_command(
     from patchsight.pipeline.extract.prompt import render
 
     outcomes = {k: v for source in sources for k, v in llm_records.load(root / source).items()}
-    chosen = regression.select(outcomes, size, seed)
+    if keep_cases:
+        frozen = regression.load(root / regression.FROZEN)
+        chosen, seed = regression.kept(frozen), frozen.seed
+        if missing := sorted(k for k, _ in chosen if k not in outcomes):
+            raise typer.BadParameter(f"no run of {', '.join(missing)} in the sources")
+    else:
+        chosen = regression.select(outcomes, size, seed)
     manifest, dump = _load_verified(root)
     by_id, groups = _github_fix_groups(dump, ",".join(k for k, _ in chosen), None, 0)
     by_key = {g.key: g for g in groups}

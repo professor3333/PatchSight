@@ -221,6 +221,12 @@ def select(outcomes: Mapping[str, PyPIExtraction], size: int, seed: int) -> list
     return sorted(chosen)
 
 
+def kept(regression: RegressionSet) -> list[tuple[str, str]]:
+    """The set's own ``(vulnerability, stratum)`` pairs, as ``select`` chose them, for
+    pinning the same cases again after a deliberate change to the loop's output."""
+    return sorted((c.vulnerability, c.stratum) for c in regression.cases)
+
+
 def save(regression: RegressionSet, path: Path) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(regression.model_dump_json(indent=1) + "\n", "utf-8")

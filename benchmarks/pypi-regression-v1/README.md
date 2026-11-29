@@ -28,7 +28,10 @@ several packages or commits, and 20 ordinary answers.
 No source code is included. The file's SHA-256 is pinned in
 `src/patchsight/pipeline/benchmarks/pypi_regression.py` and in `manifests/eval-sets.json`:
 re-freezing changes both on purpose (`eval-sets --repin pypi-regression-v1`), in a commit that
-says why.
+says why. A deliberate change to what the loop outputs, such as a validation setting, is
+re-pinned with `regression-freeze --keep-cases` from runs made under the new configuration:
+the cases stay the same, because new entry points would move some runs to another stratum and
+redraw the sample.
 
 ## What it does not check
 

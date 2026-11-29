@@ -128,6 +128,20 @@ def test_the_selection_takes_rare_outcomes_first_and_is_seeded() -> None:
     assert ("GHSA-cut", "ok, truncated") in chosen
     assert chosen == regression.select(runs, size=10, seed=3)
     assert chosen != regression.select(runs, size=10, seed=4)
+    # New entry points move a run to another stratum, which redraws the sample...
+    runs["GHSA-03"] = runs["GHSA-03"].model_copy(update={"entry_points": ("p.f",)})
+    assert regression.select(runs, size=10, seed=3) != chosen
+
+
+def test_a_re_pin_keeps_the_frozen_cases() -> None:
+    # ...so a deliberate change re-pins the frozen set's own cases instead (--keep-cases).
+    path = REPO / regression.FROZEN
+    if not path.exists():
+        pytest.skip("the regression set is not frozen yet")
+    frozen = regression.load(path)
+    kept = regression.kept(frozen)
+    assert len(kept) == 50
+    assert kept == sorted((c.vulnerability, c.stratum) for c in frozen.cases)
 
 
 def test_a_file_that_is_not_the_pinned_set_is_refused(tmp_path: Path) -> None:

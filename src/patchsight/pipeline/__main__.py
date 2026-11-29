@@ -1341,6 +1341,12 @@ def import_kaggle_run_command(
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_bytes(bundle.read(member))
     typer.echo(f"imported {responses} cached responses; run files in {inbox.relative_to(root)}")
+    info = inbox / "run-info.json"
+    if info.exists() and (failed := json.loads(info.read_text("utf-8")).get("failed")):
+        typer.echo(
+            f"note: the run failed ({failed}). It holds what it finished: fix the cause, then "
+            "add this zip as input to the next run to resume."
+        )
 
 
 def _fix_groups(

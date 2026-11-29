@@ -35,6 +35,19 @@ def test_import_places_responses_in_cache_and_the_rest_in_the_inbox(tmp_path: Pa
     # The run's usage ledger never overwrites this machine's ledger.
     assert not (tmp_path / ".cache/llm/usage/model.jsonl").exists()
     assert (inbox / ".cache/llm/usage/model.jsonl").exists()
+    assert "the run failed" not in result.output
+
+
+def test_import_of_a_failed_run_says_so_and_keeps_what_it_finished(tmp_path: Path) -> None:
+    # The notebook packages a run whose long step failed, so its answers can resume it.
+    archive = _bundle(tmp_path / "run.zip", {
+        ".cache/llm/ab/abcd.json": '{"content": "{}"}',
+        "run-info.json": '{"failed": "locator-agent-eval exited with status 1"}',
+    })  # fmt: skip
+    result = CliRunner().invoke(app, ["import-kaggle-run", str(archive), "--root", str(tmp_path)])
+    assert result.exit_code == 0, result.output
+    assert (tmp_path / ".cache/llm/ab/abcd.json").exists()
+    assert "the run failed (locator-agent-eval exited with status 1)" in result.output
 
 
 @pytest.mark.parametrize(

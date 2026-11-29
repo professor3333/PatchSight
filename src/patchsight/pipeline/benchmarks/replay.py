@@ -115,6 +115,7 @@ def export(
             recorder, model, template, advisories[report.id], inputs, known, budget, counter,
             config.budget.max_hunk_lines, limit, candidate_order=config.budget.candidate_order,
             retry_candidates=config.retry_candidate_limit(role),
+            input_limit=config.input_bounds(role),
         )  # fmt: skip
         # A retried prompt replays as the one that was answered: the cut prompt, with the
         # answers given to it.

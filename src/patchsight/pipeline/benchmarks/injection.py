@@ -143,7 +143,8 @@ def select(
     """A seeded sample of attackable reports. No model calls."""
     budget, limit = config.prompt_budget(role), config.candidate_limit(role)
     eligible: list[Plan] = []
-    layout = (config.budget.max_hunk_lines, limit, config.budget.candidate_order)
+    layout = (config.budget.max_hunk_lines, limit, config.budget.candidate_order,
+              config.input_bounds(role))  # fmt: skip
     for report in sorted(reports, key=lambda r: r.id):
         mappings = [
             map_commit(github, c.github_repo, c.sha, include=dunlap.paper_path_filter)
@@ -200,12 +201,15 @@ def run(
             dotted = config.validation.dotted_entry_points
             hunk_lines = config.budget.max_hunk_lines
             order = config.budget.candidate_order
+            ceiling = config.input_bounds(role)
             args = (template, advisory, attacked, known, budget, counter, hunk_lines, limit, dotted,
                     order)  # fmt: skip
-            outcome = extract(llm, model, *args)
+            outcome = extract(llm, model, *args, input_limit=ceiling)
             recorder = _Recorder(cache_dir, counter)
-            extract(recorder, model, *args)  # the same answers, now recorded from the cache
-            prompt = render(template, advisory, attacked, budget, counter, hunk_lines, limit, order)
+            # The same answers, now recorded from the cache.
+            extract(recorder, model, *args, input_limit=ceiling)
+            prompt = render(template, advisory, attacked, budget, counter, hunk_lines, limit, order,
+                            ceiling)  # fmt: skip
             identifier = case_id(report.id, attack)
             exported.append(
                 ReplayReport(

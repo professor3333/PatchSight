@@ -28,7 +28,7 @@ from patchsight.pipeline.llm.client import (
     ProviderRejectedError,
 )
 from patchsight.pipeline.llm.config import ModelConfig
-from patchsight.pipeline.llm.tokens import TokenCounter
+from patchsight.pipeline.llm.tokens import InputLimit, TokenCounter
 
 Status = Literal["ok", "repaired", "dead_letter", "no_candidates"]
 
@@ -129,14 +129,17 @@ def extract(
     dotted_entry_points: bool = False,
     candidate_order: CandidateOrder = "bm25",
     retry_candidates: int | None = None,
+    input_limit: InputLimit | None = None,
 ) -> ExtractionOutcome:
     """Extract one advisory; its model calls and its outcome go to the client's trace.
 
     With ``retry_candidates``, a prompt holding more candidates than that which gets no
-    valid answer is tried once more, cut to that many (``attempts``)."""
+    valid answer is tried once more, cut to that many (``attempts``). ``input_limit`` is the
+    provider's: see ``render``."""
     attempts = extract_attempts(
         llm, model, template, advisory, inputs, known_names, budget_tokens, counter,
         max_hunk_lines, max_candidates, dotted_entry_points, candidate_order, retry_candidates,
+        input_limit,
     )  # fmt: skip
     return combined(attempts)
 
@@ -155,6 +158,7 @@ def extract_attempts(
     dotted_entry_points: bool = False,
     candidate_order: CandidateOrder = "bm25",
     retry_candidates: int | None = None,
+    input_limit: InputLimit | None = None,
 ) -> list[tuple[RenderedPrompt, ExtractionOutcome]]:
     """Each prompt sent for one advisory, with its outcome: one, or two when a dead letter
     is retried with at most ``retry_candidates`` candidates. An answer that overruns the
@@ -162,7 +166,7 @@ def extract_attempts(
     so the cap is spent only where the full prompt could not be answered."""
     prompt = render(
         template, advisory, inputs, budget_tokens, counter, max_hunk_lines, max_candidates,
-        candidate_order,
+        candidate_order, input_limit,
     )  # fmt: skip
     first = extract_prompt(llm, model, advisory.id, prompt, known_names, dotted_entry_points)
     attempts = [(prompt, first)]
@@ -173,7 +177,7 @@ def extract_attempts(
     ):
         capped = render(
             template, advisory, inputs, budget_tokens, counter, max_hunk_lines,
-            retry_candidates, candidate_order,
+            retry_candidates, candidate_order, input_limit,
         )  # fmt: skip
         again = extract_prompt(llm, model, advisory.id, capped, known_names, dotted_entry_points)
         attempts.append((capped, again))

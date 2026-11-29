@@ -665,6 +665,7 @@ def topup_plan_command(
                     c.budget.max_hunk_lines,
                     c.candidate_limit(role),
                     c.budget.candidate_order,
+                    c.input_bounds(role),
                 )
                 for c in configs
             ]
@@ -3430,6 +3431,7 @@ def regression_freeze_command(
                 template, pypi_extract.advisory_text(group, by_id), inputs,
                 llm_config.prompt_budget(role), counter, llm_config.budget.max_hunk_lines,
                 llm_config.candidate_limit(role), llm_config.budget.candidate_order,
+                llm_config.input_bounds(role),
             )  # fmt: skip
             recorder = _Recorder(root / cache / "llm", counter)
             extract_prompt(recorder, model, key, rendered, known,

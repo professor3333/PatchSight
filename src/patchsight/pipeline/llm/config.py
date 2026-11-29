@@ -6,7 +6,10 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, model_validator
 
-from patchsight.pipeline.llm.tokens import TokenizerConfig
+from patchsight.pipeline.llm.tokens import InputLimit, TokenizerConfig
+
+# The note a repair round adds to the prompt and the failed answer, in tokens at most.
+REPAIR_NOTE = 400
 
 
 class ProviderConfig(BaseModel):
@@ -92,14 +95,24 @@ class LLMConfig(BaseModel):
         """
         model = self.models[role]
         provider = self.providers[model.provider]
-        repair_note = 400
-        limits = [
-            self.budget.max_prompt_tokens,
-            provider.tokens_per_minute - 2 * model.max_output_tokens - repair_note,
-        ]
+        limits = [self.budget.max_prompt_tokens, self._repair_fits(role)]
         if provider.input_tokens_per_minute is not None:
-            limits.append(provider.input_tokens_per_minute - model.max_output_tokens - repair_note)
+            limits.append(provider.input_tokens_per_minute - model.max_output_tokens - REPAIR_NOTE)
         return max(0, min(limits))
+
+    def _repair_fits(self, role: str) -> int:
+        model = self.models[role]
+        provider = self.providers[model.provider]
+        return provider.tokens_per_minute - 2 * model.max_output_tokens - REPAIR_NOTE
+
+    def input_bounds(self, role: str) -> InputLimit | None:
+        """For a provider with a request input limit: the limit, and the size a prompt over
+        it is cut to, so that its repair round fits as well. None without a limit."""
+        limit = self.input_limit(role)
+        if limit is None:
+            return None
+        repair = limit - self.models[role].max_output_tokens - REPAIR_NOTE
+        return InputLimit(refused_above=limit, cut_to=max(1, min(repair, self._repair_fits(role))))
 
     def input_limit(self, role: str) -> int | None:
         """The most input tokens the role's provider accepts in one request, or None.

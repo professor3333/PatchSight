@@ -31,9 +31,9 @@ from patchsight.pipeline.extract.prompt import AdvisoryText, PromptTemplate, Ren
 from patchsight.pipeline.http import CacheMissError
 from patchsight.pipeline.ingest.aliases import AliasGroup
 from patchsight.pipeline.ingest.osv import Advisory
-from patchsight.pipeline.llm.client import LLMClient, ResponseNotCachedError, input_tokens
+from patchsight.pipeline.llm.client import LLMClient, ResponseNotCachedError
 from patchsight.pipeline.llm.config import LLMConfig
-from patchsight.pipeline.llm.tokens import TokenCounter
+from patchsight.pipeline.llm.tokens import TokenCounter, input_tokens
 from patchsight.pipeline.pypi import PyPIClient
 
 PYTHON_KINDS = frozenset({"function", "method", "class"})
@@ -117,7 +117,7 @@ def plan_vulnerability(
     full = render(template, advisory, inputs, 10**9, counter, lines)
     sent = render(
         template, advisory, inputs, config.prompt_budget(role), counter, lines,
-        config.candidate_limit(role), config.budget.candidate_order,
+        config.candidate_limit(role), config.budget.candidate_order, config.input_bounds(role),
     )  # fmt: skip
     return PromptPlan(
         vulnerability=group.key,
@@ -155,7 +155,7 @@ def rendered_prompts(
     def sent(c: LLMConfig) -> RenderedPrompt:
         return render(
             template, advisory, inputs, c.prompt_budget(role), counter, c.budget.max_hunk_lines,
-            c.candidate_limit(role), c.budget.candidate_order,
+            c.candidate_limit(role), c.budget.candidate_order, c.input_bounds(role),
         )  # fmt: skip
 
     return [sent(c) for c in configs]
@@ -286,6 +286,7 @@ def extract_vulnerability(
             config.prompt_budget(role), counter, config.budget.max_hunk_lines,
             config.candidate_limit(role), config.validation.dotted_entry_points,
             config.budget.candidate_order, config.retry_candidate_limit(role),
+            config.input_bounds(role),
         )  # fmt: skip
     except ResponseNotCachedError:
         return "not_cached"  # cache-only replay of a run made elsewhere: never a model call

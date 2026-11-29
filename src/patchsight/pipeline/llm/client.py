@@ -14,14 +14,14 @@ import os
 import re
 import time
 from collections import deque
-from collections.abc import Callable, Sequence
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any, Literal, cast
 
 from pydantic import BaseModel, ConfigDict
 
 from patchsight.pipeline.llm.config import LLMConfig
-from patchsight.pipeline.llm.tokens import CharEstimate, TokenCounter
+from patchsight.pipeline.llm.tokens import CharEstimate, TokenCounter, input_tokens
 from patchsight.pipeline.trace import Tracer
 
 _ACCOUNT_ID = re.compile(r"\b(org|user|proj|acct)_[A-Za-z0-9]{6,}")
@@ -59,11 +59,6 @@ class PromptTooLargeError(ProviderRejectedError):
 
 
 TOO_LARGE = "too_large"  # the traced outcome of a request refused here, before sending
-
-
-def input_tokens(counter: TokenCounter, messages: Sequence[dict[str, str]]) -> int:
-    """A request's input tokens as the client counts them, for its limits and the plan."""
-    return counter.count("".join(m["content"] for m in messages))
 
 
 class LLMRequest(BaseModel):

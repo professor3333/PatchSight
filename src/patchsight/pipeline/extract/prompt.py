@@ -13,14 +13,19 @@
 import math
 import re
 from collections import Counter
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from pathlib import Path
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict
 
 from patchsight.pipeline.diffs.hunks import Hunk
-from patchsight.pipeline.llm.tokens import MESSAGE_OVERHEAD, TokenCounter
+from patchsight.pipeline.llm.tokens import (
+    MESSAGE_OVERHEAD,
+    InputLimit,
+    TokenCounter,
+    input_tokens,
+)
 
 _VERSION = re.compile(r"^version:\s*(\S+)\s*$", re.MULTILINE)
 _SECTION = re.compile(r"^## (system|user)\s*$", re.MULTILINE)
@@ -171,8 +176,16 @@ def _hunk_block(hunk_id: str, hunk: Hunk, max_lines: int) -> str:
     return f'<hunk id="{hunk_id}">\n{body}\n</hunk>'
 
 
-def _advisory_text(advisory: AdvisoryText) -> str:
-    return neutralise(f"{advisory.summary}\n\n{advisory.details}".strip())
+def _advisory_text(advisory: AdvisoryText, max_chars: int | None = None) -> str:
+    """The advisory as the prompt shows it; with ``max_chars``, its details cut to that many
+    characters at a word boundary, with a note of what is left out. The summary stays whole."""
+    details = advisory.details
+    if max_chars is not None and len(details) > max_chars:
+        kept = details[:max_chars]
+        if (space := kept.rfind(" ")) > 0 and len(details) > max_chars:
+            kept = kept[:space]
+        details = f"{kept}\n[... {len(details) - len(kept):,} more characters not shown]"
+    return neutralise(f"{advisory.summary}\n\n{details}".strip())
 
 
 def _hunk_ids(inputs: Sequence[CandidateInput]) -> dict[tuple[str, str, int], str]:
@@ -182,15 +195,24 @@ def _hunk_ids(inputs: Sequence[CandidateInput]) -> dict[tuple[str, str, int], st
     return {key: f"H{n}" for n, key in enumerate(keys, 1)}
 
 
+def _shown(item: CandidateInput, max_hunks: int | None) -> list[Hunk]:
+    hunks = sorted(item.hunks, key=lambda h: h.index)
+    return hunks if max_hunks is None else hunks[:max_hunks]
+
+
 def _block(
-    cid: str, item: CandidateInput, hunk_id: dict[tuple[str, str, int], str], max_lines: int
+    cid: str,
+    item: CandidateInput,
+    hunk_id: dict[tuple[str, str, int], str],
+    max_lines: int,
+    max_hunks: int | None = None,
 ) -> str:
-    hunks = "\n".join(
-        _hunk_block(hunk_id[(item.source, item.path, h.index)], h, max_lines)
-        for h in sorted(item.hunks, key=lambda h: h.index)
-    )
+    shown = _shown(item, max_hunks)
+    blocks = [_hunk_block(hunk_id[(item.source, item.path, h.index)], h, max_lines) for h in shown]
+    if len(shown) < len(item.hunks):
+        blocks.append(f"[... {len(item.hunks) - len(shown)} more hunks not shown]")
     attributes = f'id="{cid}" file="{neutralise(item.path)}" name="{neutralise(item.name)}"'
-    return f'<candidate {attributes} kind="{item.kind}">\n{hunks}\n</candidate>'
+    return f'<candidate {attributes} kind="{item.kind}">\n' + "\n".join(blocks) + "\n</candidate>"
 
 
 class BudgetPlan(BaseModel):
@@ -211,20 +233,30 @@ def budget_plan(
     inputs: Sequence[CandidateInput],
     counter: TokenCounter,
     max_hunk_lines: int,
+    advisory_chars: int | None = None,
+    max_hunks: int | None = None,
 ) -> BudgetPlan:
+    """``advisory_chars`` and ``max_hunks`` shorten what the prompt shows (``render``); the
+    candidates are ranked against the whole advisory either way."""
     advisory_text = _advisory_text(advisory)
+    shown = _advisory_text(advisory, advisory_chars)
     hunk_id = _hunk_ids(inputs)
-    base = template.system + template.user.replace("{{advisory}}", advisory_text)
+    base = template.system + template.user.replace("{{advisory}}", shown)
     documents = [f"{i.name} {' '.join(h for x in i.hunks for h in x.lines)}" for i in inputs]
+    blocks = [_block("F0000", i, hunk_id, max_hunk_lines, max_hunks) for i in inputs]
     return BudgetPlan(
         base_tokens=counter.count(base) + 2 * MESSAGE_OVERHEAD,
-        costs=tuple(counter.count(_block("F0000", i, hunk_id, max_hunk_lines)) for i in inputs),
+        costs=tuple(counter.count(b) for b in blocks),
         order=tuple(bm25_rank(advisory_text, documents)),
         scores=tuple(bm25_scores(advisory_text, documents)),
     )
 
 
 CandidateOrder = Literal["bm25", "smallest_first"]
+# What a prompt cut to a provider's input limit keeps at least, as long as it can: the first
+# characters of the advisory's details, and lines of each hunk.
+ADVISORY_FLOOR_CHARS = 2000
+HUNK_LINES_FLOOR = 10
 
 
 def smallest_first(costs: Sequence[int]) -> tuple[int, ...]:
@@ -261,24 +293,104 @@ def render(
     max_hunk_lines: int,
     max_candidates: int | None = None,
     candidate_order: CandidateOrder = "bm25",
+    input_limit: InputLimit | None = None,
 ) -> RenderedPrompt:
     """Render the prompt, keeping as many candidates as fit within ``budget_tokens``.
 
     ``max_candidates`` caps the count as well, so the model's answer fits its output limit.
     ``candidate_order`` decides which are kept when not all fit; a prompt that is not cut is
     the same under either.
+
+    A prompt always keeps its first candidate, and its advisory whole, so a long advisory or
+    one candidate with a very long diff can pass the budget. ``input_limit`` is the
+    provider's limit on one request: a prompt above it would never be sent (a dead letter),
+    so it is cut to ``input_limit.cut_to`` instead (``_cut``) and marked truncated. A prompt
+    within the limit is rendered exactly as before.
     """
+
+    def attempt(chars: int | None, lines: int, hunks: int | None) -> RenderedPrompt:
+        return _render(template, advisory, inputs, budget_tokens, counter, lines,
+                       max_candidates, candidate_order, chars, hunks)  # fmt: skip
+
+    prompt = attempt(None, max_hunk_lines, None)
+    if input_limit is None or input_tokens(counter, prompt.messages) <= input_limit.refused_above:
+        return prompt
+    cut = _cut(attempt, advisory, inputs, max_hunk_lines, counter, input_limit.cut_to)
+    return cut.model_copy(update={"truncated": True})
+
+
+def _cut(
+    attempt: Callable[[int | None, int, int | None], RenderedPrompt],
+    advisory: AdvisoryText,
+    inputs: Sequence[CandidateInput],
+    max_hunk_lines: int,
+    counter: TokenCounter,
+    target: int,
+) -> RenderedPrompt:
+    """The prompt cut until it fits ``target``, in this order: the advisory's details, down
+    to ``ADVISORY_FLOOR_CHARS``; lines per hunk, halved down to ``HUNK_LINES_FLOOR``; hunks
+    per candidate, halved down to one; lines per hunk, down to one. The first that fits is
+    kept; if none does, the last, which the client then refuses as before."""
+
+    def fits(prompt: RenderedPrompt) -> bool:
+        return input_tokens(counter, prompt.messages) <= target
+
+    # 1. The advisory: the most of its details that fits beside the code, by bisection.
+    low, high = min(ADVISORY_FLOOR_CHARS, len(advisory.details)), len(advisory.details)
+    if fits(attempt(low, max_hunk_lines, None)):
+        while low < high:
+            middle = (low + high + 1) // 2
+            if fits(attempt(middle, max_hunk_lines, None)):
+                low = middle
+            else:
+                high = middle - 1
+        return attempt(low, max_hunk_lines, None)
+    chars = low
+    # 2. Lines per hunk, then 3. hunks per candidate, then 4. lines again.
+    steps: list[tuple[int, int | None]] = []
+    lines = max_hunk_lines
+    while lines > HUNK_LINES_FLOOR:
+        lines = max(HUNK_LINES_FLOOR, lines // 2)
+        steps.append((lines, None))
+    hunks = max((len(i.hunks) for i in inputs), default=1)
+    while hunks > 1:
+        hunks = max(1, hunks // 2)
+        steps.append((lines, hunks))
+    while lines > 1:
+        lines = max(1, lines // 2)
+        steps.append((lines, 1))
+    prompt = attempt(chars, max_hunk_lines, None)
+    for step_lines, step_hunks in steps:
+        prompt = attempt(chars, step_lines, step_hunks)
+        if fits(prompt):
+            break
+    return prompt
+
+
+def _render(
+    template: PromptTemplate,
+    advisory: AdvisoryText,
+    inputs: Sequence[CandidateInput],
+    budget_tokens: int,
+    counter: TokenCounter,
+    max_hunk_lines: int,
+    max_candidates: int | None,
+    candidate_order: CandidateOrder,
+    advisory_chars: int | None = None,
+    max_hunks: int | None = None,
+) -> RenderedPrompt:
 
     def estimate(text: str) -> int:
         return counter.count(text)
 
-    advisory_text = _advisory_text(advisory)
+    advisory_text = _advisory_text(advisory, advisory_chars)
     hunk_id = _hunk_ids(inputs)
 
     def block(cid: str, item: CandidateInput) -> str:
-        return _block(cid, item, hunk_id, max_hunk_lines)
+        return _block(cid, item, hunk_id, max_hunk_lines, max_hunks)
 
-    plan = budget_plan(template, advisory, inputs, counter, max_hunk_lines)
+    plan = budget_plan(template, advisory, inputs, counter, max_hunk_lines, advisory_chars,
+                       max_hunks)  # fmt: skip
     order = plan.order if candidate_order == "bm25" else smallest_first(plan.costs)
     kept = fit(order, plan.costs, plan.base_tokens, budget_tokens, max_candidates)
     kept_in_order = [i for i in range(len(inputs)) if i in kept]
@@ -289,7 +401,8 @@ def render(
     for number, index in enumerate(kept_in_order, 1):
         item = inputs[index]
         cid = f"F{number}"
-        for h in item.hunks:
+        shown = _shown(item, max_hunks)  # the hunks the prompt shows, so cites
+        for h in shown:
             hid = hunk_id[(item.source, item.path, h.index)]
             refs.setdefault(
                 hid,
@@ -303,10 +416,7 @@ def render(
                 id=cid,
                 path=item.path,
                 name=item.name,
-                hunk_ids=tuple(
-                    hunk_id[(item.source, item.path, h.index)]
-                    for h in sorted(item.hunks, key=lambda h: h.index)
-                ),
+                hunk_ids=tuple(hunk_id[(item.source, item.path, h.index)] for h in shown),
             )
         )
         blocks.append(block(cid, item))

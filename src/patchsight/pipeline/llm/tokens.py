@@ -10,6 +10,7 @@ unless its SHA-256 matches the pin.
 """
 
 import hashlib
+from collections.abc import Sequence
 from pathlib import Path
 from typing import Protocol
 
@@ -72,3 +73,19 @@ def count_messages(
     counter: TokenCounter, messages: list[dict[str, str]] | tuple[dict[str, str], ...]
 ) -> int:
     return sum(counter.count(m["content"]) + MESSAGE_OVERHEAD for m in messages)
+
+
+def input_tokens(counter: TokenCounter, messages: Sequence[dict[str, str]]) -> int:
+    """A request's input tokens as the client counts them, for its limits, the plan and
+    the prompt's fit to a provider's input limit."""
+    return counter.count("".join(m["content"] for m in messages))
+
+
+class InputLimit(BaseModel):
+    """A provider's limit on one request's input: a prompt above ``refused_above`` is never
+    sent, so ``render`` cuts it to ``cut_to``, small enough for its repair round too."""
+
+    model_config = ConfigDict(frozen=True)
+
+    refused_above: int
+    cut_to: int

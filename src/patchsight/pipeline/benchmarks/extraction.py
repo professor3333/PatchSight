@@ -146,6 +146,7 @@ def run(
             config.validation.dotted_entry_points,
             config.budget.candidate_order,
             config.retry_candidate_limit(role),
+            config.input_bounds(role),
         )
         outcomes.append(outcome)
         truth[report.id] = set(report.symbols)

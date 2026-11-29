@@ -13,8 +13,8 @@ from patchsight.pipeline.extract.extractor import extract
 from patchsight.pipeline.extract.schema import response_schema
 from patchsight.pipeline.extract.validate import ValidationFailedError, validate
 from patchsight.pipeline.llm.client import LLMClient, LLMRequest, RateLimiter
-from patchsight.pipeline.llm.config import ModelConfig
-from patchsight.pipeline.llm.tokens import CharEstimate
+from patchsight.pipeline.llm.config import ModelConfig, load_config
+from patchsight.pipeline.llm.tokens import CharEstimate, InputLimit, input_tokens
 
 ROOT = Path(__file__).resolve().parents[1]
 TEMPLATE = prompts.load_template(ROOT / "prompts" / "extract_v1.md")
@@ -447,3 +447,71 @@ def test_the_shipped_config_keeps_bm25_until_the_switch_on() -> None:
     assert load_config(ROOT / "configs" / "llm.toml").budget.candidate_order == "bm25"
     experiment = ROOT / "configs" / "experiments" / "llm-smallest-first.toml"
     assert load_config(experiment).budget.candidate_order == "smallest_first"
+
+
+COUNTER = CharEstimate(3.0)
+
+
+def _size(prompt: prompts.RenderedPrompt) -> int:
+    return input_tokens(COUNTER, prompt.messages)
+
+
+# A provider's input limit: a prompt above it would never be sent. Set from this template's
+# own size, so the tests do not depend on its wording.
+NORMAL = _size(prompts.render(TEMPLATE, ADVISORY, INPUTS, 5000, COUNTER, 80))
+LIMIT = InputLimit(refused_above=NORMAL + 1200, cut_to=NORMAL + 1000)
+
+
+def test_a_prompt_within_the_input_limit_is_rendered_as_before() -> None:
+    plain = prompts.render(TEMPLATE, ADVISORY, INPUTS, 5000, COUNTER, 80)
+    assert prompts.render(TEMPLATE, ADVISORY, INPUTS, 5000, COUNTER, 80, input_limit=LIMIT) == plain
+
+
+def test_a_long_advisory_is_cut_to_fit_and_keeps_its_summary() -> None:
+    long = ADVISORY.model_copy(update={"details": "Step by step. " * 1500})
+    plain = prompts.render(TEMPLATE, long, INPUTS, 5000, COUNTER, 80)
+    assert _size(plain) > LIMIT.refused_above
+    cut = prompts.render(TEMPLATE, long, INPUTS, 5000, COUNTER, 80, input_limit=LIMIT)
+    assert _size(cut) <= LIMIT.cut_to
+    assert cut.truncated
+    user = cut.messages[1]["content"]
+    assert ADVISORY.summary in user
+    assert "more characters not shown]" in user
+    # The code it had, and more: with a shorter advisory, more candidates fit the budget.
+    assert [c.name for c in plain.candidates] == ["ParseHeader"]
+    assert [c.name for c in cut.candidates] == ["ParseHeader", "helper", "FormatDocs"]
+    # As much of the advisory as fits: a little more would not.
+    shown = user.count("Step by step.")
+    assert 0 < shown < 1500
+
+
+def test_a_definition_with_many_hunks_shows_the_first_and_cites_only_those() -> None:
+    many = prompts.CandidateInput(
+        path="h/big.go", name="Big", kind="function",
+        hunks=tuple(_hunk(i, f"+line {i} " + "x" * 40) for i in range(60)),
+    )  # fmt: skip
+    plain = prompts.render(TEMPLATE, ADVISORY, [many], 5000, COUNTER, 80)
+    assert _size(plain) > LIMIT.refused_above
+    cut = prompts.render(TEMPLATE, ADVISORY, [many], 5000, COUNTER, 80, input_limit=LIMIT)
+    assert _size(cut) <= LIMIT.cut_to
+    assert cut.truncated
+    (candidate,) = cut.candidates
+    assert 0 < len(candidate.hunk_ids) < 60
+    assert set(cut.hunk_ids) == set(candidate.hunk_ids) == {r.id for r in cut.hunks}
+    assert "more hunks not shown]" in cut.messages[1]["content"]
+    # An answer citing a hunk the prompt does not show fails validation.
+    hidden = f"H{len(candidate.hunk_ids) + 1}"
+    answer = json.dumps({"items": [{"candidate_id": "F1", "is_vulnerable": True,
+                                    "rationale": "x", "evidence_hunk_ids": [hidden]}],
+                         "public_entry_points": []})  # fmt: skip
+    with pytest.raises(ValidationFailedError):
+        validate(answer, cut, {"Big"})
+
+
+def test_the_config_cuts_to_a_size_whose_repair_round_fits() -> None:
+    config = load_config(ROOT / "configs" / "llm.toml")
+    bounds = config.input_bounds("extractor")
+    # Groq: 7,000 input tokens a request; the repair round adds the 1,000-token answer and a
+    # 400-token note, so a cut prompt is at most 5,600.
+    assert bounds == InputLimit(refused_above=7000, cut_to=5600)
+    assert config.input_bounds("kaggle_extractor") is None  # self-hosted: no such limit

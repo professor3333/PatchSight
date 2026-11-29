@@ -2,7 +2,7 @@
  "name": "pypi-regression-v1",
  "model": "ggml-org/Qwen3.8-27B-GGUF@c1869413:Q4_K_M",
  "prompt_version": "extract-v1",
- "source": "data/interim/pypi-extract-kaggle_extractor-shard1of4.jsonl, data/interim/pypi-extract-kaggle_extractor-shard2of4.jsonl, data/interim/pypi-extract-kaggle_extractor-shard3of4.jsonl",
+ "source": "data/interim/pypi-extract-dotted-promotion-kaggle_extractor-shard1of4.jsonl, data/interim/pypi-extract-dotted-promotion-kaggle_extractor-shard2of4.jsonl, data/interim/pypi-extract-dotted-promotion-kaggle_extractor-shard3of4.jsonl",
  "seed": 20261120,
  "strata": {
   "dead_letter": 5,
@@ -2994,7 +2994,9 @@
      "webob.request.BaseRequest.relative_url",
      "webob.response.Response._make_location_absolute"
     ],
-    "entry_points": [],
+    "entry_points": [
+     "webob.exc._HTTPMove"
+    ],
     "evidence": [
      {
       "qualified_name": "webob.exc._HTTPMove.__call__",
@@ -3055,7 +3057,9 @@
        "webob.util._split_uri_reference",
        "webob.util.urljoin"
       ],
-      "entry_points": [],
+      "entry_points": [
+       "webob.exc._HTTPMove"
+      ],
       "evidence": [
        "webob.exc._HTTPMove.__call__",
        "webob.request.BaseRequest.relative_url",

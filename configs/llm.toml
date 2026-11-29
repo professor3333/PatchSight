@@ -83,3 +83,9 @@ max_hunk_lines = 80
 repo = "Qwen/Qwen3.8-27B"
 revision = "37561816e66b5b9153b1b64c10968c18c1e6f4a0"
 sha256 = "0997f410c57a1f4e53b09e4be8f4a172d90edd9564368fb0847030937229b9f3"
+
+[validation]
+# #53 (experiment E6): an entry point that matches no definition exactly but exactly one on a
+# dotted boundary is kept as that definition's name (Go holdout: no high-confidence miss).
+# Promoted through shadow-then-promote (docs/experiments.md, "Dotted entry points alone").
+dotted_entry_points = true

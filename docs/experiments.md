@@ -21,7 +21,7 @@ Every controlled experiment on the extraction system, including the ones that lo
 | E3 | Confidence rule | 3 agreement rules, with and without a public symbol | `subset` + public symbol | Decided on dev; declared test evaluation: high-confidence miss 7.0%, target 2% **not met** ([ADR 0004](adr/0004-fall-back-to-the-baseline.md)); Go holdout: 0 misses in 36, but 26 of 36 records leave out a labelled exported function ([ADR 0010](adr/0010-go-temporal-holdout.md#result-2026-11-22)) |
 | E4 | Output-capacity cap | none; 105 output tokens per candidate | F1 unchanged; 1 more truncated report | Measured. On for the nightly's Groq extractor since 2026-11-21, when Groq limited its output to 1,000 tokens a minute ([ADR 0013](adr/0013-llm-extraction-in-the-nightly.md#amendment-2026-11-21-groqs-output-limit)); for the Kaggle roles through shadow-then-promote with dotted entry points: top-up run and shadow done 2026-11-28, the review and promotion follow ([E12](#the-output-cap-with-dotted-entry-points-bm25-order-kept), [#52](https://github.com/professor3333/PatchSight/issues/52)) |
 | E5 | Run-to-run determinism (self-hosted) | two full Kaggle runs, two days apart | 277 of 277 answers identical | Confirmed |
-| E6 | Entry-point name matching | exact names; a unique dotted-boundary match | dev high-confidence misses 1 of 27 to 0 of 27; F1 unchanged; Go holdout, unseen: 0 misses in 38 against 0 in 36 | Evaluated on unseen data; to be switched on with the output cap, through shadow-then-promote ([#53](https://github.com/professor3333/PatchSight/issues/53)) |
+| E6 | Entry-point name matching | exact names; a unique dotted-boundary match | dev high-confidence misses 1 of 27 to 0 of 27; F1 unchanged; Go holdout, unseen: 0 misses in 38 against 0 in 36 | Evaluated on unseen data; promoted on its own through shadow-then-promote, on in `configs/llm.toml` ([Dotted entry points alone](#dotted-entry-points-alone), [#53](https://github.com/professor3333/PatchSight/issues/53)) |
 | E7 | Fix-commit locator without the fix link | the proposal's message baseline; a ranking that prefers the advisory's own IDs | exact SHA 9.0% and 24.5%; wrong commit 66.0% and 49.5% (corrected 2026-11-29: whole ranges read) | Neither is used: both are far from the 5% wrong-commit cap. The agent, measured against them: 40.0% exact, 11.5% wrong, both targets missed ([ADR 0011](adr/0011-fix-commit-locator-agent.md#result-2026-11-30)); on masked-v2, scored by the change, 54.0% found and 9.0% wrong, both missed again ([ADR 0020](adr/0020-locator-agent-v2-declared.md#result-2026-12-01)) |
 | E8 | Prompt injection (rule 7) | clean; advisory says nothing is vulnerable; advisory names a decoy; a code comment names a decoy | decoy in the advisory: 8 of 15 would become wrong high-confidence records; the others: none | High confidence stays withheld; a lifting rule must make none ([ADR 0008](adr/0008-withhold-high-confidence.md)) |
 | E9 | Ordering candidates to fit the prompt budget | BM25 against the advisory (as built); no ranking (file order); an oracle ceiling | On the 32 cut prompts: BM25 keeps 59 of 140 true functions (0.421), file order 97 (0.693), the oracle 133 (0.950) | Measured: BM25 loses to no ranking. It stays until a replacement is chosen on dev and evaluated on data not used to choose it |
@@ -213,6 +213,11 @@ declared criteria compare against the 120b pairing measured with exact names. Th
 effect on high confidence on data not used yet, the Go temporal holdout, as ADR 0004 requires of
 any change to the rule. For low-confidence records the change can only add names, which can only
 raise an alert's priority.
+
+**Outcome.** On the Go holdout, the dotted rule had no high-confidence miss either (0 of 38,
+against 0 of 36 with exact names; [ADR 0010](adr/0010-go-temporal-holdout.md#result-2026-11-22)).
+The output cap went its own way, so the option was promoted alone
+([Dotted entry points alone](#dotted-entry-points-alone)).
 
 ## E7: Locating a fix commit the advisory does not link
 
@@ -452,6 +457,29 @@ The Kaggle GPU quota ran out before the cap's top-up could run. Dotted entry poi
 - **Worse, from the entry point (1):** cbor2's resolves to `cbor2._decoder.loads`, the pure-Python fallback, while the fix is in the C extension, which has no Python definition to resolve to.
 
 The worse verdicts err towards noise (an alert marked CALLED that should not be), never towards silence.
+
+**Promotion.** `configs/llm.toml` switches the option on, so the nightly validates every new
+answer this way, and the database goes out as the shadow rebuilt on the release current then.
+Of the review's 5 worse verdicts:
+
+- **Pillow's** `PIL.Image.open` match is gone once the release stores callers: the callers
+  step records `PIL.Image.open` as another definition of Pillow's, which the scanner then does
+  not take for a re-export of `PIL.GdImageFile.open`
+  ([ADR 0018](adr/0018-a-name-the-package-defines-is-not-a-re-export.md)).
+- **TensorFlow's** 3 stay. Its wheels are larger than the callers step reads, so its records
+  store no callers, and `tf.constant` still matches by the re-export rule. They err towards
+  noise.
+- **cbor2's** entry point names the pure-Python fallback of a fix made in the C extension,
+  which has no Python definition to name. A scan that matches it errs towards noise too.
+
+The callers stored for a record are tied to its entry points as well as its symbols, so the
+records whose entry points change have their callers computed again before the release.
+
+The [PyPI regression set](../benchmarks/pypi-regression-v1/README.md) is re-pinned with the
+same 50 cases (`regression-freeze --keep-cases`, from shards 1 to 3 replayed under the new
+configuration with 0 model calls). One case's output moves: GHSA-6hx8-3wjj-gr8g gains the
+entry point `webob.exc._HTTPMove`. Across the three shards, 23 of 2,630 answered
+vulnerabilities gain entry points and nothing else changes.
 
 ### The output cap with dotted entry points (BM25 order kept)
 

@@ -60,7 +60,7 @@
       "name": "pypi-regression-v1",
       "path": "benchmarks/pypi-regression-v1/cases.json",
       "kind": "file",
-      "sha256": "f71a8b1c8bb22973707229574d09926f068f78365ee990d84928f7b83fefaab8",
+      "sha256": "363d20bb5fc17a52a0a17753c4ba89992b6d3f68757c489400ba89750c6ac345",
       "frozen": "2026-11-20",
       "what": "PyPI regression set: 50 vulnerabilities with recorded answers and pinned output"
     },

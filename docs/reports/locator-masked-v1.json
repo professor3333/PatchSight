@@ -8,31 +8,31 @@
       "variant": "baseline",
       "cases": 200,
       "exact": 18,
-      "wrong": 128,
-      "abstained": 54,
+      "wrong": 132,
+      "abstained": 50,
       "abstain_reasons": {
         "no tag for a fixed version": 24,
-        "no matching commit touches Python source": 22,
+        "no matching commit touches Python source": 17,
         "no commit message matches": 7,
-        "comparison failed": 1
+        "comparison failed": 2
       },
-      "wrong_linked_in_range": 98,
-      "median_requests": 7.0
+      "wrong_linked_in_range": 107,
+      "median_requests": 7.5
     },
     {
       "variant": "ranked",
       "cases": 200,
-      "exact": 50,
-      "wrong": 94,
-      "abstained": 56,
+      "exact": 49,
+      "wrong": 99,
+      "abstained": 52,
       "abstain_reasons": {
         "no tag for a fixed version": 24,
-        "no matching commit touches Python source": 23,
+        "no matching commit touches Python source": 18,
         "no commit message matches": 8,
-        "comparison failed": 1
+        "comparison failed": 2
       },
-      "wrong_linked_in_range": 64,
-      "median_requests": 7.0
+      "wrong_linked_in_range": 73,
+      "median_requests": 7.5
     }
   ],
   "results": {
@@ -372,12 +372,12 @@
         "package": "transformers",
         "located": {
           "repo": "huggingface/transformers",
-          "commit": "2f9e21f5c58e73bf612228a3f9680fd2cf54f33d",
+          "commit": "564fde14f1553c1b0e7890fbcec85b86c762d8c3",
           "reason": "baseline match",
           "base": "v4.57.6",
           "head": "v5.0.0",
-          "compared": 250,
-          "requests": 8
+          "compared": 1286,
+          "requests": 22
         },
         "outcome": "wrong",
         "linked_in_range": true
@@ -432,15 +432,15 @@
         "package": "pillow",
         "located": {
           "repo": "python-pillow/pillow",
-          "commit": null,
-          "reason": "no matching commit touches Python source",
-          "base": null,
-          "head": null,
-          "compared": 0,
-          "requests": 10
+          "commit": "e44c10c8d28937af8625996b9cc84ab045780554",
+          "reason": "baseline match",
+          "base": "12.3.0",
+          "head": "13.0.0",
+          "compared": 609,
+          "requests": 16
         },
-        "outcome": "abstained",
-        "linked_in_range": null
+        "outcome": "wrong",
+        "linked_in_range": true
       },
       {
         "vulnerability": "GHSA-47wv-vhj2-g66m",
@@ -582,15 +582,15 @@
         "package": "pillow",
         "located": {
           "repo": "python-pillow/pillow",
-          "commit": null,
-          "reason": "no matching commit touches Python source",
-          "base": null,
-          "head": null,
-          "compared": 0,
-          "requests": 10
+          "commit": "e44c10c8d28937af8625996b9cc84ab045780554",
+          "reason": "baseline match",
+          "base": "12.3.0",
+          "head": "13.0.0",
+          "compared": 609,
+          "requests": 16
         },
-        "outcome": "abstained",
-        "linked_in_range": null
+        "outcome": "wrong",
+        "linked_in_range": true
       },
       {
         "vulnerability": "GHSA-vq8p-m3wm-gv5f",
@@ -642,15 +642,15 @@
         "package": "pillow",
         "located": {
           "repo": "python-pillow/pillow",
-          "commit": null,
-          "reason": "no matching commit touches Python source",
-          "base": null,
-          "head": null,
-          "compared": 0,
-          "requests": 10
+          "commit": "e44c10c8d28937af8625996b9cc84ab045780554",
+          "reason": "baseline match",
+          "base": "12.3.0",
+          "head": "13.0.0",
+          "compared": 609,
+          "requests": 16
         },
-        "outcome": "abstained",
-        "linked_in_range": null
+        "outcome": "wrong",
+        "linked_in_range": true
       },
       {
         "vulnerability": "GHSA-3h9f-r86x-qvjx",
@@ -867,12 +867,12 @@
         "package": "scikit-learn",
         "located": {
           "repo": "scikit-learn/scikit-learn",
-          "commit": "846b0fd1d8700c99a75561f60551d034dcb46acd",
+          "commit": "b8d783d2b648fc1f194370d8a9bf22bcc00bf138",
           "reason": "baseline match",
           "base": "1.4.2",
           "head": "1.5.0",
-          "compared": 250,
-          "requests": 7
+          "compared": 554,
+          "requests": 12
         },
         "outcome": "wrong",
         "linked_in_range": true
@@ -1047,12 +1047,12 @@
         "package": "django",
         "located": {
           "repo": "django/django",
-          "commit": "908bdea482d0a5af7a4c9d38ae52ed876d30cbe4",
+          "commit": "dbf8b93c527733fb5e3ea101a67bd94db745888e",
           "reason": "baseline match",
           "base": "1.6.11",
           "head": "1.7b4",
-          "compared": 250,
-          "requests": 10
+          "compared": 2625,
+          "requests": 37
         },
         "outcome": "wrong",
         "linked_in_range": false
@@ -1112,7 +1112,7 @@
           "base": null,
           "head": null,
           "compared": 0,
-          "requests": 9
+          "requests": 14
         },
         "outcome": "abstained",
         "linked_in_range": null
@@ -1527,12 +1527,12 @@
         "package": "pillow",
         "located": {
           "repo": "python-pillow/pillow",
-          "commit": "480f6819b592d7f07b9a9a52a7656c10bbe07442",
+          "commit": "0488a2761ac3ccc6cc65f910a8254b0e0677b0c9",
           "reason": "baseline match",
           "base": "8.1.2",
           "head": "8.2.0",
-          "compared": 250,
-          "requests": 9
+          "compared": 451,
+          "requests": 14
         },
         "outcome": "wrong",
         "linked_in_range": true
@@ -1557,12 +1557,12 @@
         "package": "django",
         "located": {
           "repo": "django/django",
-          "commit": "a4b80e242162a7d6ac2337a2a621a82027c549b7",
+          "commit": "d60b96d98881b47c845125e82269ea6a9b268fbb",
           "reason": "baseline match",
           "base": "1.8.19",
           "head": "1.9rc2",
-          "compared": 250,
-          "requests": 10
+          "compared": 1843,
+          "requests": 31
         },
         "outcome": "wrong",
         "linked_in_range": true
@@ -1587,15 +1587,15 @@
         "package": "pillow",
         "located": {
           "repo": "python-pillow/pillow",
-          "commit": null,
-          "reason": "no matching commit touches Python source",
-          "base": null,
-          "head": null,
-          "compared": 0,
-          "requests": 10
+          "commit": "e44c10c8d28937af8625996b9cc84ab045780554",
+          "reason": "baseline match",
+          "base": "12.3.0",
+          "head": "13.0.0",
+          "compared": 609,
+          "requests": 16
         },
-        "outcome": "abstained",
-        "linked_in_range": null
+        "outcome": "wrong",
+        "linked_in_range": true
       },
       {
         "vulnerability": "GHSA-q2x7-8rv6-6q7h",
@@ -1617,12 +1617,12 @@
         "package": "aiohttp",
         "located": {
           "repo": "aio-libs/aiohttp",
-          "commit": "9a09d1b2fefd47d18af02989cfa0b88871a0081c",
+          "commit": "13a43e1b17975e621d7921d16045f701289188fa",
           "reason": "baseline match",
           "base": "v3.7.4.post0",
           "head": "v3.8.0",
-          "compared": 250,
-          "requests": 8
+          "compared": 343,
+          "requests": 14
         },
         "outcome": "wrong",
         "linked_in_range": true
@@ -1662,12 +1662,12 @@
         "package": "vllm",
         "located": {
           "repo": "vllm-project/vllm",
-          "commit": "299ebd094a9cea1a16077dc2a4419192b85a777c",
+          "commit": "a02cfccbc6187344325e364f09f6d8c33c4b253b",
           "reason": "baseline match",
           "base": "v0.28.0",
           "head": "v0.29.0",
-          "compared": 250,
-          "requests": 7
+          "compared": 607,
+          "requests": 14
         },
         "outcome": "wrong",
         "linked_in_range": true
@@ -1947,15 +1947,15 @@
         "package": "pillow",
         "located": {
           "repo": "python-pillow/pillow",
-          "commit": null,
-          "reason": "no matching commit touches Python source",
-          "base": null,
-          "head": null,
-          "compared": 0,
-          "requests": 10
+          "commit": "e44c10c8d28937af8625996b9cc84ab045780554",
+          "reason": "baseline match",
+          "base": "12.3.0",
+          "head": "13.0.0",
+          "compared": 609,
+          "requests": 16
         },
-        "outcome": "abstained",
-        "linked_in_range": null
+        "outcome": "wrong",
+        "linked_in_range": true
       },
       {
         "vulnerability": "GHSA-r82c-j4mq-5xfw",
@@ -2097,15 +2097,15 @@
         "package": "paddlepaddle",
         "located": {
           "repo": "paddlepaddle/paddle",
-          "commit": "5694736111d39cf6ba9b4083ff9c1417b5b6aa03",
-          "reason": "baseline match",
-          "base": "v2.4.2",
-          "head": "v2.5.0",
-          "compared": 250,
-          "requests": 7
+          "commit": null,
+          "reason": "comparison failed",
+          "base": null,
+          "head": null,
+          "compared": 0,
+          "requests": 4
         },
-        "outcome": "wrong",
-        "linked_in_range": false
+        "outcome": "abstained",
+        "linked_in_range": null
       },
       {
         "vulnerability": "GHSA-r6v9-p59m-gj2p",
@@ -2247,12 +2247,12 @@
         "package": "openssl-encrypt",
         "located": {
           "repo": "jahlives/openssl_encrypt",
-          "commit": "3d25c67614ca608814fc72ac24b68e9f830d3249",
+          "commit": "42e419ba05a960210026da376a7a6a7ccdfdc246",
           "reason": "baseline match",
           "base": "v1.3.6",
           "head": "v1.4.0",
-          "compared": 250,
-          "requests": 5
+          "compared": 494,
+          "requests": 10
         },
         "outcome": "wrong",
         "linked_in_range": true
@@ -2322,12 +2322,12 @@
         "package": "django",
         "located": {
           "repo": "django/django",
-          "commit": "31c833f113caa85bcaa14673b738b4555e6be463",
+          "commit": "ba592950689a06893c77bc97040770f89dd5a317",
           "reason": "baseline match",
           "base": "1.0.4",
           "head": "1.1",
-          "compared": 250,
-          "requests": 11
+          "compared": 1164,
+          "requests": 22
         },
         "outcome": "wrong",
         "linked_in_range": false
@@ -2367,12 +2367,12 @@
         "package": "vllm",
         "located": {
           "repo": "vllm-project/vllm",
-          "commit": "0eecb3166365a29db117c2aff6ca441b484b514d",
+          "commit": "ddcec289c7f3da664aa8b74f122d0330d17da3bc",
           "reason": "baseline match",
           "base": "v0.10.2",
           "head": "v0.11.0",
-          "compared": 250,
-          "requests": 8
+          "compared": 572,
+          "requests": 13
         },
         "outcome": "wrong",
         "linked_in_range": true
@@ -2472,15 +2472,15 @@
         "package": "twisted",
         "located": {
           "repo": "twisted/twisted",
-          "commit": "cb1211d87d4dc418a04b8474628e04d78176a26a",
+          "commit": "cb49419ce33de34769ecf6fd41c9ef475638b045",
           "reason": "baseline match",
           "base": "twisted-26.4.0",
           "head": "twisted-26.10.0rc1",
-          "compared": 250,
-          "requests": 5
+          "compared": 640,
+          "requests": 16
         },
         "outcome": "wrong",
-        "linked_in_range": false
+        "linked_in_range": true
       },
       {
         "vulnerability": "GHSA-3jqf-v4mv-747g",
@@ -2577,15 +2577,15 @@
         "package": "vllm",
         "located": {
           "repo": "vllm-project/vllm",
-          "commit": "01c22335baa03dbbc3ae662c76a089ff1c5b5742",
+          "commit": "17eb306fcc7018f01e37d6bb548c7cdfc65602a6",
           "reason": "baseline match",
           "base": "v0.8.5.post1",
           "head": "v0.9.0",
-          "compared": 250,
-          "requests": 7
+          "compared": 649,
+          "requests": 15
         },
         "outcome": "wrong",
-        "linked_in_range": false
+        "linked_in_range": true
       },
       {
         "vulnerability": "GHSA-7h3g-4w2f-fj2f",
@@ -2742,15 +2742,15 @@
         "package": "litellm",
         "located": {
           "repo": "berriai/litellm",
-          "commit": "0dd64baa669aef52738f1d628982537707d29e95",
+          "commit": "f6e3baafc519a38eec8eb5079b2d8b684a4351b9",
           "reason": "baseline match",
           "base": "v1.82.3",
           "head": "v1.84.0",
-          "compared": 250,
-          "requests": 14
+          "compared": 2746,
+          "requests": 42
         },
         "outcome": "wrong",
-        "linked_in_range": false
+        "linked_in_range": true
       },
       {
         "vulnerability": "GHSA-wf9g-c67g-h4ch",
@@ -2817,12 +2817,12 @@
         "package": "pip",
         "located": {
           "repo": "pypa/pip",
-          "commit": "f6b0665553f67b1e4aab1dc07dba90093ad81855",
+          "commit": "c5e766ad9fefe3ad13be606012556a19dec60e44",
           "reason": "baseline match",
           "base": "1.5.6",
           "head": "6.0",
-          "compared": 250,
-          "requests": 6
+          "compared": 744,
+          "requests": 16
         },
         "outcome": "wrong",
         "linked_in_range": true
@@ -2847,12 +2847,12 @@
         "package": "ansible-runner",
         "located": {
           "repo": "ansible/ansible-runner",
-          "commit": "558237e662d071b5fe27ca78bbe5be897a450da2",
+          "commit": "a1bcf0202d6a38d5c02513ffbf8196366f39773a",
           "reason": "baseline match",
           "base": "2.0.4",
           "head": "2.1.0",
-          "compared": 250,
-          "requests": 7
+          "compared": 330,
+          "requests": 9
         },
         "outcome": "wrong",
         "linked_in_range": false
@@ -2892,12 +2892,12 @@
         "package": "cobbler",
         "located": {
           "repo": "cobbler/cobbler",
-          "commit": "68225e2d2108d442ac5dcb68f07484d001964d7c",
+          "commit": "8eb4f64b05fe9f471c5235d40c52c371ab754135",
           "reason": "baseline match",
           "base": "v3.2.3",
           "head": "v3.3.0",
-          "compared": 250,
-          "requests": 8
+          "compared": 352,
+          "requests": 14
         },
         "outcome": "wrong",
         "linked_in_range": true
@@ -2907,30 +2907,30 @@
         "package": "pillow",
         "located": {
           "repo": "python-pillow/pillow",
-          "commit": null,
-          "reason": "no matching commit touches Python source",
-          "base": null,
-          "head": null,
-          "compared": 0,
-          "requests": 10
+          "commit": "e44c10c8d28937af8625996b9cc84ab045780554",
+          "reason": "baseline match",
+          "base": "12.3.0",
+          "head": "13.0.0",
+          "compared": 609,
+          "requests": 16
         },
-        "outcome": "abstained",
-        "linked_in_range": null
+        "outcome": "wrong",
+        "linked_in_range": true
       },
       {
         "vulnerability": "PYSEC-2026-2154",
         "package": "gdal",
         "located": {
           "repo": "osgeo/gdal",
-          "commit": "343696c18d0663c4be35403340b5cb3f68e550a2",
-          "reason": "baseline match",
-          "base": "v3.12.4",
-          "head": "v3.13.0",
-          "compared": 250,
-          "requests": 7
+          "commit": null,
+          "reason": "no matching commit touches Python source",
+          "base": null,
+          "head": null,
+          "compared": 0,
+          "requests": 31
         },
-        "outcome": "wrong",
-        "linked_in_range": false
+        "outcome": "abstained",
+        "linked_in_range": null
       },
       {
         "vulnerability": "GHSA-jrwr-5x3p-hvc3",
@@ -2952,12 +2952,12 @@
         "package": "vllm",
         "located": {
           "repo": "vllm-project/vllm",
-          "commit": "fd928e5f3cf17bce1ba090040beec48f86c84ff6",
+          "commit": "6a6c2952faecdce6760dafb30df1eff95c79d717",
           "reason": "baseline match",
           "base": "v0.31.0",
           "head": "v0.32.0",
-          "compared": 250,
-          "requests": 7
+          "compared": 840,
+          "requests": 16
         },
         "outcome": "wrong",
         "linked_in_range": true
@@ -3012,12 +3012,12 @@
         "package": "vyper",
         "located": {
           "repo": "vyperlang/vyper",
-          "commit": "7c74aa2618c8051db88acfac3bd71a3017c524cb",
+          "commit": "68da04b2e9e010c2e4da288a80eeeb9c8e076025",
           "reason": "baseline match",
           "base": "v0.3.10",
           "head": "v0.4.0",
-          "compared": 250,
-          "requests": 6
+          "compared": 260,
+          "requests": 10
         },
         "outcome": "wrong",
         "linked_in_range": true
@@ -3027,12 +3027,12 @@
         "package": "vllm",
         "located": {
           "repo": "vllm-project/vllm",
-          "commit": "0eecb3166365a29db117c2aff6ca441b484b514d",
+          "commit": "ddcec289c7f3da664aa8b74f122d0330d17da3bc",
           "reason": "baseline match",
           "base": "v0.10.2",
           "head": "v0.11.0",
-          "compared": 250,
-          "requests": 8
+          "compared": 572,
+          "requests": 13
         },
         "outcome": "wrong",
         "linked_in_range": false
@@ -3374,15 +3374,15 @@
         "package": "transformers",
         "located": {
           "repo": "huggingface/transformers",
-          "commit": "03c8082ba4594c9b8d6fe190ca9bed0e5f8ca396",
+          "commit": "5abfa43f0252f7e069c2de99fe940138eb33600f",
           "reason": "ranked match",
           "base": "v4.57.6",
           "head": "v5.0.0",
-          "compared": 250,
-          "requests": 8
+          "compared": 1286,
+          "requests": 22
         },
-        "outcome": "exact",
-        "linked_in_range": null
+        "outcome": "wrong",
+        "linked_in_range": true
       },
       {
         "vulnerability": "GHSA-mq26-g339-26xf",
@@ -3434,15 +3434,15 @@
         "package": "pillow",
         "located": {
           "repo": "python-pillow/pillow",
-          "commit": null,
-          "reason": "no matching commit touches Python source",
-          "base": null,
-          "head": null,
-          "compared": 0,
-          "requests": 10
+          "commit": "4990482cc25901aa76bdb30f1ae5a9af28e12483",
+          "reason": "ranked match",
+          "base": "12.3.0",
+          "head": "13.0.0",
+          "compared": 609,
+          "requests": 13
         },
-        "outcome": "abstained",
-        "linked_in_range": null
+        "outcome": "wrong",
+        "linked_in_range": true
       },
       {
         "vulnerability": "GHSA-47wv-vhj2-g66m",
@@ -3584,15 +3584,15 @@
         "package": "pillow",
         "located": {
           "repo": "python-pillow/pillow",
-          "commit": null,
-          "reason": "no matching commit touches Python source",
-          "base": null,
-          "head": null,
-          "compared": 0,
-          "requests": 10
+          "commit": "4990482cc25901aa76bdb30f1ae5a9af28e12483",
+          "reason": "ranked match",
+          "base": "12.3.0",
+          "head": "13.0.0",
+          "compared": 609,
+          "requests": 13
         },
-        "outcome": "abstained",
-        "linked_in_range": null
+        "outcome": "wrong",
+        "linked_in_range": true
       },
       {
         "vulnerability": "GHSA-vq8p-m3wm-gv5f",
@@ -3644,15 +3644,15 @@
         "package": "pillow",
         "located": {
           "repo": "python-pillow/pillow",
-          "commit": null,
-          "reason": "no matching commit touches Python source",
-          "base": null,
-          "head": null,
-          "compared": 0,
-          "requests": 10
+          "commit": "4990482cc25901aa76bdb30f1ae5a9af28e12483",
+          "reason": "ranked match",
+          "base": "12.3.0",
+          "head": "13.0.0",
+          "compared": 609,
+          "requests": 13
         },
-        "outcome": "abstained",
-        "linked_in_range": null
+        "outcome": "wrong",
+        "linked_in_range": true
       },
       {
         "vulnerability": "GHSA-3h9f-r86x-qvjx",
@@ -3869,12 +3869,12 @@
         "package": "scikit-learn",
         "located": {
           "repo": "scikit-learn/scikit-learn",
-          "commit": "846b0fd1d8700c99a75561f60551d034dcb46acd",
+          "commit": "b8d783d2b648fc1f194370d8a9bf22bcc00bf138",
           "reason": "ranked match",
           "base": "1.4.2",
           "head": "1.5.0",
-          "compared": 250,
-          "requests": 8
+          "compared": 554,
+          "requests": 15
         },
         "outcome": "wrong",
         "linked_in_range": true
@@ -4049,12 +4049,12 @@
         "package": "django",
         "located": {
           "repo": "django/django",
-          "commit": "546740544d7f69254a67b06a3fc7fa0c43512958",
+          "commit": "ae3535169af804352517b7fea94a42a1c9c4b762",
           "reason": "ranked match",
           "base": "1.6.11",
           "head": "1.7b4",
-          "compared": 250,
-          "requests": 10
+          "compared": 2625,
+          "requests": 40
         },
         "outcome": "wrong",
         "linked_in_range": false
@@ -4114,7 +4114,7 @@
           "base": null,
           "head": null,
           "compared": 0,
-          "requests": 9
+          "requests": 14
         },
         "outcome": "abstained",
         "linked_in_range": null
@@ -4529,15 +4529,15 @@
         "package": "pillow",
         "located": {
           "repo": "python-pillow/pillow",
-          "commit": "5a5e6db0abf4e7a638fb1b3408c4e495a096cb92",
-          "reason": "ranked match",
-          "base": "8.1.2",
-          "head": "8.2.0",
-          "compared": 250,
-          "requests": 8
+          "commit": null,
+          "reason": "no matching commit touches Python source",
+          "base": null,
+          "head": null,
+          "compared": 0,
+          "requests": 15
         },
-        "outcome": "wrong",
-        "linked_in_range": true
+        "outcome": "abstained",
+        "linked_in_range": null
       },
       {
         "vulnerability": "GHSA-89vp-jrxv-24w8",
@@ -4559,15 +4559,15 @@
         "package": "django",
         "located": {
           "repo": "django/django",
-          "commit": "3ebbda0aef9e7a90ac6208bb8f9bc21228e2c7da",
+          "commit": "fa350e2f303572ee8f9a8302dda45a12288d3d95",
           "reason": "ranked match",
           "base": "1.8.19",
           "head": "1.9rc2",
-          "compared": 250,
-          "requests": 10
+          "compared": 1843,
+          "requests": 29
         },
-        "outcome": "exact",
-        "linked_in_range": null
+        "outcome": "wrong",
+        "linked_in_range": true
       },
       {
         "vulnerability": "GHSA-527m-2xhr-j27g",
@@ -4589,15 +4589,15 @@
         "package": "pillow",
         "located": {
           "repo": "python-pillow/pillow",
-          "commit": null,
-          "reason": "no matching commit touches Python source",
-          "base": null,
-          "head": null,
-          "compared": 0,
-          "requests": 10
+          "commit": "4990482cc25901aa76bdb30f1ae5a9af28e12483",
+          "reason": "ranked match",
+          "base": "12.3.0",
+          "head": "13.0.0",
+          "compared": 609,
+          "requests": 13
         },
-        "outcome": "abstained",
-        "linked_in_range": null
+        "outcome": "wrong",
+        "linked_in_range": true
       },
       {
         "vulnerability": "GHSA-q2x7-8rv6-6q7h",
@@ -4623,8 +4623,8 @@
           "reason": "ranked match",
           "base": "v3.7.4.post0",
           "head": "v3.8.0",
-          "compared": 250,
-          "requests": 8
+          "compared": 343,
+          "requests": 16
         },
         "outcome": "wrong",
         "linked_in_range": true
@@ -4664,12 +4664,12 @@
         "package": "vllm",
         "located": {
           "repo": "vllm-project/vllm",
-          "commit": "a447955acad919a6902d65f0af2d4f76c0335ed3",
+          "commit": "c0a25c089a1827a4a6f304fd10896b1b79585ef1",
           "reason": "ranked match",
           "base": "v0.28.0",
           "head": "v0.29.0",
-          "compared": 250,
-          "requests": 9
+          "compared": 607,
+          "requests": 14
         },
         "outcome": "wrong",
         "linked_in_range": true
@@ -4949,15 +4949,15 @@
         "package": "pillow",
         "located": {
           "repo": "python-pillow/pillow",
-          "commit": null,
-          "reason": "no matching commit touches Python source",
-          "base": null,
-          "head": null,
-          "compared": 0,
-          "requests": 10
+          "commit": "4990482cc25901aa76bdb30f1ae5a9af28e12483",
+          "reason": "ranked match",
+          "base": "12.3.0",
+          "head": "13.0.0",
+          "compared": 609,
+          "requests": 14
         },
-        "outcome": "abstained",
-        "linked_in_range": null
+        "outcome": "wrong",
+        "linked_in_range": true
       },
       {
         "vulnerability": "GHSA-r82c-j4mq-5xfw",
@@ -5099,15 +5099,15 @@
         "package": "paddlepaddle",
         "located": {
           "repo": "paddlepaddle/paddle",
-          "commit": "5694736111d39cf6ba9b4083ff9c1417b5b6aa03",
-          "reason": "ranked match",
-          "base": "v2.4.2",
-          "head": "v2.5.0",
-          "compared": 250,
-          "requests": 7
+          "commit": null,
+          "reason": "comparison failed",
+          "base": null,
+          "head": null,
+          "compared": 0,
+          "requests": 4
         },
-        "outcome": "wrong",
-        "linked_in_range": false
+        "outcome": "abstained",
+        "linked_in_range": null
       },
       {
         "vulnerability": "GHSA-r6v9-p59m-gj2p",
@@ -5253,8 +5253,8 @@
           "reason": "ranked match",
           "base": "v1.3.6",
           "head": "v1.4.0",
-          "compared": 250,
-          "requests": 5
+          "compared": 494,
+          "requests": 10
         },
         "outcome": "exact",
         "linked_in_range": null
@@ -5324,12 +5324,12 @@
         "package": "django",
         "located": {
           "repo": "django/django",
-          "commit": "fce800f3fda6d22e90215a63d60e3567c3a48128",
+          "commit": "f0a7470e405cb237e8b5676fd10f1ea482787baf",
           "reason": "ranked match",
           "base": "1.0.4",
           "head": "1.1",
-          "compared": 250,
-          "requests": 10
+          "compared": 1164,
+          "requests": 22
         },
         "outcome": "wrong",
         "linked_in_range": false
@@ -5369,12 +5369,12 @@
         "package": "vllm",
         "located": {
           "repo": "vllm-project/vllm",
-          "commit": "0eecb3166365a29db117c2aff6ca441b484b514d",
+          "commit": "ddcec289c7f3da664aa8b74f122d0330d17da3bc",
           "reason": "ranked match",
           "base": "v0.10.2",
           "head": "v0.11.0",
-          "compared": 250,
-          "requests": 7
+          "compared": 572,
+          "requests": 13
         },
         "outcome": "wrong",
         "linked_in_range": true
@@ -5474,15 +5474,15 @@
         "package": "twisted",
         "located": {
           "repo": "twisted/twisted",
-          "commit": "817c56f1b7b24d9cd3ff3c5f3d05abc7aee35674",
+          "commit": "498939422b69d5a75c4b8f81fa7926423dac534d",
           "reason": "ranked match",
           "base": "twisted-26.4.0",
           "head": "twisted-26.10.0rc1",
-          "compared": 250,
-          "requests": 5
+          "compared": 640,
+          "requests": 13
         },
-        "outcome": "wrong",
-        "linked_in_range": false
+        "outcome": "exact",
+        "linked_in_range": null
       },
       {
         "vulnerability": "GHSA-3jqf-v4mv-747g",
@@ -5579,15 +5579,15 @@
         "package": "vllm",
         "located": {
           "repo": "vllm-project/vllm",
-          "commit": "d637b960994119907b41c82d79f5a71c96dd419b",
+          "commit": "99404f53c72965b41558aceb1bc2380875f5d848",
           "reason": "ranked match",
           "base": "v0.8.5.post1",
           "head": "v0.9.0",
-          "compared": 250,
-          "requests": 7
+          "compared": 649,
+          "requests": 14
         },
         "outcome": "wrong",
-        "linked_in_range": false
+        "linked_in_range": true
       },
       {
         "vulnerability": "GHSA-7h3g-4w2f-fj2f",
@@ -5744,15 +5744,15 @@
         "package": "litellm",
         "located": {
           "repo": "berriai/litellm",
-          "commit": "148485c2a24b739074f9416cf6fb66d5d7adb759",
+          "commit": "ece032523498929d7bde4f52368b18ec247a8750",
           "reason": "ranked match",
           "base": "v1.82.3",
           "head": "v1.84.0",
-          "compared": 250,
-          "requests": 14
+          "compared": 2746,
+          "requests": 42
         },
         "outcome": "wrong",
-        "linked_in_range": false
+        "linked_in_range": true
       },
       {
         "vulnerability": "GHSA-wf9g-c67g-h4ch",
@@ -5819,12 +5819,12 @@
         "package": "pip",
         "located": {
           "repo": "pypa/pip",
-          "commit": "3203d1db9f0fe74c0f22f01e2b4b9de34136a813",
+          "commit": "704f658c6374b2e9dd664fc496eedf7c2f80c9a1",
           "reason": "ranked match",
           "base": "1.5.6",
           "head": "6.0",
-          "compared": 250,
-          "requests": 6
+          "compared": 744,
+          "requests": 14
         },
         "outcome": "wrong",
         "linked_in_range": true
@@ -5849,12 +5849,12 @@
         "package": "ansible-runner",
         "located": {
           "repo": "ansible/ansible-runner",
-          "commit": "558237e662d071b5fe27ca78bbe5be897a450da2",
+          "commit": "60b059f00409224acae1e417153a241c8591ad89",
           "reason": "ranked match",
           "base": "2.0.4",
           "head": "2.1.0",
-          "compared": 250,
-          "requests": 7
+          "compared": 330,
+          "requests": 9
         },
         "outcome": "wrong",
         "linked_in_range": false
@@ -5898,8 +5898,8 @@
           "reason": "ranked match",
           "base": "v3.2.3",
           "head": "v3.3.0",
-          "compared": 250,
-          "requests": 6
+          "compared": 352,
+          "requests": 10
         },
         "outcome": "wrong",
         "linked_in_range": true
@@ -5909,27 +5909,27 @@
         "package": "pillow",
         "located": {
           "repo": "python-pillow/pillow",
-          "commit": null,
-          "reason": "no matching commit touches Python source",
-          "base": null,
-          "head": null,
-          "compared": 0,
-          "requests": 10
+          "commit": "4990482cc25901aa76bdb30f1ae5a9af28e12483",
+          "reason": "ranked match",
+          "base": "12.3.0",
+          "head": "13.0.0",
+          "compared": 609,
+          "requests": 13
         },
-        "outcome": "abstained",
-        "linked_in_range": null
+        "outcome": "wrong",
+        "linked_in_range": true
       },
       {
         "vulnerability": "PYSEC-2026-2154",
         "package": "gdal",
         "located": {
           "repo": "osgeo/gdal",
-          "commit": "343696c18d0663c4be35403340b5cb3f68e550a2",
+          "commit": "7c5b6fe1208a36715aa59f5c8aa402a96c26543a",
           "reason": "ranked match",
           "base": "v3.12.4",
           "head": "v3.13.0",
-          "compared": 250,
-          "requests": 7
+          "compared": 1989,
+          "requests": 28
         },
         "outcome": "wrong",
         "linked_in_range": false
@@ -5954,12 +5954,12 @@
         "package": "vllm",
         "located": {
           "repo": "vllm-project/vllm",
-          "commit": "3d52578e13454de0bb8352cac988347cdcc89928",
+          "commit": "3d5625cc3c2474994107047d7a6ecb8e4008f9b0",
           "reason": "ranked match",
           "base": "v0.31.0",
           "head": "v0.32.0",
-          "compared": 250,
-          "requests": 7
+          "compared": 840,
+          "requests": 17
         },
         "outcome": "wrong",
         "linked_in_range": true
@@ -6018,8 +6018,8 @@
           "reason": "ranked match",
           "base": "v0.3.10",
           "head": "v0.4.0",
-          "compared": 250,
-          "requests": 5
+          "compared": 260,
+          "requests": 8
         },
         "outcome": "exact",
         "linked_in_range": null
@@ -6029,12 +6029,12 @@
         "package": "vllm",
         "located": {
           "repo": "vllm-project/vllm",
-          "commit": "0eecb3166365a29db117c2aff6ca441b484b514d",
+          "commit": "ddcec289c7f3da664aa8b74f122d0330d17da3bc",
           "reason": "ranked match",
           "base": "v0.10.2",
           "head": "v0.11.0",
-          "compared": 250,
-          "requests": 7
+          "compared": 572,
+          "requests": 13
         },
         "outcome": "wrong",
         "linked_in_range": false

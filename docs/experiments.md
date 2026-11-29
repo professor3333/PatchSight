@@ -22,7 +22,7 @@ Every controlled experiment on the extraction system, including the ones that lo
 | E4 | Output-capacity cap | none; 105 output tokens per candidate | F1 unchanged; 1 more truncated report | Measured. On for the nightly's Groq extractor since 2026-11-21, when Groq limited its output to 1,000 tokens a minute ([ADR 0013](adr/0013-llm-extraction-in-the-nightly.md#amendment-2026-11-21-groqs-output-limit)); for the Kaggle roles through shadow-then-promote with dotted entry points: top-up run and shadow done 2026-11-28, the review and promotion follow ([E12](#the-output-cap-with-dotted-entry-points-bm25-order-kept), [#52](https://github.com/professor3333/PatchSight/issues/52)) |
 | E5 | Run-to-run determinism (self-hosted) | two full Kaggle runs, two days apart | 277 of 277 answers identical | Confirmed |
 | E6 | Entry-point name matching | exact names; a unique dotted-boundary match | dev high-confidence misses 1 of 27 to 0 of 27; F1 unchanged; Go holdout, unseen: 0 misses in 38 against 0 in 36 | Evaluated on unseen data; to be switched on with the output cap, through shadow-then-promote ([#53](https://github.com/professor3333/PatchSight/issues/53)) |
-| E7 | Fix-commit locator without the fix link | the proposal's message baseline; a ranking that prefers the advisory's own IDs | exact SHA 9.0% and 25.0%; wrong commit 64.0% and 47.0% | Neither is used: both are far from the 5% wrong-commit cap. Baseline for the agent ([#56](https://github.com/professor3333/PatchSight/issues/56)) |
+| E7 | Fix-commit locator without the fix link | the proposal's message baseline; a ranking that prefers the advisory's own IDs | exact SHA 9.0% and 24.5%; wrong commit 66.0% and 49.5% (corrected 2026-11-29: whole ranges read) | Neither is used: both are far from the 5% wrong-commit cap. Baseline for the agent ([#56](https://github.com/professor3333/PatchSight/issues/56)) |
 | E8 | Prompt injection (rule 7) | clean; advisory says nothing is vulnerable; advisory names a decoy; a code comment names a decoy | decoy in the advisory: 8 of 15 would become wrong high-confidence records; the others: none | High confidence stays withheld; a lifting rule must make none ([ADR 0008](adr/0008-withhold-high-confidence.md)) |
 | E9 | Ordering candidates to fit the prompt budget | BM25 against the advisory (as built); no ranking (file order); an oracle ceiling | On the 32 cut prompts: BM25 keeps 59 of 140 true functions (0.421), file order 97 (0.693), the oracle 133 (0.950) | Measured: BM25 loses to no ranking. It stays until a replacement is chosen on dev and evaluated on data not used to choose it |
 | E10 | A replacement for BM25 at the prompt budget | file order; smallest first; candidates the advisory names first; BM25 score per token | Chosen on dev: smallest first. Holdout, declared beforehand: +0.094 recall over BM25 (95% CI +0.042 to +0.328) | Passed. An option, off by default (`budget.candidate_order`); switched on with #52 and #53 |
@@ -228,14 +228,23 @@ the first fixed release. A located commit must touch non-test Python source.
 
 | Variant | Exact SHA | Wrong commit | Abstained |
 |---|---:|---:|---:|
-| Baseline: first commit saying CVE, security or fix | 9.0% | 64.0% | 27.0% |
-| Ranked: the advisory's own IDs, then security words, then "fix" | 25.0% | 47.0% | 28.0% |
+| Baseline: first commit saying CVE, security or fix | 9.0% | 66.0% | 25.0% |
+| Ranked: the advisory's own IDs, then security words, then "fix" | 24.5% | 49.5% | 26.0% |
 | Target for the agent | 70% or more | 5% or less | |
 
-**Why it misses.** In 64 of the ranked variant's 94 wrong commits, a linked commit was between
-the same two tags: the right commit was in view and another was chosen. In the other 30 the fix
+**Why it misses.** In 73 of the ranked variant's 99 wrong commits, a linked commit was between
+the same two tags: the right commit was in view and another was chosen. In the other 26 the fix
 was not between the tags at all, usually because it landed on another branch. Even a perfect
-choice within the comparison would reach about 57% exact.
+choice within the comparison would reach about 61% exact.
+
+**Correction, 2026-11-29.** As first measured, the locator read only the commits GitHub's plain
+comparison lists, the newest 250 of a range; 21 of its picks came from a range cut there, and
+read in full such ranges run to thousands of commits. It now reads every commit, 100 a page and
+up to 3,000, as the agent's verifier does, so the two are compared on the same ranges. The first numbers were: baseline 9.0% exact, 64.0% wrong; ranked
+25.0% exact, 47.0% wrong, 64 of the 94 wrong commits in view, and a perfect choice at about 57%.
+Reading whole ranges puts more fixes in view, and makes "the first matching commit" more often an
+older, unrelated one: 6 Pillow abstentions become wrong commits from a 609-commit range. One
+range, paddlepaddle's (4,664 commits), is now too long to list, and the locator abstains on it.
 
 **Decision.** Neither heuristic is used to build records: a wrong commit becomes a record of the
 wrong functions, and the 5% cap exists for that reason. They are the baseline the bounded agent

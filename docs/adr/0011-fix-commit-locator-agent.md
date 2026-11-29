@@ -12,7 +12,7 @@
 | The best heuristic | 25.0% | 47.0% |
 | Target | 70% or more | 5% or less |
 
-Of the heuristic's wrong commits, 64 of 94 were wrong choices within a correct release comparison, and 30 needed a wider search. So the agent needs to choose better, by reading candidate diffs, and to search further, through commit search.
+Of the heuristic's wrong commits, 64 of 94 were wrong choices within a correct release comparison, and 30 needed a wider search. (Measured on the newest 250 commits of each range; with whole ranges, 24.5% exact and 49.5% wrong, and 73 of 99 wrong choices within the comparison: see the 2026-11-29 section.) So the agent needs to choose better, by reading candidate diffs, and to search further, through commit search.
 
 The proposal describes the agent as "our own code over native tool calling".
 
@@ -67,4 +67,4 @@ Two changes follow, and one fix for a gap the same check exposed:
 - **A long range is read in full.** GitHub's plain comparison lists only the newest 250 commits; 22 of the 174 comparisons in the local cache are longer, up to 1,989 commits. The verifier now pages through the older commits, 100 at a time, up to 3,000. Before, a correct fix in the older part of a long range was discarded.
 - **The notebook keeps a failed run's work.** When a long step fails, the steps after it are skipped and the zip is still written, with the failure in its `run-info.json`; `import-kaggle-run` says so. Adding the zip as input to the next run resumes from it.
 
-The heuristic baselines (E7) are unchanged: they read only the newest 250 commits of each range, as they did when they were measured.
+The heuristic baselines (E7) read only the newest 250 commits of each range too. They now read whole ranges, so the agent and its baseline are measured on the same ranges: baseline 9.0% exact and 66.0% wrong, ranked 24.5% exact and 49.5% wrong ([E7](../experiments.md#e7-locating-a-fix-commit-the-advisory-does-not-link)).

@@ -31,6 +31,7 @@ REPORTS = frozenset({
     "nightly-update.json", "nightly-import-names.json", "gate.json", "gate.md",
     "release-notes.md", "nightly-targets.json", "nightly-extract-extractor-summary.json",
     "nightly-merged-merge.json", "nightly-drift.json", "nightly-drift.md",
+    "nightly-callers.json",
 })  # fmt: skip
 
 

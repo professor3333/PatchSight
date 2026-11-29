@@ -101,7 +101,7 @@ The rule would also need each caller's kind stored. The better fix is the follow
 
   Nor does it match a reference to a re-exported class against callers that are its methods: `urllib3.PoolManager` does not match `urllib3.poolmanager.PoolManager.urlopen`. Symbols have the same gap. An alert these would have raised keeps its verdict.
 - **Follow-up: store real re-exports** (done the same day: see the amendment). The callers step already resolves each package's imports, re-exports and star imports. Storing the public names a caller is reachable by would make a name-based re-export guess unnecessary for callers, removing the collisions and the re-exported class gap together. That covers `requests.get` for `requests.api.get`, and module-level aliases such as `jwt.decode`. It is the source-reading approach #141 proposed for symbols.
-- **Users see this only once a published database stores callers.** The nightly's database rewrites (`update-db`, `merge-llm`, `import-names`) do not carry the tables yet. Carrying them, and adding the callers step to the nightly, changes the nightly path, so it waits until the 14-night count ends on 2026-12-02. The published CLI 0.9.0 reads a database with the tables normally and ignores them.
+- **Users see this only once a published database stores callers.** The nightly's database rewrites (`update-db`, `merge-llm`, `import-names`) did not carry the tables. That was done after the 14-night count, as the second amendment below records. The published CLI 0.9.0 reads a database with the tables normally and ignores them.
 - **Not decided here:** using callers to *lower* an alert. "No stored caller is referenced" would be part of a rule for IMPORTED_NOT_CALLED, which is the lifting of ADR 0008 (#162). That needs the wider graph (`overrides=True`, unknown receivers to every method), its own rule chosen on design data, and one evaluation on unseen data.
 
 ## Amendment, 2026-11-28: the package's own names
@@ -193,3 +193,21 @@ This is the follow-up named above, done the same day.
 **Consequences.**
 - **A project that uses a class only through hinted parameters,** such as `def handle(session: requests.Session): session.get(url)`, gets no CALLED from callers. The alert is UNKNOWN, as without callers, never "not called".
 - **Other references to a class still match its methods:** a call, a base class or an argument. That is how most re-exported classes reach their callers, such as `aiohttp.ClientSession` reaching `ClientSession._request`. Whether the project calls that method is not checked.
+
+## Amendment, 2026-11-29: in the nightly
+
+**Decision.**
+- **Every database rewrite keeps the callers that still describe their record.** `update-db`, `merge-llm` and `import-names` keep a record's stored callers while its symbols and entry points are the ones they were computed for (`callers.carried`, checked by the stored digest).
+  - A record that is rebuilt, re-extracted with other entry points, or relabelled with other import names loses them.
+  - The `callers` step then computes them again.
+- **The nightly runs the `callers` step after import names and before the gate,** on the nights it publishes.
+  - It reads only the release files of records without a valid entry, at most two at a time.
+  - It gets a 45-minute budget. Past it, no further file is started (`--max-minutes`), and the records left wait for the next night.
+- **A new gate check, `callers_kept`:** a record that had callers in the previous release, and still has the symbols and entry points they were computed for, must have them still. A rewrite that dropped the tables would otherwise ship without anyone noticing.
+- **The release notes say how many records carry callers.**
+- **The first release with callers is built by hand.** The `callers` step runs over the current release from the local cache of release files (about 20 minutes), and the result is gated and published like a merge release. From then on, the nightly reads only each night's changes.
+
+**Evidence.** A night simulated on the change from db-2026.11.26 to db-2026.11.27:
+- The rewrite carried 3,805 of 3,814 records' callers.
+- The step computed the other 9 online, from an empty cache, in 11 seconds. It read 5 release files and downloaded 44.6 MB, with a peak of 462 MB of memory.
+- The gate passed, including `callers_kept`.

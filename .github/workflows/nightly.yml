@@ -116,6 +116,15 @@ jobs:
           uv run python -m patchsight.pipeline import-names data/build/nightly.sqlite
           --previous "$RUNNER_TEMP/previous/patchsight.sqlite"
 
+      - name: Callers of new and changed records
+        # ADR 0017: update-db, merge-llm and import-names keep the callers of every record
+        # whose symbols and entry points did not change, so this reads only the release files
+        # of the night's new and changed records. Past the budget, the rest wait a night.
+        if: steps.changes.outputs.changed == 'true' || steps.merge.outputs.picks == 'true'
+        run: >
+          uv run python -m patchsight.pipeline callers data/build/nightly.sqlite
+          --jobs 2 --max-minutes 45
+
       - name: Release gate
         if: steps.changes.outputs.changed == 'true' || steps.merge.outputs.picks == 'true'
         run: >
@@ -218,6 +227,7 @@ jobs:
           path: |
             data/build/nightly-update.json
             data/build/nightly-import-names.json
+            data/build/nightly-callers.json
             data/build/gate.md
             data/build/gate.json
             data/build/release-notes.md

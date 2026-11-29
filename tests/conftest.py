@@ -5,8 +5,15 @@ from collections.abc import Callable
 from typing import Any
 
 import pytest
+from hypothesis import settings
 
 from patchsight.pipeline.ingest.osv import Advisory, normalise
+
+# Property tests judge an input by what the code does with it, never by how long one example
+# takes: Hypothesis's default 200 ms deadline per example fails them on a busy machine
+# (test_normalise_never_raises did, once, beside a four-process job).
+settings.register_profile("patchsight", deadline=None)
+settings.load_profile("patchsight")
 
 SHA_A = "a" * 40
 SHA_B = "b" * 40

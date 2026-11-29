@@ -17,10 +17,12 @@ snapshot manifest before using it.
 
 import hashlib
 import json
+import os
 import shutil
 import zipfile
 from collections import Counter
 from collections.abc import Iterable, Sequence
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path, PurePosixPath
 
 from pydantic import BaseModel, ConfigDict
@@ -106,6 +108,11 @@ def _target(member: str, dump_path: Path, cache: Path) -> Path | None:
     raise ValueError(f"unexpected file in the bundle: {member!r}")
 
 
+# Kaggle's input directory is network storage, where each file costs a round trip: copied
+# one at a time, the 36,373 files of the PyPI bundle took 44 minutes of a GPU session.
+RESTORE_THREADS = 32
+
+
 def restore(source: Path, root: Path, dump_relative: str, cache: Path) -> BundleInfo:
     """Restore a bundle, given as the zip or as the directory Kaggle extracted it into.
 
@@ -116,12 +123,20 @@ def restore(source: Path, root: Path, dump_relative: str, cache: Path) -> Bundle
     restored = 0
     if source.is_dir():
         info = BundleInfo.model_validate_json((source / MANIFEST).read_text("utf-8"))
-        for path in sorted(p for p in source.rglob("*") if p.is_file()):
+        # os.walk takes each entry's type from the directory listing, so files are listed
+        # without a second request each; then they are copied many at a time.
+        files = sorted(Path(d, n) for d, _, names in os.walk(source) for n in names)
+        copies = []
+        for path in files:
             target = _target(path.relative_to(source).as_posix(), dump_path, cache)
             if target is not None:
-                target.parent.mkdir(parents=True, exist_ok=True)
-                shutil.copyfile(path, target)
-                restored += target != dump_path
+                copies.append((path, target))
+        for directory in sorted({target.parent for _, target in copies}):
+            directory.mkdir(parents=True, exist_ok=True)
+        with ThreadPoolExecutor(RESTORE_THREADS) as pool:
+            for _ in pool.map(lambda copy: shutil.copyfile(*copy), copies):
+                pass  # map raises the first copy's error here
+        restored = sum(target != dump_path for _, target in copies)
     else:
         with zipfile.ZipFile(source) as bundle:
             info = BundleInfo.model_validate(json.loads(bundle.read(MANIFEST)))

@@ -473,3 +473,45 @@ def test_nightly_targets_follow_the_changes_with_the_backlog(tmp_path: Path) -> 
     assert (written.fresh, written.backlog, written.targets) == (1, 2, ("GHSA-a", "GHSA-c"))
     plain = CliRunner().invoke(app, ["nightly-targets", "update.json", "--root", str(tmp_path)])
     assert plain.stdout.splitlines()[0] == "GHSA-a"  # without --db, only the night's changes
+
+
+def test_merge_llm_keeps_the_callers_of_records_it_leaves_alone(tmp_path: Path) -> None:
+    from typer.testing import CliRunner
+
+    from patchsight.db import BuildEntry, Callers
+    from patchsight.pipeline.__main__ import app
+
+    other = _fallback().model_copy(update={"vulnerability": "GHSA-untouched-0000"})
+
+    def stored(record: Record) -> Callers:
+        return Callers(
+            vulnerability=record.vulnerability, package=record.package,
+            symbols_digest=db.symbols_digest(record), version="1.0", filename="pkg-1.0.whl",
+            sha256="s" * 64, status="ok", seeds=1, seeds_found=1, graph_revision=5,
+            callers=(("pkg.api.load", "pkg.mod.load"),),
+        )  # fmt: skip
+
+    db.write(
+        tmp_path / "current.sqlite", [_fallback(), other],
+        {v: v for v in ("GHSA-xxxx-yyyy-zzzz", "GHSA-untouched-0000")},
+        {"db_version": "2026.11.28", "builder": "llm-v1"},
+        builds=[BuildEntry(vulnerability=v, input_hash="h1", status="built")
+                for v in ("GHSA-xxxx-yyyy-zzzz", "GHSA-untouched-0000")],
+        callers=[stored(_fallback()), stored(other)],
+    )  # fmt: skip
+    # The extraction names an entry point, so that record's callers were computed for
+    # other entry points and must go; the untouched record keeps its own.
+    (tmp_path / "picks.jsonl").write_text(
+        _extraction(("load",), entry=("pkg.mod.load",)).model_dump_json() + "\n"
+    )
+    result = CliRunner().invoke(app, [
+        "merge-llm", "current.sqlite", "--version", "2026.11.28", "--llm", "picks.jsonl",
+        "--root", str(tmp_path), "--out", "merged",
+    ])  # fmt: skip
+    assert result.exit_code == 0, result.output
+    merged = db.SymbolDatabase(tmp_path / "merged.sqlite")
+    try:
+        assert set(merged.callers()) == {("GHSA-untouched-0000", "pkg")}
+        assert json.loads(merged.meta["callers"]) == {"records": 2, "with_callers": 1}
+    finally:
+        merged.close()

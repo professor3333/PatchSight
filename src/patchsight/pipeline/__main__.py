@@ -21,6 +21,7 @@ import typer
 from patchsight import db
 from patchsight.eval.metrics import SetScores, score
 from patchsight.pipeline import build_db, drift, fix_sample, week1
+from patchsight.pipeline import callers as callers_step
 from patchsight.pipeline.attribution import ATTRIBUTION
 from patchsight.pipeline.benchmarks import (
     bundle,
@@ -2320,6 +2321,7 @@ def update_db_command(
     version = dump_entry.retrieved_at.strftime("%Y.%m.%d")
     prior = db.SymbolDatabase(root / previous)
     prior_meta = dict(prior.meta)
+    prior_callers = prior.callers()
     github = GitHubClient(root / cache / "github", token=token, wait_for_rate_limit=3900)
     pypi = PyPIClient(root / cache / "pypi")
     try:
@@ -2356,8 +2358,14 @@ def update_db_command(
         "code_commit": commit,
         "updated_from": prior_meta.get("db_version", "?"),
     }
+    kept = callers_step.carried(prior_callers, records)
+    if kept:
+        meta["callers"] = callers_step.summary(records, kept)
     target = root / out
-    db.write(target.with_name(target.name + ".sqlite"), records, aliases, meta, builds=builds)
+    db.write(
+        target.with_name(target.name + ".sqlite"), records, aliases, meta, builds=builds,
+        callers=kept,
+    )  # fmt: skip
     target.with_name(target.name + "-update.json").write_text(
         report.model_dump_json(indent=2) + "\n", "utf-8"
     )
@@ -2392,6 +2400,7 @@ def merge_llm_command(
     try:
         records, aliases = source.all_records(), source.alias_map()
         builds, meta = list(source.build_ledger().values()), dict(source.meta)
+        stored = source.callers()
     finally:
         source.close()
     if not builds:
@@ -2427,8 +2436,15 @@ def merge_llm_command(
         }
     )
     meta.pop("schema_version", None)  # db.write sets it
+    kept = callers_step.carried(stored, merged)
+    meta.pop("callers", None)
+    if kept:
+        meta["callers"] = callers_step.summary(merged, kept)
     target = root / out
-    db.write(target.with_name(target.name + ".sqlite"), merged, aliases, meta, builds=builds)
+    db.write(
+        target.with_name(target.name + ".sqlite"), merged, aliases, meta, builds=builds,
+        callers=kept,
+    )  # fmt: skip
     target.with_name(target.name + "-merge.json").write_text(
         report.model_dump_json(indent=2) + "\n", "utf-8"
     )
@@ -2504,6 +2520,7 @@ def import_names_command(
     try:
         records, aliases = source.all_records(), source.alias_map()
         builds, meta = list(source.build_ledger().values()), dict(source.meta)
+        stored = source.callers()
     finally:
         source.close()
     earlier: dict[str, db.ImportNames] = {}
@@ -2524,8 +2541,13 @@ def import_names_command(
     meta["import_names"] = json.dumps(
         {"packages": report.packages, "with_names": report.packages - len(report.without_names)}
     )
+    # A relabelled record has other symbol names, so its callers go with them.
+    kept = callers_step.carried(stored, relabelled)
+    meta.pop("callers", None)
+    if kept:
+        meta["callers"] = callers_step.summary(relabelled, kept)
     staged = target.with_name(target.name + ".tmp")
-    db.write(staged, relabelled, aliases, meta, builds=builds, import_names=names)
+    db.write(staged, relabelled, aliases, meta, builds=builds, import_names=names, callers=kept)
     staged.replace(target)
     target.with_name(target.stem + "-import-names.json").write_text(
         report.model_dump_json(indent=2) + "\n", "utf-8"
@@ -2553,12 +2575,18 @@ def callers_command(
         typer.Option(help="Only these vulnerabilities (comma-separated); others keep theirs."),
     ] = None,
     jobs: Annotated[int, typer.Option(help="Release files read in parallel processes.")] = 1,
+    max_minutes: Annotated[
+        float | None,
+        typer.Option(help="Read no further release file after this long; the rest wait."),
+    ] = None,
 ) -> None:
     """Store, for each record, the package's definitions that reach its symbols, read from
-    a release the record affects (issue #162). Run after import-names, which renames
-    symbols, and before gate-db. update-db, merge-llm and import-names rewrite the database
-    without the callers, so run this again after any of them."""
+    a release the record affects (ADR 0017). Run after import-names, which renames symbols,
+    and before gate-db. update-db, merge-llm and import-names keep the callers of a record
+    whose symbols and entry points are unchanged, so this reads only what changed."""
     from patchsight.pipeline import callers
+
+    deadline = time.monotonic() + 60 * max_minutes if max_minutes is not None else None
 
     target = root / database
     source = db.SymbolDatabase(target)
@@ -2589,7 +2617,7 @@ def callers_command(
     fetcher = callers.DistFetcher(root / cache / "dists", offline=offline)
     try:
         computed, report = callers.annotate(
-            chosen, advisories_for, pypi, fetcher, reuse, jobs=jobs,
+            chosen, advisories_for, pypi, fetcher, reuse, jobs=jobs, deadline=deadline,
             progress=lambda done, total: typer.echo(f"files {done}/{total}", err=True)
             if done % 50 == 0 else None,
         )  # fmt: skip
@@ -2600,9 +2628,7 @@ def callers_command(
     kept = [existing[k] for k in sorted(existing) if k not in done]
     meta.pop("schema_version", None)  # db.write sets it
     stored = [*computed, *kept]
-    meta["callers"] = json.dumps(
-        {"records": len(records), "with_callers": sum(1 for c in stored if c.callers)}
-    )
+    meta["callers"] = callers.summary(records, stored)
     staged = target.with_name(target.name + ".tmp")
     db.write(staged, records, aliases, meta, builds=builds, import_names=names, callers=stored)
     staged.replace(target)
@@ -2615,6 +2641,7 @@ def callers_command(
         f"{report.callers} in all (median {report.callers_median:g}, p90 {report.callers_p90}, "
         f"max {report.callers_max}); {report.releases_read} releases read, "
         f"{report.downloads} downloaded ({report.downloaded_bytes:,} bytes), {report.seconds} s"
+        + (f"; {report.deferred} records wait for a later run" if report.deferred else "")
     )
 
 
@@ -2845,6 +2872,14 @@ def release_notes_command(
             if counts["with_names"] < counts["packages"]
             else f"- **Import names** come from the packages' wheels on PyPI, for all "
             f"{counts['packages']:,} packages."
+        )
+    if "callers" in meta:
+        stored = json.loads(meta["callers"])
+        lines.append(
+            f"- **Callers** for {stored['with_callers']:,} of {stored['records']:,} records: the "
+            "package's own functions that reach a vulnerable symbol, read from a release the "
+            "advisory affects. A reference to one marks an alert CALLED, with the call path "
+            "(ADR 0017; PatchSight 0.9.0 and earlier ignore them)."
         )
     if update is not None:
         report = UpdateReport.model_validate_json((root / update).read_text("utf-8"))

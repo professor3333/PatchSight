@@ -25,12 +25,13 @@ Offline pipeline only; the scanner reads the stored callers and never package so
 
 import hashlib
 import io
+import json
 import tarfile
 import time
 import zipfile
 from collections import Counter
 from collections.abc import Callable, Iterable, Mapping, Sequence
-from concurrent.futures import ProcessPoolExecutor, as_completed
+from concurrent.futures import FIRST_COMPLETED, Future, ProcessPoolExecutor, wait
 from functools import partial
 from typing import Any
 
@@ -244,6 +245,25 @@ class CallersReport(BaseModel):
     downloaded_bytes: int
     seconds: float
     slowest: tuple[tuple[str, float], ...] = ()  # release files, seconds to parse and close
+    deferred: int = 0  # records left for a later run: their file was not read by the deadline
+
+
+def carried(stored: Mapping[tuple[str, str], Callers], records: Iterable[Record]) -> list[Callers]:
+    """The stored callers that still describe their records, for a command that rewrites the
+    database (update-db, merge-llm, import-names): those computed for the same symbols and
+    entry points. A record that changed has none until the callers step runs again."""
+    kept = []
+    for record in records:
+        found = stored.get((record.vulnerability, record.package))
+        if found is not None and found.symbols_digest == symbols_digest(record):
+            kept.append(found)
+    return kept
+
+
+def summary(records: Sequence[Record], stored: Sequence[Callers]) -> str:
+    """The database's ``callers`` meta entry."""
+    with_callers = sum(1 for c in stored if c.callers)
+    return json.dumps({"records": len(records), "with_callers": with_callers})
 
 
 def _packages_of(advisories: Iterable[Advisory], package: str) -> list[AffectedPackage]:
@@ -259,6 +279,7 @@ def annotate(
     previous: Mapping[tuple[str, str], Callers] | None = None,
     progress: Callable[[int, int], None] | None = None,
     jobs: int = 1,
+    deadline: float | None = None,
 ) -> tuple[list[Callers], CallersReport]:
     """Callers for every record, in record order. A previous database's are reused while
     the record's symbols and the call graph's revision are the same; a failure for one
@@ -266,7 +287,9 @@ def annotate(
 
     Records are planned first (which release file each needs), then each file is read and
     parsed once for all its records. With ``jobs`` above 1, files are handled in that many
-    processes; every record's result is the same either way."""
+    processes; every record's result is the same either way. Past ``deadline`` (a
+    ``time.monotonic`` value), no further file is read: the records waiting for one get no
+    result, and the report counts them as deferred to a later run."""
     started = time.monotonic()
     previous = previous or {}
     found: list[Callers | None] = [None] * len(records)
@@ -299,6 +322,8 @@ def annotate(
     timings: list[tuple[float, str]] = []
     if jobs <= 1:
         for done, sha in enumerate(order):
+            if deadline is not None and time.monotonic() > deadline:
+                break
             if progress is not None:
                 progress(done, len(order))
             results, was_read, took = _run_group(fetcher, files[sha], groups[sha])
@@ -309,25 +334,39 @@ def annotate(
         downloads, downloaded = fetcher.downloads, fetcher.bytes
     else:
         with ProcessPoolExecutor(max_workers=jobs) as pool:
-            futures = {
-                pool.submit(_worker, fetcher.cache_dir, fetcher.offline, dict(files[sha]),
-                            groups[sha]): sha
-                for sha in order
-            }  # fmt: skip
-            for done, future in enumerate(as_completed(futures)):
-                if progress is not None:
-                    progress(done, len(order))
-                results, was_read, count, size, took = future.result()
-                read, downloads, downloaded = read + was_read, downloads + count, downloaded + size
-                timings.append((took, str(files[futures[future]]["filename"])))
-                for item, result in zip(groups[futures[future]], results, strict=True):
-                    found[item.index] = result
+            # At most `jobs` files in flight, the next one started only before the deadline.
+            waiting = iter(order)
+            running: dict[Future[tuple[list[Callers], bool, int, int, float]], str] = {}
+
+            def start_next() -> None:
+                if deadline is not None and time.monotonic() > deadline:
+                    return
+                if (sha := next(waiting, None)) is not None:
+                    future = pool.submit(_worker, fetcher.cache_dir, fetcher.offline,
+                                         dict(files[sha]), groups[sha])  # fmt: skip
+                    running[future] = sha
+
+            for _ in range(jobs):
+                start_next()
+            done = 0
+            while running:
+                finished, _ = wait(running, return_when=FIRST_COMPLETED)
+                for future in finished:
+                    sha = running.pop(future)
+                    if progress is not None:
+                        progress(done, len(order))
+                    done += 1
+                    results, was_read, count, size, took = future.result()
+                    read, downloads = read + was_read, downloads + count
+                    downloaded += size
+                    timings.append((took, str(files[sha]["filename"])))
+                    for item, result in zip(groups[sha], results, strict=True):
+                        found[item.index] = result
+                    start_next()
     stored = [c for c in found if c is not None]
-    if len(stored) != len(records):  # pragma: no cover - every record is planned above
-        raise RuntimeError("a record was left without a result")
     sizes = sorted(len(c.callers) for c in stored if c.status == "ok")
     report = CallersReport(
-        records=len(records), reused=reused, computed=len(records) - reused,
+        records=len(records), reused=reused, computed=len(stored) - reused,
         statuses=dict(sorted(Counter(c.status for c in stored).items())),
         records_with_callers=sum(1 for c in stored if c.callers),
         callers=sum(len(c.callers) for c in stored),
@@ -337,6 +376,7 @@ def annotate(
         releases_read=read, downloads=downloads, downloaded_bytes=downloaded,
         seconds=round(time.monotonic() - started, 1),
         slowest=tuple((name, round(took, 1)) for took, name in sorted(timings, reverse=True)[:10]),
+        deferred=len(records) - len(stored),
     )  # fmt: skip
     return stored, report
 

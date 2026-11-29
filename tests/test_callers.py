@@ -5,6 +5,7 @@ import io
 import json
 import sqlite3
 import tarfile
+import time
 import zipfile
 from datetime import UTC, datetime
 from pathlib import Path
@@ -300,3 +301,66 @@ def test_new_entry_points_make_stored_callers_stale(tmp_path: Path) -> None:
     record = _record("pkg.core._parse")
     moved = record.model_copy(update={"entry_points": ("pkg.gd.open",)})
     assert db.symbols_digest(record) != db.symbols_digest(moved)  # collisions depend on them
+
+
+def _stored(record: db.Record) -> db.Callers:
+    return db.Callers(
+        vulnerability=record.vulnerability, package=record.package,
+        symbols_digest=db.symbols_digest(record), version="1.0",
+        filename="pkg-1.0-py3-none-any.whl", sha256="s" * 64, status="ok", seeds=1,
+        seeds_found=1, graph_revision=callgraph.REVISION,
+        callers=(("pkg.api.load", "pkg.core._parse"),),
+    )  # fmt: skip
+
+
+def test_a_rewrite_keeps_callers_only_for_records_that_did_not_change() -> None:
+    same = _record("pkg.core._parse")
+    changed = _record("pkg.core._parse", vulnerability="GHSA-2")
+    stored = {(r.vulnerability, r.package): _stored(r) for r in (same, changed)}
+    moved = changed.model_copy(update={"entry_points": ("pkg.api.load",)})  # re-extracted
+    new = _record("pkg.core._parse", vulnerability="GHSA-3")  # never computed
+    kept = callers.carried(stored, [same, moved, new])
+    assert [c.vulnerability for c in kept] == ["GHSA-1"]
+    assert json.loads(callers.summary([same, moved, new], kept)) == {
+        "records": 3, "with_callers": 1
+    }  # fmt: skip
+
+
+@pytest.mark.parametrize("jobs", [1, 2])
+def test_past_the_deadline_no_further_file_is_read(tmp_path: Path, jobs: int) -> None:
+    files, served, records = {}, {}, []
+    for n in range(3):
+        name = f"pkg{n}-1.0-py3-none-any.whl"
+        data = _wheel({f"pkg{n}/__init__.py": b"", f"pkg{n}/core.py": CORE})
+        files[f"pkg{n}"] = data
+        served[name] = data
+        record = _record(f"pkg{n}.core._parse", vulnerability=f"GHSA-{n}")
+        records.append(record.model_copy(update={"package": f"pkg{n}"}))
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        package = request.url.path.split("/")[2]
+        file = _file(f"{package}-1.0-py3-none-any.whl", files[package])
+        return httpx.Response(200, json={"releases": {"1.0": [file]}})
+
+    pypi = PyPIClient(tmp_path / "pypi", transport=httpx.MockTransport(handler))
+    advisories = {r.vulnerability: _advisory(_package(versions=("1.0",))) for r in records}
+
+    def for_vulnerability(v: str) -> list[Advisory]:
+        found = advisories[v]
+        package = next(r.package for r in records if r.vulnerability == v)
+        return [
+            found.model_copy(
+                update={
+                    "packages": (
+                        found.packages[0].model_copy(update={"name": package, "raw_name": package}),
+                    )
+                }
+            )
+        ]
+
+    found, report = callers.annotate(
+        records, for_vulnerability, pypi, _fetcher(tmp_path, served), jobs=jobs,
+        deadline=time.monotonic() - 1,
+    )  # fmt: skip
+    # Nothing is started after the deadline, serially or in parallel: every record waits.
+    assert (found, report.deferred, report.computed, report.releases_read) == ([], 3, 0, 0)

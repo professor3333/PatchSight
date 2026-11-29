@@ -156,6 +156,40 @@ This is the follow-up named above, done the same day.
 **Consequences.**
 - **A collision of names no longer raises an alert through callers.** A wrong CALLED can still come from two sources:
   - the call graph's over-approximation: a guessed receiver, or a class body that only names a function;
-  - a class named only in a type hint, matched to its methods by membership.
+  - a class named only in a type hint, matched to its methods by membership (no longer: see the [amendment of 2026-11-29](#amendment-2026-11-29-a-reference-that-only-names-a-type)).
 - **Re-exports the source does not show are missed:** a package `__getattr__` that loads names lazily, names added through `globals()`, and a plain module's re-exports. Missing one leaves the alert as it would be without callers.
 - **Symbols still match by the re-export rule** (rule 2), because most records have no stored names. Rule 2a does reach a symbol under a name the package binds to it.
+
+## Amendment, 2026-11-29: a reference that only names a type
+
+**Context.** The amendment above left one known source of wrong CALLED alerts: a class named only in a type hint, matched to one of its methods. On the panel, the doubtful alerts of that kind also named the class in `isinstance` tests, such as `isinstance(obj, Image.Image)` matched to `Image.Image._reload_exif`. A hint and a type test name a class, but they run none of its code, so no call path starts there.
+
+**Decision.**
+- **The scanner marks a reference that only names a type** (`Reference.type_only`). That covers a reference inside a type hint (a parameter's, a return's, an annotated assignment's, a `type` alias's or a type parameter's bound), and the class an `isinstance` or `issubclass` call tests against. A string hint is not a reference at all, as before.
+- **Rule 2a does not count such a reference.** Any other reference to the same class, such as `Image.Image(...)` or `Image.open(...)`, counts as before.
+- **Rule 2 is unchanged.** A type hint naming a vulnerable symbol, its class or an entry point is still a reference. The objects it describes may have the symbol called on them through names the scanner cannot type.
+
+**Evidence.** The same shadow and the same panel as [ADR 0018](0018-a-name-the-package-defines-is-not-a-re-export.md) (callers on db-2026.11.27, graph revision 5).
+
+| Variant: what rule 2a does with a reference that only names a type | Panel alerts CALLED through callers, of 251 |
+|---|---:|
+| Counts it (as before) | 251 |
+| Ignores a type hint only | 249 |
+| Ignores a hint or a type test when it matches a method of the class | 244 |
+| The same, unless the code uses that method's name somewhere | 245 |
+| **Ignores a hint or a type test** | **243** |
+
+- **The 8 alerts that leave CALLED** become UNKNOWN, as they were without callers. 7 were CALLED on the name of a type alone:
+  - Pillow, 3: `Image.Image` in a hint and an `isinstance` test, matched to `_reload_exif` and `__array_interface__` (langflow);
+  - Werkzeug, 2: `isinstance(data, Response)` matched to `Response.__call__`, which Flask runs for every response whatever the project does (redash), and a `request: Request` hint matched to `Request.from_values`, a test helper (superset);
+  - Django, 1: an `Optional[UploadedFile]` hint matched to `UploadedFile._set_name` (posthog);
+  - urllib3, 1: an `isinstance` test on `ConnectTimeoutError`, whose path reaches only the exception class that is the record's symbol (awx).
+
+  The eighth may be a real use. Zulip hints `im: Image.Image`, tests it against `GifImagePlugin.GifImageFile` and calls `im.seek(...)`, and `GifImageFile.seek` is a caller. The scanner cannot type `im`, so it cannot tell that `seek` from any other.
+- **The variants that keep more** keep the urllib3 exception (a method match only), and the zulip alert too (a method name used anywhere in the project, which any `.seek` satisfies). Neither test is evidence that a path starts in the project's code, so the simplest rule is taken.
+- **Fixtures** ([report](../reports/reachability-fixtures-db-2026.11.27-shadow-callers.md)): still 0 false suppressions. `pyyaml-annotation-only`, which names `yaml.FullLoader` only in a hint and does not call the vulnerable code, goes from CALLED (noise) to UNKNOWN. Programs given the verdict correct data would give fall from 34 to 33, because correct high-confidence data gives CALLED there through rule 2.
+- **Panel** ([report](../reports/panel-db-2026.11.27-shadow-callers.md)): CALLED falls from 468 to 460 of 3,545, the 8 above; they become UNKNOWN for dynamic use of the package (7) or because the project runs it as a command (1), and no other verdict moves. Scan time for the 5 repositories with 200 or more dependencies: p50 2.20 s, p95 6.34 s, on a machine busy with other work. Measured as CPU time, the minimum of 15 code scans moves from 2.11 to 2.16 s for netbox, 4.26 to 4.46 s for saleor and 3.01 to 3.02 s for zulip.
+
+**Consequences.**
+- **A project that uses a class only through hinted parameters,** such as `def handle(session: requests.Session): session.get(url)`, gets no CALLED from callers. The alert is UNKNOWN, as without callers, never "not called".
+- **Other references to a class still match its methods:** a call, a base class or an argument. That is how most re-exported classes reach their callers, such as `aiohttp.ClientSession` reaching `ClientSession._request`. Whether the project calls that method is not checked.

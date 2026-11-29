@@ -32,6 +32,7 @@ Every controlled experiment on the extraction system, including the ones that lo
 | E14 | The call graph behind stored callers, which raise an alert to CALLED | `self.m` follows every subclass override; it does not; it does not and unknown receivers are not linked either | Panel CALLED 163 to 546 with overrides and 428 without; the overrides gave hub paths (any Django middleware into the cache middleware). Rebuilt on the first graph's 383 new alerts, the second keeps 240 and the third 221 | Decided: no overrides, unknown receivers as #164 left them ([ADR 0017](adr/0017-stored-callers-mark-an-alert-called.md)) |
 | E15 | Matching a reference to stored callers | by name: same package and final name (the re-export rule); through the names the package binds | Panel CALLED 428 and 474; 8 collisions gone, 56 alerts gained, 2 dispatch uses lost; sample of 40: 33 genuine, 7 doubtful, 0 false | Decided: the package's names ([ADR 0017](adr/0017-stored-callers-mark-an-alert-called.md#amendment-2026-11-28-the-packages-own-names)) |
 | E16 | Matching a symbol or entry point where the package's source was read | the re-export rule; the package's names with no re-export rule; the rule kept except for a name the package defines otherwise, stored for symbols and entry points, or for entry points only | Panel CALLED 474, 453, 467 and 468. Without the rule, 10 genuine uses of a function Werkzeug later moved were lost; the last two lose none. Their storage: +1.8 MB and +0.35 MB | Decided: entry points only ([ADR 0018](adr/0018-a-name-the-package-defines-is-not-a-re-export.md)) |
+| E17 | Stored callers and a reference that only names a type | counted; a type hint ignored; a hint or type test ignored for a method match, with or without the method's name used elsewhere; a hint or type test ignored | Panel alerts CALLED through callers 251, 249, 244, 245 and 243; the 8 lost are classes named in hints and `isinstance` tests, 7 of them on the name alone; fixtures: 1 noise CALLED to UNKNOWN | Decided: a hint or type test is ignored ([ADR 0017](adr/0017-stored-callers-mark-an-alert-called.md#amendment-2026-11-29-a-reference-that-only-names-a-type)) |
 
 ## E1: 4-bit self-hosted against hosted serving
 
@@ -590,3 +591,23 @@ The sample is small: five vulnerabilities on one pair of days ([recorded report]
 - **With the cap-dotted shadow's dotted entry points,** the last two variants also drop the 7 false Pillow matches.
 
 **Decision.** The last variant ([ADR 0018](adr/0018-a-name-the-package-defines-is-not-a-re-export.md)). With the cap-dotted entry points, it takes 13 of the 14 alerts the third variant takes out of CALLED, at a fifth of the storage.
+
+## E17: Stored callers and a reference that only names a type
+
+**Question.** In a sample of 40 alerts that stored callers raised to CALLED (E15), 5 doubtful ones matched a class named in the code, such as `PIL.Image.Image` in a type hint, to one of its methods. Does a reference that only names a type belong in rule 2a?
+
+**Factor.** What rule 2a does with a reference the scanner marks as only naming a type: inside a type hint, or the class an `isinstance` or `issubclass` call tests against. The same shadow (callers on db-2026.11.27, graph revision 5) and the same panel as E16; rule 2 unchanged.
+
+| Variant | Panel alerts CALLED through callers |
+|---|---:|
+| Counted, as before | 251 |
+| A type hint ignored | 249 |
+| A hint or type test ignored when it matches a method of the class | 244 |
+| The same, unless the project uses that method's name anywhere | 245 |
+| A hint or type test ignored | 243 |
+
+- **Hints alone account for 2 alerts.** The doubtful ones also test the class with `isinstance`, so type tests had to be included.
+- **The 8 alerts the last variant loses:** 7 rest on the name of a type alone, such as `isinstance(data, Response)` matched to Werkzeug's `Response.__call__`. In the eighth, zulip calls `seek` on an image it hints and tests, and `GifImageFile.seek` is a caller; the scanner cannot type that object.
+- **Fixtures:** `pyyaml-annotation-only`, which does not call the vulnerable code, goes from CALLED to UNKNOWN; 0 false suppressions.
+
+**Decision.** Ignore a hint or type test in rule 2a ([ADR 0017 amendment](adr/0017-stored-callers-mark-an-alert-called.md#amendment-2026-11-29-a-reference-that-only-names-a-type)). The variants that keep more do so on a match to a method, or on a method name any object could carry, neither of which shows that a path starts in the project's code.

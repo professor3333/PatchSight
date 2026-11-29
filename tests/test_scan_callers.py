@@ -102,6 +102,39 @@ def test_a_re_exported_class_holds_its_methods(tmp_path: Path) -> None:
     assert alert.path == ("yaml.loader.Loader.load_all", SYMBOL)
 
 
+@pytest.mark.parametrize(
+    "code",
+    [
+        "import yaml\n\n\ndef read(loader: type[yaml.Loader]) -> yaml.FullLoader: ...\n",
+        "import yaml\n\nloader: yaml.Loader | None = None\n",
+        "import yaml\n\nif isinstance(obj, yaml.Loader) or issubclass(cls, (yaml.FullLoader,)):\n"
+        "    pass\n",
+    ],
+)
+def test_a_reference_that_only_names_a_type_reaches_no_caller(tmp_path: Path, code: str) -> None:
+    # A hint or a type test names the class but runs none of its methods, so no call path
+    # starts there.
+    record = _record()
+    alert = decide("A", "pyyaml", "5.3.1", record, _usage(tmp_path, code), None, _callers(record))
+    assert alert.verdict == "UNKNOWN"
+    assert alert.path == ()
+    # Using the class as well as naming it is a reference like any other.
+    used = code + "yaml.Loader(stream).load_all()\n"
+    alert = decide("A", "pyyaml", "5.3.1", record, _usage(tmp_path, used), None, _callers(record))
+    assert alert.verdict == "CALLED"
+    assert alert.path == ("yaml.loader.Loader.load_all", SYMBOL)
+
+
+def test_a_reference_that_only_names_a_type_still_hits_a_symbol(tmp_path: Path) -> None:
+    # Rule 2 is unchanged: a hint naming a vulnerable symbol's class is still a reference.
+    code = "import yaml\n\n\ndef read(c: yaml.constructor.FullConstructor): ...\n"
+    record = _record()
+    alert = decide("A", "pyyaml", "5.3.1", record, _usage(tmp_path, code), None, _callers(record))
+    assert alert.verdict == "CALLED"
+    assert alert.matched == ("yaml.constructor.FullConstructor",)
+    assert alert.path == ()
+
+
 def test_a_symbol_under_another_name_is_reached(tmp_path: Path) -> None:
     code = "import yaml\n\nyaml.construct(node)\n"
     record = _record()

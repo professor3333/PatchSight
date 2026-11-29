@@ -14,7 +14,9 @@ Rules, in order:
    call path as evidence (ADR 0017). The reference is first rewritten through the names
    the package binds (``requests.get`` is ``requests.api.get``), then matched without the
    re-export rule, which those names make unnecessary. Callers count only while they were
-   computed for the record's current symbols.
+   computed for the record's current symbols. A reference that only names a type (a type
+   hint, or the class an ``isinstance`` or ``issubclass`` call tests) does not count here:
+   it runs none of the code a call path starts from.
 3. The package is never imported: NOT_IMPORTED (transitive use is not analysed), unless an
    unparsable file mentions it, a file that starts processes names it (``exec gunicorn
    app.wsgi`` in a start script runs gunicorn's code without an import), a dynamic import
@@ -286,6 +288,8 @@ def decide(
         index = NameIndex(reach.targets, reexports=False)
         through = []
         for r in into_package:
+            if r.type_only:
+                continue
             found = [f for name in reach.canonical(r.name) if (f := index.closest(name))]
             if found:
                 through.append((r, *min(found)))

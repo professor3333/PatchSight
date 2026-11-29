@@ -2,7 +2,7 @@
   "panel": "benchmarks/panel-v1.toml",
   "db_version": "2026.11.27-shadow-callers",
   "machine": "Darwin 25.6.0 arm64, 8 CPUs, Python 3.12.6",
-  "measured_at": "2026-11-28",
+  "measured_at": "2026-11-29",
   "runs": 5,
   "results": [
     {
@@ -26,13 +26,13 @@
         "a computed dynamic import somewhere in the code": 38
       },
       "seconds": [
-        4.118,
-        4.042,
-        4.032,
-        4.328,
-        4.052
+        4.347,
+        4.313,
+        4.343,
+        4.45,
+        4.231
       ],
-      "code_scan_seconds": 2.188
+      "code_scan_seconds": 2.266
     },
     {
       "name": "healthchecks",
@@ -54,13 +54,13 @@
         "no symbol data for the advisory": 3
       },
       "seconds": [
-        1.523,
-        1.303,
-        1.261,
-        1.504,
-        1.369
+        1.427,
+        1.332,
+        1.287,
+        1.328,
+        1.34
       ],
-      "code_scan_seconds": 0.447
+      "code_scan_seconds": 0.488
     },
     {
       "name": "saleor",
@@ -83,13 +83,13 @@
         "no symbol data for the advisory": 62
       },
       "seconds": [
-        5.814,
-        5.598,
-        5.64,
-        5.625,
-        5.85
+        6.192,
+        6.135,
+        6.083,
+        5.946,
+        6.084
       ],
-      "code_scan_seconds": 4.675
+      "code_scan_seconds": 4.852
     },
     {
       "name": "zulip",
@@ -101,24 +101,24 @@
       "alerts": 255,
       "with_data": 204,
       "verdicts": {
-        "CALLED": 40,
+        "CALLED": 39,
         "IMPORTED_NOT_CALLED": 0,
         "NOT_IMPORTED": 0,
-        "UNKNOWN": 215
+        "UNKNOWN": 216
       },
       "unknown_reasons": {
         "a computed dynamic import somewhere in the code": 82,
         "no symbol data for the advisory": 51,
-        "dynamic use of the package": 82
+        "dynamic use of the package": 83
       },
       "seconds": [
-        4.941,
-        5.134,
-        5.647,
-        6.135,
-        5.12
+        5.482,
+        5.53,
+        5.241,
+        4.891,
+        4.971
       ],
-      "code_scan_seconds": 3.228
+      "code_scan_seconds": 3.369
     },
     {
       "name": "redash",
@@ -130,24 +130,24 @@
       "alerts": 152,
       "with_data": 119,
       "verdicts": {
-        "CALLED": 22,
+        "CALLED": 21,
         "IMPORTED_NOT_CALLED": 0,
         "NOT_IMPORTED": 0,
-        "UNKNOWN": 130
+        "UNKNOWN": 131
       },
       "unknown_reasons": {
         "a computed dynamic import somewhere in the code": 61,
         "no symbol data for the advisory": 33,
-        "dynamic use of the package": 36
+        "dynamic use of the package": 37
       },
       "seconds": [
-        1.317,
-        1.348,
-        1.376,
-        1.302,
-        1.248
+        1.227,
+        1.26,
+        1.823,
+        1.271,
+        1.121
       ],
-      "code_scan_seconds": 0.398
+      "code_scan_seconds": 0.353
     },
     {
       "name": "superset",
@@ -159,24 +159,24 @@
       "alerts": 85,
       "with_data": 61,
       "verdicts": {
-        "CALLED": 18,
+        "CALLED": 17,
         "IMPORTED_NOT_CALLED": 0,
         "NOT_IMPORTED": 0,
-        "UNKNOWN": 67
+        "UNKNOWN": 68
       },
       "unknown_reasons": {
         "a computed dynamic import somewhere in the code": 20,
         "no symbol data for the advisory": 24,
-        "dynamic use of the package": 23
+        "dynamic use of the package": 24
       },
       "seconds": [
-        2.007,
-        1.969,
-        1.932,
-        1.934,
-        1.875
+        2.206,
+        2.236,
+        2.143,
+        2.056,
+        2.104
       ],
-      "code_scan_seconds": 1.91
+      "code_scan_seconds": 2.019
     },
     {
       "name": "posthog",
@@ -188,24 +188,24 @@
       "alerts": 312,
       "with_data": 238,
       "verdicts": {
-        "CALLED": 79,
+        "CALLED": 78,
         "IMPORTED_NOT_CALLED": 0,
         "NOT_IMPORTED": 28,
-        "UNKNOWN": 205
+        "UNKNOWN": 206
       },
       "unknown_reasons": {
         "low-confidence record, no reference": 103,
         "no symbol data for the advisory": 74,
-        "the project runs the package as a command": 28
+        "the project runs the package as a command": 29
       },
       "seconds": [
-        6.255,
-        5.752,
-        6.14,
-        5.742,
-        5.702
+        6.322,
+        7.258,
+        6.35,
+        6.044,
+        5.984
       ],
-      "code_scan_seconds": 3.795
+      "code_scan_seconds": 4.25
     },
     {
       "name": "open-webui",
@@ -228,13 +228,13 @@
         "the project runs the package as a command": 3
       },
       "seconds": [
-        1.449,
-        3.638,
-        1.27,
-        1.437,
-        1.426
+        1.253,
+        1.41,
+        1.328,
+        1.365,
+        1.505
       ],
-      "code_scan_seconds": 0.09
+      "code_scan_seconds": 0.1
     },
     {
       "name": "langflow",
@@ -246,24 +246,24 @@
       "alerts": 468,
       "with_data": 337,
       "verdicts": {
-        "CALLED": 43,
+        "CALLED": 40,
         "IMPORTED_NOT_CALLED": 0,
         "NOT_IMPORTED": 0,
-        "UNKNOWN": 425
+        "UNKNOWN": 428
       },
       "unknown_reasons": {
         "a computed dynamic import somewhere in the code": 182,
         "no symbol data for the advisory": 131,
-        "dynamic use of the package": 112
+        "dynamic use of the package": 115
       },
       "seconds": [
-        2.168,
-        1.86,
-        1.961,
-        1.941,
-        2.119
+        2.135,
+        2.051,
+        2.176,
+        2.155,
+        2.186
       ],
-      "code_scan_seconds": 0.344
+      "code_scan_seconds": 0.528
     },
     {
       "name": "tandoor-recipes",
@@ -286,13 +286,13 @@
         "a computed dynamic import somewhere in the code": 1
       },
       "seconds": [
-        2.071,
-        3.114,
-        2.015,
-        2.104,
-        2.037
+        2.121,
+        2.177,
+        2.024,
+        2.049,
+        2.051
       ],
-      "code_scan_seconds": 0.441
+      "code_scan_seconds": 0.474
     },
     {
       "name": "mealie",
@@ -316,13 +316,13 @@
         "the project runs the package as a command": 1
       },
       "seconds": [
-        1.423,
-        5.961,
-        1.542,
-        1.644,
-        1.605
+        1.708,
+        1.358,
+        1.597,
+        1.565,
+        1.692
       ],
-      "code_scan_seconds": 0.473
+      "code_scan_seconds": 0.437
     },
     {
       "name": "addons-server",
@@ -345,13 +345,13 @@
         "dynamic use of the package": 75
       },
       "seconds": [
-        4.2,
-        4.274,
-        4.832,
-        4.371,
-        4.175
+        4.445,
+        4.176,
+        4.554,
+        4.255,
+        4.235
       ],
-      "code_scan_seconds": 2.351
+      "code_scan_seconds": 2.284
     },
     {
       "name": "bakerydemo",
@@ -370,13 +370,13 @@
       },
       "unknown_reasons": {},
       "seconds": [
-        0.53,
-        0.551,
-        0.593,
-        0.581,
-        0.618
+        0.621,
+        0.616,
+        0.544,
+        0.523,
+        0.572
       ],
-      "code_scan_seconds": 0.088
+      "code_scan_seconds": 0.087
     },
     {
       "name": "jumpserver",
@@ -399,13 +399,13 @@
         "dynamic use of the package": 50
       },
       "seconds": [
-        2.432,
-        2.215,
-        2.537,
-        2.493,
-        2.357
+        2.363,
+        2.199,
+        2.1,
+        2.143,
+        2.59
       ],
-      "code_scan_seconds": 0.921
+      "code_scan_seconds": 1.294
     },
     {
       "name": "defectdojo",
@@ -428,13 +428,13 @@
         "a computed dynamic import somewhere in the code": 52
       },
       "seconds": [
-        2.775,
-        2.756,
-        2.808,
-        2.728,
-        2.702
+        3.228,
+        3.364,
+        3.225,
+        2.984,
+        2.947
       ],
-      "code_scan_seconds": 1.965
+      "code_scan_seconds": 2.092
     },
     {
       "name": "ctfd",
@@ -458,13 +458,13 @@
         "the project runs the package as a command": 3
       },
       "seconds": [
-        1.301,
-        1.036,
-        1.112,
-        1.16,
-        1.289
+        1.144,
+        1.268,
+        1.181,
+        1.142,
+        1.188
       ],
-      "code_scan_seconds": 0.357
+      "code_scan_seconds": 0.441
     },
     {
       "name": "aws-sam-cli",
@@ -483,13 +483,13 @@
       },
       "unknown_reasons": {},
       "seconds": [
-        1.98,
-        1.788,
-        1.749,
-        1.671,
-        1.588
+        2.152,
+        2.047,
+        1.875,
+        1.874,
+        1.905
       ],
-      "code_scan_seconds": 1.58
+      "code_scan_seconds": 1.876
     },
     {
       "name": "label-studio",
@@ -512,13 +512,13 @@
         "dynamic use of the package": 27
       },
       "seconds": [
-        1.829,
-        1.933,
-        1.807,
-        1.815,
-        1.907
+        1.766,
+        1.774,
+        2.022,
+        1.973,
+        1.78
       ],
-      "code_scan_seconds": 0.43
+      "code_scan_seconds": 0.507
     },
     {
       "name": "warehouse",
@@ -542,13 +542,13 @@
         "the project runs the package as a command": 4
       },
       "seconds": [
-        1.369,
-        1.52,
-        3.49,
-        1.267,
-        1.213
+        1.489,
+        1.47,
+        1.388,
+        1.511,
+        1.52
       ],
-      "code_scan_seconds": 1.193
+      "code_scan_seconds": 1.332
     },
     {
       "name": "awx",
@@ -560,25 +560,25 @@
       "alerts": 263,
       "with_data": 214,
       "verdicts": {
-        "CALLED": 64,
+        "CALLED": 63,
         "IMPORTED_NOT_CALLED": 0,
         "NOT_IMPORTED": 0,
-        "UNKNOWN": 199
+        "UNKNOWN": 200
       },
       "unknown_reasons": {
-        "dynamic use of the package": 105,
+        "dynamic use of the package": 106,
         "no symbol data for the advisory": 49,
         "a computed dynamic import somewhere in the code": 44,
         "the project runs the package as a command": 1
       },
       "seconds": [
-        3.425,
-        3.413,
-        3.567,
-        3.255,
-        3.141
+        3.649,
+        3.527,
+        3.594,
+        3.608,
+        3.523
       ],
-      "code_scan_seconds": 1.629
+      "code_scan_seconds": 1.861
     }
   ]
 }

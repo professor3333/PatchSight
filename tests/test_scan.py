@@ -296,6 +296,29 @@ def test_references_are_indexed_by_their_top_level_name(tmp_path: Path) -> None:
     assert usage.references_into({"absent"}) == []
 
 
+def test_references_that_only_name_a_type_are_marked(tmp_path: Path) -> None:
+    usage = ast_scanner.scan(_write(tmp_path, {"m.py": (
+        "import yaml\n"
+        "type Loaders = list[yaml.Loader]\n"
+        "def f[T: yaml.BaseLoader](a: yaml.SafeLoader, *b: yaml.CLoader) -> yaml.Dumper:\n"
+        "    c: yaml.CDumper = yaml.load(a, Loader=yaml.FullLoader)\n"
+        "    if isinstance(c, (yaml.Node, int)) or issubclass(c, yaml.YAMLObject | int):\n"
+        "        yaml.dump(c)\n"
+        "    return lambda: isinstance(c, yaml.Mark, yaml.Token)\n"  # not a type test: 3 args
+        "def g(d: 'yaml.UnsafeLoader'): ...\n"  # a string hint is no reference at all
+        "def h(e: Annotated[yaml.Event, yaml.compose(s)]): ...\n"  # a call in a hint runs
+    )}))  # fmt: skip
+    found = {(r.name, r.type_only) for r in usage.references}
+    assert found == {
+        ("yaml.Loader", True), ("yaml.BaseLoader", True), ("yaml.SafeLoader", True),
+        ("yaml.CLoader", True), ("yaml.Dumper", True), ("yaml.CDumper", True),
+        ("yaml.Node", True), ("yaml.YAMLObject", True),
+        ("yaml.load", False), ("yaml.FullLoader", False), ("yaml.dump", False),
+        ("yaml.Mark", False), ("yaml.Token", False),
+        ("yaml.Event", True), ("yaml.compose", False),
+    }  # fmt: skip
+
+
 def test_an_unused_from_import_counts_as_a_reexported_reference(tmp_path: Path) -> None:
     usage = ast_scanner.scan(_write(tmp_path, {
         "helpers.py": "from yaml import full_load\nfrom yaml import safe_load\nsafe_load(s)\n",

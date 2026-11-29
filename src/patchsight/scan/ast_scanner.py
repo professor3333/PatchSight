@@ -7,7 +7,9 @@ Two passes per file:
    ``yaml.load``.
 2. **References**: attribute chains and names in load context are resolved through the
    table to full dotted names such as ``yaml.load``. Only the longest chain is recorded,
-   so ``y.constructor.FullConstructor`` yields one reference, not three.
+   so ``y.constructor.FullConstructor`` yields one reference, not three. A reference in a
+   type hint, or the class an ``isinstance`` or ``issubclass`` call tests, is marked as
+   only naming a type.
 
 Uses the scanner cannot resolve are recorded as *dynamic* and make a verdict UNKNOWN:
 
@@ -93,6 +95,10 @@ class Reference(BaseModel):
 
     name: str
     location: Location
+    # The reference only names a type, which runs none of the type's code: it is inside a
+    # type hint (``loader: type[yaml.FullLoader]``), or is the class an ``isinstance`` or
+    # ``issubclass`` call tests against.
+    type_only: bool = False
 
 
 class DynamicUse(BaseModel):
@@ -277,6 +283,7 @@ class _File:
 
 
 _BODIES = ("body", "orelse", "finalbody", "handlers", "cases")
+_TYPE_TESTS = frozenset({"isinstance", "issubclass"})
 
 
 def _statements(tree: ast.AST) -> Iterator[ast.AST]:
@@ -301,6 +308,7 @@ class _References:
     def __init__(self, state: _File) -> None:
         self.state = state
         self.covered: set[int] = set()  # nodes already part of a recorded chain
+        self.type_only: set[int] = set()  # nodes that only name a type
 
     def run(self, tree: ast.AST) -> None:
         stack = [tree]
@@ -309,6 +317,46 @@ class _References:
             visit = getattr(self, f"visit_{type(node).__name__}", None)
             if visit is None or visit(node):
                 stack.extend(reversed(list(ast.iter_child_nodes(node))))
+
+    def _reference(self, name: str, node: ast.AST) -> None:
+        self.state.references.append(
+            Reference(
+                name=name, location=self.state.loc(node), type_only=id(node) in self.type_only
+            )
+        )
+
+    def _names_a_type(self, hint: ast.expr | None) -> None:
+        """Mark a type hint, or a type test's class, before its nodes are visited. A call
+        inside one still runs (``Annotated[Session, Depends(get_db)]``), so it is left as a
+        reference like any other."""
+        stack: list[ast.AST] = [] if hint is None else [hint]
+        while stack:
+            node = stack.pop()
+            if not isinstance(node, ast.Call):
+                self.type_only.add(id(node))
+                stack.extend(ast.iter_child_nodes(node))
+
+    def visit_arg(self, node: ast.arg) -> bool:
+        self._names_a_type(node.annotation)
+        return True
+
+    def visit_FunctionDef(self, node: ast.FunctionDef | ast.AsyncFunctionDef) -> bool:
+        self._names_a_type(node.returns)
+        return True
+
+    visit_AsyncFunctionDef = visit_FunctionDef
+
+    def visit_AnnAssign(self, node: ast.AnnAssign) -> bool:
+        self._names_a_type(node.annotation)
+        return True
+
+    def visit_TypeAlias(self, node: ast.TypeAlias) -> bool:
+        self._names_a_type(node.value)
+        return True
+
+    def visit_TypeVar(self, node: ast.TypeVar) -> bool:
+        self._names_a_type(node.bound)
+        return True
 
     def visit_Import(self, node: ast.Import) -> bool:
         return False
@@ -338,7 +386,7 @@ class _References:
         if not resolved and (found := self._chain(node)) is not None:
             parts, inner = found
             if (target := self._resolve(parts)) is not None:
-                self.state.references.append(Reference(name=target, location=self.state.loc(node)))
+                self._reference(target, node)
                 self.covered.update(id(n) for n in inner)
                 resolved = True
         if not resolved:
@@ -368,11 +416,13 @@ class _References:
                 )
             )
         else:
-            self.state.references.append(Reference(name=target, location=self.state.loc(node)))
+            self._reference(target, node)
         return False
 
     def visit_Call(self, node: ast.Call) -> bool:
         function = node.func
+        if isinstance(function, ast.Name) and function.id in _TYPE_TESTS and len(node.args) == 2:
+            self._names_a_type(node.args[1])
         found = self._chain(function) if isinstance(function, ast.Attribute | ast.Name) else None
         called = self._resolve(found[0]) if found else None
         if isinstance(function, ast.Name) and function.id == "__import__":

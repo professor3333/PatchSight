@@ -68,3 +68,32 @@ Two changes follow, and one fix for a gap the same check exposed:
 - **The notebook keeps a failed run's work.** When a long step fails, the steps after it are skipped and the zip is still written, with the failure in its `run-info.json`; `import-kaggle-run` says so. Adding the zip as input to the next run resumes from it.
 
 The heuristic baselines (E7) read only the newest 250 commits of each range too. They now read whole ranges, so the agent and its baseline are measured on the same ranges: baseline 9.0% exact and 66.0% wrong, ranked 24.5% exact and 49.5% wrong ([E7](../experiments.md#e7-locating-a-fix-commit-the-advisory-does-not-link)).
+
+## Result, 2026-11-30
+
+The third Kaggle run (PatchSight `fc18774`, Qwen3.8-27B Q4_K_M on llama.cpp `b12024`) finished all 200 vulnerabilities in one session ([report](../reports/locator-masked-v1-locate-v1-qwen3.8-27b-q4km.md)). A local replay from its answers, with 0 model calls, gives every outcome again.
+
+| Locator | Exact commit | Wrong commit | Abstained |
+|---|---:|---:|---:|
+| The ranked heuristic (E7) | 24.5% | 49.5% | 26.0% |
+| **The agent** | **40.0%** (80; 95% CI 33.5% to 46.9%) | **11.5%** (23; 7.8% to 16.7%) | 48.5% (97) |
+| Target | 70% or more | 5% or less | |
+
+**Both targets are missed, so the agent builds no records,** as decided above.
+
+- **How each run ended:** 103 answers found and 50 discarded by the verifier; 28 abstentions; 18 runs out of prompt budget and 1 at the step cap.
+- **Effort:** a median of 4 steps and 3 tool calls; 2,220,362 input and 78,177 output tokens over 978 model calls.
+
+**The misses, read after scoring from the commits in the cache.** This explains the numbers; it does not score them again.
+
+- **Wrong commits (23):**
+  - 13 make the same change as a linked fix: 90% or more of its changed Python lines. In 6 of them the linked commit is outside the release range, so the release carries the change under another commit. In 4, both are inside. 3 cannot be checked from the cache.
+  - 3 make part of the change, and 7 a different one.
+- **Discarded answers (50):** 25 named a linked fix. 20 of those are not between the two release tags, and 5 touch no non-test Python code, so no record could come from them.
+- **Budget (18):** the agent has the extractor's 4,600-token prompt budget, which Groq's limits set. The Kaggle server's context is 12,288 tokens. In 8 of the 18, the task alone (advisory text and references) was over the budget, so the agent never took a step.
+
+**What could move it, none decided here.** This sample has now been read, so any of these needs a new decision and a fresh sample to measure on:
+
+- Scoring the change rather than the SHA, with a rule for "the same change" declared first.
+- A verifier that accepts a commit outside the release range when the release carries its change, which amends rule 8.
+- A larger prompt budget for the agent on Kaggle.

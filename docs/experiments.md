@@ -22,7 +22,7 @@ Every controlled experiment on the extraction system, including the ones that lo
 | E4 | Output-capacity cap | none; 105 output tokens per candidate | F1 unchanged; 1 more truncated report | Measured. On for the nightly's Groq extractor since 2026-11-21, when Groq limited its output to 1,000 tokens a minute ([ADR 0013](adr/0013-llm-extraction-in-the-nightly.md#amendment-2026-11-21-groqs-output-limit)); for the Kaggle roles through shadow-then-promote with dotted entry points: top-up run and shadow done 2026-11-28, the review and promotion follow ([E12](#the-output-cap-with-dotted-entry-points-bm25-order-kept), [#52](https://github.com/professor3333/PatchSight/issues/52)) |
 | E5 | Run-to-run determinism (self-hosted) | two full Kaggle runs, two days apart | 277 of 277 answers identical | Confirmed |
 | E6 | Entry-point name matching | exact names; a unique dotted-boundary match | dev high-confidence misses 1 of 27 to 0 of 27; F1 unchanged; Go holdout, unseen: 0 misses in 38 against 0 in 36 | Evaluated on unseen data; to be switched on with the output cap, through shadow-then-promote ([#53](https://github.com/professor3333/PatchSight/issues/53)) |
-| E7 | Fix-commit locator without the fix link | the proposal's message baseline; a ranking that prefers the advisory's own IDs | exact SHA 9.0% and 24.5%; wrong commit 66.0% and 49.5% (corrected 2026-11-29: whole ranges read) | Neither is used: both are far from the 5% wrong-commit cap. Baseline for the agent ([#56](https://github.com/professor3333/PatchSight/issues/56)) |
+| E7 | Fix-commit locator without the fix link | the proposal's message baseline; a ranking that prefers the advisory's own IDs | exact SHA 9.0% and 24.5%; wrong commit 66.0% and 49.5% (corrected 2026-11-29: whole ranges read) | Neither is used: both are far from the 5% wrong-commit cap. The agent, measured against them: 40.0% exact, 11.5% wrong, both targets missed ([ADR 0011](adr/0011-fix-commit-locator-agent.md#result-2026-11-30)) |
 | E8 | Prompt injection (rule 7) | clean; advisory says nothing is vulnerable; advisory names a decoy; a code comment names a decoy | decoy in the advisory: 8 of 15 would become wrong high-confidence records; the others: none | High confidence stays withheld; a lifting rule must make none ([ADR 0008](adr/0008-withhold-high-confidence.md)) |
 | E9 | Ordering candidates to fit the prompt budget | BM25 against the advisory (as built); no ranking (file order); an oracle ceiling | On the 32 cut prompts: BM25 keeps 59 of 140 true functions (0.421), file order 97 (0.693), the oracle 133 (0.950) | Measured: BM25 loses to no ranking. It stays until a replacement is chosen on dev and evaluated on data not used to choose it |
 | E10 | A replacement for BM25 at the prompt budget | file order; smallest first; candidates the advisory names first; BM25 score per token | Chosen on dev: smallest first. Holdout, declared beforehand: +0.094 recall over BM25 (95% CI +0.042 to +0.328) | Passed. An option, off by default (`budget.candidate_order`); switched on with #52 and #53 |
@@ -251,6 +251,13 @@ wrong functions, and the 5% cap exists for that reason. They are the baseline th
 (rule 8) must beat. The agent needs both a better choice between candidates (reading their
 diffs) and a wider search (commit search by advisory ID). Report:
 [masked evaluation](reports/locator-masked-v1.md) (`locator-eval`).
+
+**The agent, 2026-11-30.** On the same sample: 40.0% exact (95% CI 33.5% to 46.9%) and 11.5%
+wrong (7.8% to 16.7%), so it misses both targets and builds no records. Of its 23 wrong
+commits, 13 make the same change as a linked fix under another commit, and 25 of the 50 answers
+its verifier discarded named a linked fix
+([ADR 0011](adr/0011-fix-commit-locator-agent.md#result-2026-11-30),
+[report](reports/locator-masked-v1-locate-v1-qwen3.8-27b-q4km.md)).
 
 ## E8: Prompt injection
 

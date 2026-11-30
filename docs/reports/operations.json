@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-29T15:30:57Z",
+  "generated_at": "2026-11-30T02:47:22Z",
   "sessions": [
     {
       "name": "patchsight-kaggle-run",
@@ -508,6 +508,32 @@
           "completion_tokens_per_second": 10.7
         }
       ]
+    },
+    {
+      "name": "patchsight-kaggle-run-locator-qwen (1)",
+      "mode": "locator",
+      "part": null,
+      "model": "ggml-org/Qwen3.8-27B-GGUF:Qwen3.8-27B-Q4_K_M.gguf",
+      "code_commit": "fc18774fffe5",
+      "gpus": [
+        "Tesla T4, 15360 MiB",
+        "Tesla T4, 15360 MiB"
+      ],
+      "first_answer": "2026-11-29T15:57:46.626003Z",
+      "last_answer": "2026-11-29T18:39:30.202070Z",
+      "hours": 2.7,
+      "calls": 978,
+      "tokens": 2298539,
+      "seconds_per_call_p50": 10.0,
+      "seconds_per_call_p90": 13.1,
+      "vulnerabilities": null,
+      "complete": null,
+      "status": {},
+      "truncated": null,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "provider_rejections": null,
+      "runs": []
     }
   ],
   "weeks": [
@@ -523,8 +549,8 @@
     },
     {
       "week": "2026-W48",
-      "hours": 9.94,
-      "sessions": 2
+      "hours": 12.64,
+      "sessions": 3
     }
   ],
   "hosted": [

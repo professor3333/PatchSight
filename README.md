@@ -267,7 +267,7 @@ The offline pipeline is `python -m patchsight.pipeline <command>`.
 - [x] **On PyPI:** [`pip install patchsight`](https://pypi.org/project/patchsight/), published from CI with Trusted Publishing and a required approval
 - [x] **SARIF output and a GitHub Action, with a pull-request comment** (`professor3333/PatchSight@v0.9.0`), with a [smoke test](.github/workflows/action-smoke.yml) on every change
 - [ ] Python gold set: 60 advisories, frozen and labelled once; it is scored after the second, blind round ([guideline](docs/labelling-guideline.md))
-- [ ] Fix-commit locator agent: built and bounded ([ADR 0011](docs/adr/0011-fix-commit-locator-agent.md)), not yet evaluated, so it builds no records
+- [ ] Fix-commit locator agent: built, bounded and evaluated ([ADR 0011](docs/adr/0011-fix-commit-locator-agent.md#result-2026-11-30)): 40.0% exact and 11.5% wrong against targets of 70% and 5%, so it builds no records
 - [ ] OpenVEX output, written only for alerts a person has reviewed and approved
 
 > [!WARNING]

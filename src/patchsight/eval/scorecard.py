@@ -44,6 +44,7 @@ LABELS = {EXTRACTOR: "Qwen3.8-27B 4-bit", SECOND: "gpt-oss-120b"}
 DUNLAP_TEST_TIERS = f"confidence-dunlap-test-{EXTRACTOR}-vs-{SECOND}"
 HOLDOUT = f"holdout-go-holdout-v1-{EXTRACTOR}-vs-{SECOND}"
 KEYWORD = "keyword-baseline"
+LOCATOR_AGENT = "locate-v1-qwen3.8-27b-q4km"  # the fix-commit agent, Qwen3.8-27B 4-bit on Kaggle
 
 Status = Literal[
     "met", "met at the point estimate", "met by construction", "missed", "not measured yet"
@@ -173,9 +174,16 @@ def python_gold(reports: Path) -> Row:
 
 
 def locator(reports: Path) -> Row:
+    """The agent's own evaluation once it has run, beside the heuristic baselines."""
     path = reports / "locator-masked-v1.json"
-    scores = LocatorReport.model_validate_json(path.read_text()).scores
-    names = {"baseline": "heuristic baseline", "ranked": "ranked heuristic"}
+    scores = list(LocatorReport.model_validate_json(path.read_text()).scores)
+    sources = [path]
+    agent_path = reports / f"locator-masked-v1-{LOCATOR_AGENT}.json"
+    if agent_path.exists():
+        report = json.loads(agent_path.read_text())["report"]
+        scores = [*LocatorReport.model_validate(report).scores, *scores]
+        sources.insert(0, agent_path)
+    names = {"agent": "agent", "baseline": "heuristic baseline", "ranked": "ranked heuristic"}
     measured = "; ".join(
         f"{names.get(s.variant, s.variant)} {s.exact / s.cases:.1%} exact, "
         f"{s.wrong / s.cases:.1%} wrong"
@@ -185,7 +193,8 @@ def locator(reports: Path) -> Row:
     return Row(target="Fix-commit locator, masked set",
                threshold="exact SHA 70% or more, wrong 5% or less",
                measured=f"{measured} (of {scores[0].cases} cases)",
-               status="met" if met else "missed", sources=(_source(path),))  # fmt: skip
+               status="met" if met else "missed",
+               sources=tuple(_source(p) for p in sources))  # fmt: skip
 
 
 def schema_valid(reports: Path) -> Row:

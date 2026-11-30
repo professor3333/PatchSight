@@ -76,6 +76,12 @@ extra = { chat_template_kwargs = { reasoning_effort = "low" } }
 max_prompt_tokens = 4600
 # Longest hunk shown to the model; longer hunks are cut with a marker.
 max_hunk_lines = 80
+# #52 (experiments E4, E12): the output cap only for a second try. A prompt that gets no
+# valid answer is sent once more with at most max_output_tokens // 105 candidates (14 on
+# Kaggle). A role's own cap (the Groq extractor's 9) still applies to every prompt.
+# Promoted through shadow-then-promote (docs/experiments.md, "The output cap as a retry only").
+output_tokens_per_candidate = 105
+output_cap = "retry"
 
 [tokenizer]
 # Qwen3.8's own tokenizer (shared by the Groq model and the Kaggle GGUF), pinned and

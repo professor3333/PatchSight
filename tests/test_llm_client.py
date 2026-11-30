@@ -394,3 +394,17 @@ def test_rate_limits_map_to_typed_redacted_errors(
     assert "org_01abcDEF234567" not in str(raised.value)
     if expected == "QuotaExhaustedError":
         assert raised.value.source == "provider"  # type: ignore[attr-defined]
+
+
+def test_asking_again_neither_reads_nor_replaces_the_cached_answer(tmp_path: Path) -> None:
+    """ask_again sends a request past the cache (ADR 0016) and keeps the cached answer."""
+    answers = iter(["first", "second", "third"])
+    llm = LLMClient(lambda request: (next(answers), 5, 5), RateLimiter(100_000, 100),
+                    tmp_path / "llm")  # fmt: skip
+    request = LLMRequest(model="m", prompt_version="v",
+                         messages=({"role": "user", "content": "x"},), schema_name="s",
+                         response_schema={}, max_tokens=10, seed=0)  # fmt: skip
+    assert llm.complete(request).content == "first"
+    assert llm.ask_again(request).content == "second"
+    assert llm.complete(request).content == "first"
+    assert llm.network_calls == 2

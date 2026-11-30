@@ -297,7 +297,16 @@ class LLMClient:
             self._trace(request, key, True, "ok", 0.0, response.prompt_tokens,
                         response.completion_tokens)  # fmt: skip
             return response
+        return self._ask(request, key, path)
 
+    def ask_again(self, request: LLMRequest) -> LLMResponse:
+        """Send a request that may already be answered, past the cache, and keep the cached
+        answer as it is: for checking whether the provider answers the same request the same
+        way (ADR 0016). Its tokens count against the limits like any call's."""
+        return self._ask(request, request.cache_key(), None)
+
+    def _ask(self, request: LLMRequest, key: str, path: Path | None) -> LLMResponse:
+        """Call the provider; with ``path``, cache the answer or the refusal there."""
         prompt = input_tokens(self._counter, request.messages)
         if self.input_limit is not None and prompt > self.input_limit:
             # Not cached: the outcome follows from the request and the configured limit,
@@ -317,8 +326,9 @@ class LLMClient:
             self._limiter.settle(estimate)  # the provider may still count it; stay conservative
             self._trace(request, key, False, "rejected", time.monotonic() - started)
             message = redact(str(rejected))
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(json.dumps({"rejected": message}), encoding="utf-8")
+            if path is not None:
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(json.dumps({"rejected": message}), encoding="utf-8")
             raise ProviderRejectedError(message) from rejected
         except ResponseNotCachedError:
             # A cache-only replay with no answer: nothing was sent anywhere.
@@ -336,8 +346,9 @@ class LLMClient:
             "prompt_tokens": prompt_tokens,
             "completion_tokens": completion_tokens,
         }
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(json.dumps(record, ensure_ascii=False), encoding="utf-8")
+        if path is not None:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(json.dumps(record, ensure_ascii=False), encoding="utf-8")
         self._trace(request, key, False, "ok", seconds, prompt_tokens, completion_tokens)
         return LLMResponse(**record, cached=False, seconds=seconds)
 

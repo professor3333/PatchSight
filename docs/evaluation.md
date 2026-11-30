@@ -98,6 +98,8 @@ Read after scoring, from the commits in the cache (this explains the misses; it 
 
 The heuristics' wrong answers are mostly wrong choices in the right range: 73 of the ranked heuristic's 99 had the linked commit between the same two tags.
 
+**A second evaluation is declared** ([ADR 0020](adr/0020-locator-agent-v2-declared.md)) on 200 vulnerabilities not read yet (masked-v2). The verifier accepts a commit the release carries, the prompt budget grows to 10,000 tokens, and a commit that makes a linked fix's change counts as found. On masked-v2, scored that way, the ranked heuristic finds 32.5% and is wrong on 43.5% ([report](reports/locator-masked-v2.md)). The agent's run on Kaggle follows.
+
 **No published record depends on the locator.** Records are built only from fix commits the advisory links, and the agent builds none until it meets both targets on data it has not been read against.
 
 ## A target that moves every night
@@ -139,6 +141,7 @@ The declared 60 advisories were sampled and frozen before any labelling, and are
 | Python gold set: 60 declared advisories | Extraction on PyPI | Not measured yet |
 | Retrieval bundles for both Go sets | Which true functions survive when a prompt is cut to fit | [Dunlap](reports/retrieval-dunlap-v1.md), [Go holdout](reports/retrieval-go-holdout-v1.md) |
 | Locator masked set: 200 vulnerabilities with the fix link hidden | Finding a fix commit | [Agent](reports/locator-masked-v1-locate-v1-qwen3.8-27b-q4km.md), [heuristics](reports/locator-masked-v1.md) |
+| Locator masked-v2: 200 more, none from the first set (ADR 0020) | The agent's second evaluation | [Heuristics](reports/locator-masked-v2.md); the agent's run follows |
 | Reachability fixtures: 58 programs | Verdicts and false suppressions | [Labelled records](reports/reachability-fixtures-labelled.md) and one report per published database |
 | Repository panel: 20 projects pinned to May 2024 | Coverage, verdicts and scan time | One report per published database |
 | PyPI regression set: 50 vulnerabilities | Pinned output, checked in CI on every push | `regression-check` |

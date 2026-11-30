@@ -97,3 +97,5 @@ The third Kaggle run (PatchSight `fc18774`, Qwen3.8-27B Q4_K_M on llama.cpp `b12
 - Scoring the change rather than the SHA, with a rule for "the same change" declared first.
 - A verifier that accepts a commit outside the release range when the release carries its change, which amends rule 8.
 - A larger prompt budget for the agent on Kaggle.
+
+**A second evaluation is declared in [ADR 0020](0020-locator-agent-v2-declared.md),** before anything was measured for it. It runs on a fresh sample of 200 (masked-v2), with these three changes and that scoring, on Kaggle.

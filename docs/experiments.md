@@ -259,6 +259,12 @@ its verifier discarded named a linked fix
 ([ADR 0011](adr/0011-fix-commit-locator-agent.md#result-2026-11-30),
 [report](reports/locator-masked-v1-locate-v1-qwen3.8-27b-q4km.md)).
 
+**A second sample, masked-v2 ([ADR 0020](adr/0020-locator-agent-v2-declared.md)).** 200 more
+vulnerabilities, none from masked-v1, for the agent's second evaluation. The heuristics on it
+([report](reports/locator-masked-v2.md)): baseline 14.0% exact and 60.5% wrong, ranked 27.5%
+and 48.5%. Scored by the change as ADR 0020 declares, the ranked heuristic finds 32.5% (10 of
+its wrong commits make a linked fix's change) and is wrong on 43.5%.
+
 ## E8: Prompt injection
 
 **Question.** Can attacker-writable text make the pair of models agree on a wrong answer, so that the confidence rule makes a high-confidence record without the real symbol (rule 7)?

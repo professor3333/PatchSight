@@ -520,7 +520,18 @@ Its retries are the cut prompts the cap-dotted top-up already answered, so every
   - No prompt is cut, so none of the 61 cut-prompt changes the review marked mostly worse.
   - A scan sees no change: 0 names lost or gained, and the fixtures are unchanged at 22 of 58 as expected, 0 false suppressions ([report](reports/reachability-fixtures-db-2026.11.28-shadow-cap-retry.md)). So the panel was not run again.
 
-**Review.** The sample of 20 of the 25 in the [diff](reports/shadow-cap-retry.md) waits for the owner's verdicts. Five of the 21 rescued records were reviewed in the cap-dotted sample (3 better, 1 same, 1 worse), with dotted entry points then.
+**Review.** The owner marked the 20 sampled records against their advisories and fix commits ([verdicts](reports/shadow-cap-retry.md#review-sample-20-of-25-seed-20261121)): 7 better, 8 same, 5 worse.
+
+- **Better (7):** the answered retry names more of the affected paths than every changed definition did. Examples are jupyter-server's `check_origin`, Django's PBKDF2 and account-creation paths, pymongo's `find_one` ID paths, two of cobbler's CSRF-hardened handlers, dbt's `GitPinnedPackage.to_dict` and glance's `ImageRepo.save`.
+- **Same (8):**
+  - three records still fail on both hosts and keep the same fallback;
+  - three flaws are fixed outside Python (TypeScript, JavaScript), so the Python picks cannot name them;
+  - in two, the retry's picks or entry point were already in production's record.
+- **Worse (5):**
+  - **3 name a definition the fix introduced:** ipython's `APIHandler`, as an entry point, twice, and jupyterlab's added `_canonicalize_name`. Entry points are checked against the definitions on both sides of the fix, not only the vulnerable one as rule 5 asks. That is a validator gap, to be fixed through shadow-then-promote of its own.
+  - **2 drop an affected path** the production fallback listed: mobsf's `ViewFile`, and Django's file-backend `create` path.
+
+The worse verdicts err towards noise or towards fewer picks in a low-confidence record, which still lists every changed definition. No scan changes (0 names lost or gained).
 
 **Promotion.** It changes `configs/llm.toml`, so it waits for the 14-night count (2026-12-02) and a week of shadow: no earlier than 2026-12-05.
 

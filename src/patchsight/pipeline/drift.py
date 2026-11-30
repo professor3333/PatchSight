@@ -8,6 +8,11 @@ vulnerable and which entry points it names, as it returned them, before validati
 validator change is not mistaken for drift. Rationale wording is not compared: E13 found that
 it varies on the same prompt while the decisions stay the same.
 
+An answer whose decisions differ is asked once more, past the cache. If the second answer has
+the pinned decisions, the prompt is *unstable*, not changed: the provider can answer an identical
+request two ways, and one such prompt is not evidence that the model changed (ADR 0016,
+amendment of 2026-11-30).
+
 A pinned prompt is compared only when tonight's rendering of it has the pinned request key
 (the same model, decoding parameters, prompt version and rendered text). Otherwise its input
 changed, for example an edited advisory or a config change, and the case is reported but not
@@ -120,14 +125,15 @@ def draw(pool: Sequence[PinnedCase], size: int = SIZE, seed: int = SEED) -> list
 
 CaseStatus = Literal[
     "same",  # compared: the same decisions
-    "changed",  # compared: other decisions
-    "invalid",  # compared: the answer is not the schema's JSON
+    "changed",  # compared: other decisions, and asked again, not the pinned ones
+    "invalid",  # compared: the answer is not the schema's JSON, nor asked again the pinned one
+    "unstable",  # compared: other decisions, then asked again, the pinned ones
     "input_changed",  # tonight's prompt differs from the pinned one: not compared
     "no_prompt",  # no prompt tonight (the fix no longer maps, for example): not compared
     "rejected",  # the provider refused to answer: not compared
     "not_run",  # the daily cap stopped the check first
 ]
-COMPARED: frozenset[CaseStatus] = frozenset({"same", "changed", "invalid"})
+COMPARED: frozenset[CaseStatus] = frozenset({"same", "changed", "invalid", "unstable"})
 
 
 class CaseResult(BaseModel):
@@ -136,7 +142,8 @@ class CaseResult(BaseModel):
     vulnerability: str
     status: CaseStatus
     got: Decisions | None = None
-    names: dict[str, str] = {}  # ``path:name`` of the vulnerable candidates, both answers
+    again: Decisions | None = None  # the answer when asked again, for a first answer that differed
+    names: dict[str, str] = {}  # ``path:name`` of the vulnerable candidates, every answer
     detail: str = ""  # why it was not compared
 
 
@@ -150,15 +157,30 @@ def compare(case: PinnedCase, content: str, prompt: RenderedPrompt) -> CaseResul
                       names={**case.names, **names(prompt, shown)} if shown else {})  # fmt: skip
 
 
+def confirm(
+    first: CaseResult, case: PinnedCase, content: str, prompt: RenderedPrompt
+) -> CaseResult:
+    """A first answer that differed, given the answer to the same request asked again: the
+    case is ``unstable`` when the second has the pinned decisions, and keeps its status
+    otherwise, with both answers shown."""
+    again = decisions(content)
+    if again is not None and again == case.expected:
+        return first.model_copy(update={"status": "unstable", "again": again})
+    shown = names(prompt, again.vulnerable) if again is not None else {}
+    return first.model_copy(update={"again": again, "names": {**first.names, **shown}})
+
+
 def check(
     cases: Sequence[PinnedCase],
     render: Callable[[str], RenderedPrompt | str],
     request_for: Callable[[RenderedPrompt], LLMRequest],
     llm: LLMClient,
 ) -> tuple[list[CaseResult], bool]:
-    """Ask each pinned prompt again, in order, when tonight's request key is the pinned one.
-    ``render`` gives a vulnerability's prompt tonight, or why there is none. Returns the
-    results, and whether a daily cap stopped the check (the rest are then ``not_run``)."""
+    """Ask each pinned prompt again, in order, when tonight's request key is the pinned one,
+    and once more when its decisions differ. ``render`` gives a vulnerability's prompt
+    tonight, or why there is none. Returns the results, and whether a daily cap stopped the
+    check (the rest are then ``not_run``; a first answer that could not be asked again keeps
+    its status)."""
     results: list[CaseResult] = []
     stopped = False
     for case in cases:
@@ -186,7 +208,16 @@ def check(
             # The provider's message is not kept: it can name the account.
             results.append(CaseResult(vulnerability=key, status="rejected"))
             continue
-        results.append(compare(case, content, prompt))
+        result = compare(case, content, prompt)
+        if result.status in ("changed", "invalid"):
+            try:
+                with llm.tracer.advisory(key):
+                    result = confirm(result, case, llm.ask_again(request).content, prompt)
+            except (QuotaExhaustedError, RateLimitedError):
+                stopped = True
+            except ProviderRejectedError:
+                pass  # unconfirmed: the first answer stands
+        results.append(result)
     return results, stopped
 
 
@@ -194,14 +225,15 @@ Verdict = Literal["ok", "note", "drift", "inconclusive"]
 
 
 def verdict(results: Sequence[CaseResult]) -> Verdict:
-    """ADR 0016: drift when 2 or more cases change in one night; with fewer, inconclusive
-    when fewer than 5 were compared, a note when one changed, otherwise ok."""
+    """ADR 0016: drift when 2 or more cases change in one night, each confirmed by asking
+    again; with fewer, inconclusive when fewer than 5 were compared, a note when one changed
+    or one was unstable, otherwise ok."""
     changed = sum(r.status in ("changed", "invalid") for r in results)
     if changed >= DRIFT_AT:
         return "drift"
     if sum(r.status in COMPARED for r in results) < MIN_COMPARED:
         return "inconclusive"
-    return "note" if changed else "ok"
+    return "note" if changed or any(r.status == "unstable" for r in results) else "ok"
 
 
 class DriftReport(BaseModel):
@@ -228,8 +260,8 @@ def report(
 
 VERDICTS = {
     "ok": "no decision changed",
-    "note": "one decision changed; below the drift threshold of 2",
-    "drift": "the model's decisions changed on 2 or more pinned prompts",
+    "note": "one decision changed, or a prompt answered two ways; below the drift threshold of 2",
+    "drift": "the model's decisions changed on 2 or more pinned prompts, asked twice each",
     "inconclusive": f"fewer than {MIN_COMPARED} pinned prompts could be compared",
 }
 
@@ -252,8 +284,9 @@ def render_markdown(r: DriftReport, pinned: Pinned) -> str:
         f"`{r.model}` was asked {len(pinned.cases)} prompts it answered before "
         f"(`{r.pinned}`, SHA-256 `{r.pinned_sha256}`), and its decisions were compared with "
         "the pinned answers: the candidates it marks vulnerable and the entry points it names, "
-        "before validation. Wording is not compared. A prompt whose input changed since is "
-        "not compared (ADR 0016).",
+        "before validation. Wording is not compared. An answer that differs is asked once "
+        "more: if the second has the pinned decisions, the prompt is unstable, not changed. A "
+        "prompt whose input changed since is not compared (ADR 0016).",
         "",
         "| Vulnerability | Result | Detail |",
         "|---|---|---|",
@@ -261,10 +294,14 @@ def render_markdown(r: DriftReport, pinned: Pinned) -> str:
     expected = {c.vulnerability: c for c in pinned.cases}
     for c in r.cases:
         detail = c.detail
-        if c.status == "changed":
+        if c.status in ("changed", "unstable"):
             pinned_case = expected[c.vulnerability]
             detail = (f"pinned {_decisions(pinned_case.expected, c.names)}; "
                       f"tonight {_decisions(c.got, c.names)}")  # fmt: skip
+            if c.status == "unstable":
+                detail += "; asked again: the pinned decisions"
+            elif c.again is not None:
+                detail += f"; asked again {_decisions(c.again, c.names)}"
         lines.append(f"| `{c.vulnerability}` | {c.status} | {detail} |")
     lines.append("")
     return "\n".join(lines)

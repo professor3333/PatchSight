@@ -68,3 +68,28 @@ A same-day dispatch of the nightly (run 46008895967) published and extracted not
 - **One changed.** `GHSA-4vqv-7265-gm2w` (pypdf, 9 candidates) came back with only F9 vulnerable, where the pinned answer and the local re-ask both marked all 9.
 - **So an identical request can change a decision on Groq.** Across the first 20 re-asks, 1 did. This is the case the one-change threshold was set for: a note, with no issue opened.
 - **No published record changes.** The record keeps the night's answer, and while no record is high confidence (ADR 0008), a low-confidence record lists every changed definition anyway.
+
+## Amendment, 2026-11-30: a changed answer is asked once more
+
+**Context.** The first three nightly checks:
+
+| Check | Verdict | Changed |
+|---|---|---|
+| 2026-11-27 (dispatch) | note | `GHSA-4vqv-7265-gm2w`: 9 candidates to F9 only |
+| 2026-11-28 | ok | none |
+| 2026-11-29 | drift | `GHSA-4vqv-7265-gm2w` to F9 only again; `GHSA-4v28-j6q3-5m4r`: F1 and F2 to F2 |
+
+Every request had the pinned key. `GHSA-4vqv` alternates between the same two answers to the same request, so one unstable prompt and one other flip were enough for drift (issue #182). Nothing points to a change of model: the other 8 kept their decisions every night.
+
+**Decision.**
+- **An answer whose decisions differ is asked once more, past the cache** (`LLMClient.ask_again`; the cached first answer is kept, and the call counts against the quota like any other).
+- **If the second answer has the pinned decisions, the prompt is `unstable`, not `changed`.** It still counts as compared.
+- **Verdicts:** `drift` needs 2 or more `changed` or `invalid` prompts, each differing on both asks. `note` now also covers one or more `unstable` prompts. `inconclusive` and `ok` are as before.
+- **A second ask that cannot run,** a refusal or the daily cap, leaves the first result as it was.
+- Reports already written are not changed.
+
+**Why it helps.** If a prompt differs on a share *p* of asks, independently, one ask counts it as changed with probability *p* and two asks with *p*². Two such prompts made drift with probability about *p*² and now make it with about *p*⁴. A changed model differs on every ask, so it is still counted on both.
+
+**Cost.** About 2 more calls on a night with a flip; none on a night without one.
+
+**Consequence.** A model change that flips decisions only some of the time, on few prompts, is now counted as `unstable` rather than drift on some nights. It still shows as a note every night it happens, and the dashboard shows the unstable count. The pinned set and its answers are unchanged.

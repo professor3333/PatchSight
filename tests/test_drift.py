@@ -86,6 +86,11 @@ def _results(*statuses: drift.CaseStatus) -> list[CaseResult]:
         (("changed", "changed") + ("not_run",) * 8, "drift"),  # 2 changes are enough
         (("same",) * 4 + ("input_changed", "rejected", "no_prompt", "not_run"), "inconclusive"),
         (("same", "same", "same", "changed") + ("rejected",) * 6, "inconclusive"),
+        # Amendment of 2026-11-30: a prompt answered two ways is a note, never drift.
+        (("same",) * 9 + ("unstable",), "note"),
+        (("same",) * 8 + ("unstable", "unstable"), "note"),
+        (("same",) * 8 + ("unstable", "changed"), "note"),
+        (("same",) * 7 + ("unstable", "changed", "changed"), "drift"),
     ],
 )
 def test_the_declared_verdict(statuses: tuple[drift.CaseStatus, ...], expected: str) -> None:
@@ -178,3 +183,36 @@ def test_check_asks_only_unchanged_prompts_and_stops_at_the_cap(tmp_path: Path) 
     assert len(asked) == 3  # the edited prompt is never sent; nothing after the cap
     assert results[3].detail == "no python fix"
     assert "org_123" not in json.dumps([r.model_dump() for r in results])
+
+
+def test_a_changed_answer_is_asked_again_past_the_cache(tmp_path: Path) -> None:
+    """V0 answers two ways (unstable); V1 differs twice (changed); V2 keeps its decisions."""
+    from patchsight.pipeline.llm.client import LLMClient, RateLimiter
+
+    prompts = [_prompt(["F1", "F2"]).model_copy(update={"hunk_ids": (f"H{i}",)}) for i in range(3)]
+    cases = [_pinned_for(p, f"V{i}") for i, p in enumerate(prompts)]  # each pins F1
+    script = {"H0": ["F2", "F1"], "H1": ["F2", "F2"], "H2": ["F1"]}
+    asked: list[str] = []
+
+    def backend(request: LLMRequest) -> tuple[str, int, int]:
+        hunk = request.messages[0]["content"]
+        asked.append(hunk)
+        pick = script[hunk][asked.count(hunk) - 1]
+        return _answer({pick}, ["F1", "F2"]), 5, 5
+
+    llm = LLMClient(backend, RateLimiter(100_000, 100), tmp_path / "llm")
+    tonight = {f"V{i}": p for i, p in enumerate(prompts)}
+    results, stopped = drift.check(cases, tonight.__getitem__, _request, llm)
+    assert not stopped
+    assert [r.status for r in results] == ["unstable", "changed", "same"]
+    assert asked == ["H0", "H0", "H1", "H1", "H2"]  # asked again only when it differed
+    assert results[0].again == Decisions(vulnerable=("F1",), entry_points=())
+    assert results[1].again == Decisions(vulnerable=("F2",), entry_points=())
+    assert drift.verdict(results) == "inconclusive"  # 3 compared: fewer than 5
+
+    pinned = drift.Pinned(name="drift-t", role="extractor", model="m", prompt_version="v",
+                          config_sha256="0" * 64, seed=1, pool=3, cases=tuple(cases))  # fmt: skip
+    text = drift.render_markdown(drift.report(pinned, "a" * 64, "2026-12-03", results), pinned)
+    assert "| `V0` | unstable | pinned vulnerable: F1" in text
+    assert "asked again: the pinned decisions" in text
+    assert "asked again vulnerable: F2 `pkg/m.py:f_F2`" in text

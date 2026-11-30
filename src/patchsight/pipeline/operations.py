@@ -226,10 +226,12 @@ def _nightly(runs: Sequence[NightlyRun]) -> list[str]:
         rate = "—" if r.dead_letter_rate is None else f"{r.dead_letter_rate:.1%}"
         to_extract = "—" if r.to_extract is None else f"{r.to_extract:,}"
         backlog = "—" if r.backlog is None else f"{r.backlog:,}"
-        compared = sum(r.drift_counts.get(k, 0) for k in ("same", "changed", "invalid"))
+        compared = sum(r.drift_counts.get(k, 0) for k in ("same", "changed", "invalid", "unstable"))
+        unstable = r.drift_counts.get("unstable", 0)
         drift = "—" if r.drift is None else (
             f"{'**drift**' if r.drift == 'drift' else r.drift}: "
             f"{r.drift_counts.get('same', 0)} of {compared} same"
+            + (f", {unstable} unstable" if unstable else "")
         )  # fmt: skip
         lines.append(
             f"| {r.started:%Y-%m-%d %H:%M} | {r.event} | {r.conclusion or '—'} | "

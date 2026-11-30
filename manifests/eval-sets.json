@@ -97,6 +97,14 @@
       "what": "Fix-commit locator: 200 vulnerabilities with the fix link hidden"
     },
     {
+      "name": "locator-masked-v2",
+      "path": "benchmarks/locator/masked-v2.json",
+      "kind": "file",
+      "sha256": "602bb132e9b6e9359d8f1c8cdf4ebc3310519ea937cb9324407941bfbb82c769",
+      "frozen": "2026-11-30",
+      "what": "Fix-commit locator: 200 more vulnerabilities with the fix link hidden, none from masked-v1 (ADR 0020)"
+    },
+    {
       "name": "panel-v1",
       "path": "benchmarks/panel-v1.toml",
       "kind": "file",

@@ -1,0 +1,3097 @@
+{
+  "name": "masked-v2",
+  "seed": 20261130,
+  "snapshot_sha256": "1de5d3c1dfe3e61366562dc984b533325d23b992b25f0840f3fbdd0d60050bf2",
+  "eligible": 4416,
+  "cases": [
+    {
+      "vulnerability": "GHSA-w828-4qhx-vxx3",
+      "advisory_ids": [
+        "GHSA-w828-4qhx-vxx3",
+        "PYSEC-2026-2115"
+      ],
+      "package": "anthropic",
+      "repo": "anthropics/anthropic-sdk-python",
+      "fixed": [
+        "0.87.0"
+      ],
+      "truth": [
+        "6599043eee6e86dce16953fcd1fd828052052be6"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-vv7q-7jx5-f767",
+      "advisory_ids": [
+        "GHSA-vv7q-7jx5-f767",
+        "PYSEC-2026-338"
+      ],
+      "package": "fastmcp",
+      "repo": "prefecthq/fastmcp",
+      "fixed": [
+        "3.2.0"
+      ],
+      "truth": [
+        "40bdfb6b1de0ce30609ee9ba5bb95ecd04a9fb71"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-wpfp-gwwc-vwq6",
+      "advisory_ids": [
+        "GHSA-wpfp-gwwc-vwq6",
+        "PYSEC-2026-2600"
+      ],
+      "package": "litellm",
+      "repo": "berriai/litellm",
+      "fixed": [
+        "1.83.10"
+      ],
+      "truth": [
+        "128d32d2494b759c5d15da3452452af4c6a34c01",
+        "e6f18ce75b111c9b93dc15c72894cbdeb53177ce"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-89g2-xw5c-v95p",
+      "advisory_ids": [
+        "GHSA-89g2-xw5c-v95p",
+        "PYSEC-2026-2892"
+      ],
+      "package": "pptagent",
+      "repo": "icip-cas/pptagent",
+      "fixed": [
+        "1.1.36"
+      ],
+      "truth": [
+        "418491a9a1c02d9d93194b5973bb58df35cf9d00"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-vhr6-pvjm-9qwf",
+      "advisory_ids": [
+        "GHSA-vhr6-pvjm-9qwf",
+        "PYSEC-2020-39"
+      ],
+      "package": "django-two-factor-auth",
+      "repo": "jazzband/django-two-factor-auth",
+      "fixed": [
+        "1.12"
+      ],
+      "truth": [
+        "454fd9842fa6e8bb772dbf0943976bc8e3335359"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-wphc-7cm7-8mf7",
+      "advisory_ids": [
+        "GHSA-wphc-7cm7-8mf7",
+        "PYSEC-2026-193"
+      ],
+      "package": "gdal",
+      "repo": "osgeo/gdal",
+      "fixed": [
+        "3.13.1"
+      ],
+      "truth": [
+        "f5ebabc1042f3c59b24e7c8ad45dda242d127f09"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-3gh2-xw74-jmcw",
+      "advisory_ids": [
+        "GHSA-3gh2-xw74-jmcw",
+        "PYSEC-2020-36"
+      ],
+      "package": "django",
+      "repo": "django/django",
+      "fixed": [
+        "1.11.29",
+        "2.2.11",
+        "3.0.4"
+      ],
+      "truth": [
+        "6695d29b1c1ce979725816295a26ecc64ae0e927"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-5h2q-4hrp-v9rr",
+      "advisory_ids": [
+        "GHSA-5h2q-4hrp-v9rr",
+        "PYSEC-2012-4"
+      ],
+      "package": "django",
+      "repo": "django/django",
+      "fixed": [
+        "1.3.2",
+        "1.4.1"
+      ],
+      "truth": [
+        "9ca0ff6268eeff92d0d0ac2c315d4b6a8e229155",
+        "b2eb4787a0fff9c9993b78be5c698e85108f3446",
+        "c14f325c4eef628bc7bfd8873c3a72aeb0219141",
+        "da33d67181b53fe6cc737ac1220153814a1509f6",
+        "dd16b17099b7d86f27773df048c5014cf439b282"
+      ]
+    },
+    {
+      "vulnerability": "PYSEC-2026-4010",
+      "advisory_ids": [
+        "PYSEC-2026-4010"
+      ],
+      "package": "local-operator",
+      "repo": "damianvtran/local-operator",
+      "fixed": [
+        "0.47.5"
+      ],
+      "truth": [
+        "29fc4c68a3ed1d238b8abf6b6a6136a3361416a5"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-86vp-x3pr-79rx",
+      "advisory_ids": [
+        "GHSA-86vp-x3pr-79rx",
+        "PYSEC-2020-21"
+      ],
+      "package": "apache-airflow",
+      "repo": "apache/airflow",
+      "fixed": [
+        "1.10.13",
+        "1.10.15rc1",
+        "2.0.2rc1"
+      ],
+      "truth": [
+        "13336272e32872247fa7d17e964ccd88ec8d1376",
+        "409c249121bd9c8902fc2ba551b21873ab41f953",
+        "7486153f451e4d2bb1c6fd9cbb5a63430157c99c",
+        "ab8c55878e3e4257d2276226cb17b047ba856686",
+        "c6369beed53d41c0a70415b0d958bf0604124ad7"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-wf65-4jjx-q444",
+      "advisory_ids": [
+        "GHSA-wf65-4jjx-q444",
+        "PYSEC-2026-4260"
+      ],
+      "package": "praisonai",
+      "repo": "mervinpraison/praisonai",
+      "fixed": [
+        "4.6.78"
+      ],
+      "truth": [
+        "3aa9cbc2bd49c23a32be0a89a5e620d13d843eab"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-gwvm-45gx-3cf8",
+      "advisory_ids": [
+        "GHSA-gwvm-45gx-3cf8",
+        "PYSEC-2023-207"
+      ],
+      "package": "urllib3",
+      "repo": "urllib3/urllib3",
+      "fixed": [
+        "1.24.2"
+      ],
+      "truth": [
+        "adb358f8e06865406d1f05e581a16cbea2136fbc"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-p9wf-3xpg-c9g5",
+      "advisory_ids": [
+        "GHSA-p9wf-3xpg-c9g5",
+        "PYSEC-2021-121"
+      ],
+      "package": "pywps",
+      "repo": "geopython/pywps",
+      "fixed": [
+        "4.5.0"
+      ],
+      "truth": [
+        "7d6b26a2e931df2feca0b7fb24f4d01610825aee"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-hq4h-w933-jm6c",
+      "advisory_ids": [
+        "GHSA-hq4h-w933-jm6c",
+        "PYSEC-2026-1493"
+      ],
+      "package": "khoj",
+      "repo": "khoj-ai/khoj",
+      "fixed": [
+        "1.29.0"
+      ],
+      "truth": [
+        "47d3c8c23597900af708bdc60aced3ae5d2064c1"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-r25m-cr6v-p9hq",
+      "advisory_ids": [
+        "GHSA-r25m-cr6v-p9hq",
+        "PYSEC-2023-107"
+      ],
+      "package": "ethyca-fides",
+      "repo": "ethyca/fides",
+      "fixed": [
+        "2.15.1"
+      ],
+      "truth": [
+        "f526d9ffb176006d701493c9d0eff6b4884e811f"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-4f7p-27jc-3c36",
+      "advisory_ids": [
+        "GHSA-4f7p-27jc-3c36",
+        "PYSEC-2022-169"
+      ],
+      "package": "waitress",
+      "repo": "pylons/waitress",
+      "fixed": [
+        "2.1.1"
+      ],
+      "truth": [
+        "9e0b8c801e4d505c2ffc91b891af4ba48af715e0"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-g7gc-gmgp-wgqg",
+      "advisory_ids": [
+        "GHSA-g7gc-gmgp-wgqg",
+        "PYSEC-2026-3832"
+      ],
+      "package": "eml-parser",
+      "repo": "govcert-lu/eml_parser",
+      "fixed": [
+        "3.0.2"
+      ],
+      "truth": [
+        "746a69f86443eb0b6a47f77db3cfe727c21f92b3"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-9663-mqmp-p9mm",
+      "advisory_ids": [
+        "GHSA-9663-mqmp-p9mm",
+        "PYSEC-2026-3435"
+      ],
+      "package": "zeroconf",
+      "repo": "python-zeroconf/python-zeroconf",
+      "fixed": [
+        "0.149.12"
+      ],
+      "truth": [
+        "b22c8ff19c66c68907d220a4823c0950f4fa93f7"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-cjg8-h5qc-hrjv",
+      "advisory_ids": [
+        "GHSA-cjg8-h5qc-hrjv",
+        "PYSEC-2026-2545"
+      ],
+      "package": "kedro-datasets",
+      "repo": "kedro-org/kedro-plugins",
+      "fixed": [
+        "9.3.0"
+      ],
+      "truth": [
+        "65115f76b872217317734b6bde8927170c98fc4b"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-237r-mx84-7x8c",
+      "advisory_ids": [
+        "GHSA-237r-mx84-7x8c",
+        "PYSEC-2022-267"
+      ],
+      "package": "vncauthproxy",
+      "repo": "osuosl/twisted_vncauthproxy",
+      "fixed": [
+        "1.2.0"
+      ],
+      "truth": [
+        "edc149af29242178091b2d6fcd42c3ef0851644b"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-2hrw-hx67-34x6",
+      "advisory_ids": [
+        "GHSA-2hrw-hx67-34x6",
+        "PYSEC-2023-13"
+      ],
+      "package": "django",
+      "repo": "django/django",
+      "fixed": [
+        "3.2.18",
+        "4.0.10",
+        "4.1.7"
+      ],
+      "truth": [
+        "628b33a854a9c68ec8a0c51f382f304a0044ec92",
+        "83f1ea83e4553e211c1c5a0dfc197b66d4e50432",
+        "a665ed5179f5bbd3db95ce67286d0192eff041d8"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-hfmc-7525-mj55",
+      "advisory_ids": [
+        "GHSA-hfmc-7525-mj55"
+      ],
+      "package": "asyncssh",
+      "repo": "ronf/asyncssh",
+      "fixed": [
+        "2.14.2"
+      ],
+      "truth": [
+        "0bc73254f41acb140187e0c89606311f88de5b7b",
+        "69f5a41b458b29367a65fe469c2b0255b5db210a"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-w235-7p84-xx57",
+      "advisory_ids": [
+        "GHSA-w235-7p84-xx57"
+      ],
+      "package": "tornado",
+      "repo": "tornadoweb/tornado",
+      "fixed": [
+        "6.4.1"
+      ],
+      "truth": [
+        "7786f09f84c9f3f2012c4cf3878417cb9f053669"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-wmj6-g64g-j7q5",
+      "advisory_ids": [
+        "GHSA-wmj6-g64g-j7q5",
+        "PYSEC-2026-4162"
+      ],
+      "package": "sanic",
+      "repo": "sanic-org/sanic",
+      "fixed": [
+        "24.12.1",
+        "25.12.1"
+      ],
+      "truth": [
+        "47349d689d65fa1907977ac100e867894aeafb22",
+        "69a10d3b06babaa9e5f6d1af577364e9e53b6dea",
+        "a332796506c7c588b6930b02a8886e43eb8ea8d6"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-q5h6-49gg-2wfg",
+      "advisory_ids": [
+        "GHSA-q5h6-49gg-2wfg",
+        "PYSEC-2021-65"
+      ],
+      "package": "gramaddict",
+      "repo": "gramaddict/bot",
+      "fixed": [
+        "1.2.4",
+        "1.2.5"
+      ],
+      "truth": [
+        "b9d11691b2fb13749c3cd0f75c70ee31242053ce"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-f5x9-8jwc-25rw",
+      "advisory_ids": [
+        "GHSA-f5x9-8jwc-25rw",
+        "PYSEC-2022-205"
+      ],
+      "package": "waitress",
+      "repo": "pylons/waitress",
+      "fixed": [
+        "2.1.2"
+      ],
+      "truth": [
+        "4f6789b035610e0552738cdc4b35ca809a592d48"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-2gpf-2492-q9jh",
+      "advisory_ids": [
+        "GHSA-2gpf-2492-q9jh",
+        "PYSEC-2026-4247"
+      ],
+      "package": "praisonai",
+      "repo": "mervinpraison/praisonai",
+      "fixed": [
+        "4.6.78"
+      ],
+      "truth": [
+        "2a855c470077c7d2e2479a575f7ef7f548d51c33",
+        "846568c7a5d8ce9e71e56e4c213f027c04909753"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-jhr6-gm9c-rqjv",
+      "advisory_ids": [
+        "GHSA-jhr6-gm9c-rqjv",
+        "PYSEC-2026-4164"
+      ],
+      "package": "sentence-transformers",
+      "repo": "huggingface/sentence-transformers",
+      "fixed": [
+        "5.6.0"
+      ],
+      "truth": [
+        "626eb602b088878a8173bcab69225f68411b99e1",
+        "ae1acc3fb2aa2004577b297eb4a915ce7a03316a"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-99w6-3xph-cx78",
+      "advisory_ids": [
+        "GHSA-99w6-3xph-cx78",
+        "PYSEC-2026-1123"
+      ],
+      "package": "ansible-core",
+      "repo": "ansible/ansible",
+      "fixed": [
+        "2.16.14rc1",
+        "2.17.7rc1",
+        "2.18.1rc1"
+      ],
+      "truth": [
+        "2936b80dbbc7efb889934aeec80f6142c10266ce",
+        "70e83e72b43e05e57eb42a6d52d01a4d9768f510",
+        "98774d15d7748ebaaaf2e83942cc7e8d39f7280e"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-hjq6-52gw-2g7p",
+      "advisory_ids": [
+        "GHSA-hjq6-52gw-2g7p",
+        "PYSEC-2026-2066"
+      ],
+      "package": "yt-dlp",
+      "repo": "yt-dlp/yt-dlp",
+      "fixed": [
+        "2024.4.9"
+      ],
+      "truth": [
+        "de015e930747165dbb8fcd360f8775fd973b7d6e",
+        "ff07792676f404ffff6ee61b5638c9dc1a33a37a"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-c6mh-fpjc-4pr3",
+      "advisory_ids": [
+        "GHSA-c6mh-fpjc-4pr3",
+        "PYSEC-2026-3430"
+      ],
+      "package": "yt-dlp",
+      "repo": "yt-dlp/yt-dlp",
+      "fixed": [
+        "2026.6.9"
+      ],
+      "truth": [
+        "e578e265f7c6ca94a74b30e0d8d6196a4d19fb6a"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-mfr5-77xh-9j7h",
+      "advisory_ids": [
+        "GHSA-mfr5-77xh-9j7h"
+      ],
+      "package": "pypdf",
+      "repo": "py-pdf/pypdf",
+      "fixed": [
+        "6.21.4"
+      ],
+      "truth": [
+        "f176db1a1f7f9af3e472e69a843ef1175653b044"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-h9rh-5ffh-h669",
+      "advisory_ids": [
+        "GHSA-h9rh-5ffh-h669",
+        "PYSEC-2026-2155"
+      ],
+      "package": "gdal",
+      "repo": "osgeo/gdal",
+      "fixed": [
+        "3.13.0"
+      ],
+      "truth": [
+        "184f77dbcc74118c062c05e464c88161d3c37b9b"
+      ]
+    },
+    {
+      "vulnerability": "PYSEC-2026-4186",
+      "advisory_ids": [
+        "PYSEC-2026-4186"
+      ],
+      "package": "vllm",
+      "repo": "vllm-project/vllm",
+      "fixed": [
+        "0.27.0"
+      ],
+      "truth": [
+        "3439bad37e68ba9755a46f4f6b44a4aeaf1f60a9"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-654x-cwwv-5j9c",
+      "advisory_ids": [
+        "GHSA-654x-cwwv-5j9c",
+        "PYSEC-2026-4336"
+      ],
+      "package": "pillow",
+      "repo": "python-pillow/pillow",
+      "fixed": [
+        "13.0.0"
+      ],
+      "truth": [
+        "19f64946eb247b973dd4560be7dea3bf979d2e6a"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-ffj6-66c4-86gw",
+      "advisory_ids": [
+        "GHSA-ffj6-66c4-86gw",
+        "PYSEC-2026-3954"
+      ],
+      "package": "nltk",
+      "repo": "nltk/nltk",
+      "fixed": [
+        "3.10.0"
+      ],
+      "truth": [
+        "7a5740af89feeb739193db766e11e85dfe78339c"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-p3hx-pwf3-j8wr",
+      "advisory_ids": [
+        "GHSA-p3hx-pwf3-j8wr",
+        "PYSEC-2026-2228"
+      ],
+      "package": "nautobot",
+      "repo": "nautobot/nautobot",
+      "fixed": [
+        "2.4.33",
+        "3.1.2"
+      ],
+      "truth": [
+        "9deddfc91ad9260ad17b5e20084e9e2d15be3609",
+        "c46f97040b2bde4320be36b23577f19a8bcbd8c3"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-www2-v7xj-xrc6",
+      "advisory_ids": [
+        "GHSA-www2-v7xj-xrc6",
+        "PYSEC-2018-32"
+      ],
+      "package": "urllib3",
+      "repo": "urllib3/urllib3",
+      "fixed": [
+        "1.23"
+      ],
+      "truth": [
+        "560bd227b90f74417ffaedebf5f8d05a8ee4f532"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-vvfj-2jqx-52jm",
+      "advisory_ids": [
+        "GHSA-vvfj-2jqx-52jm",
+        "PYSEC-2026-1482"
+      ],
+      "package": "jupyterlab",
+      "repo": "jupyterlab/jupyterlab",
+      "fixed": [
+        "4.4.8"
+      ],
+      "truth": [
+        "88ef373039a8cc09f27d3814382a512d9033675c"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-h8wq-7xc4-p3qx",
+      "advisory_ids": [
+        "GHSA-h8wq-7xc4-p3qx",
+        "PYSEC-2026-97"
+      ],
+      "package": "nltk",
+      "repo": "nltk/nltk",
+      "fixed": [
+        "3.9.3"
+      ],
+      "truth": [
+        "b2e1164bf89277f79b65406c829b99fb20ca1974"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-2p75-q37p-f852",
+      "advisory_ids": [
+        "GHSA-2p75-q37p-f852",
+        "PYSEC-2022-283"
+      ],
+      "package": "octoprint",
+      "repo": "octoprint/octoprint",
+      "fixed": [
+        "1.8.3"
+      ],
+      "truth": [
+        "ef95ef1c101b79394f134e8fce000e6bae046571"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-p44j-xrqg-4xrr",
+      "advisory_ids": [
+        "GHSA-p44j-xrqg-4xrr",
+        "PYSEC-2021-45"
+      ],
+      "package": "products-pluggableauthservice",
+      "repo": "zopefoundation/products.pluggableauthservice",
+      "fixed": [
+        "2.6.1"
+      ],
+      "truth": [
+        "7eead067898852ebd3e0f143bc51295928528dfa"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-526j-582w-7fm9",
+      "advisory_ids": [
+        "GHSA-526j-582w-7fm9"
+      ],
+      "package": "social-auth-core",
+      "repo": "python-social-auth/social-core",
+      "fixed": [
+        "5.0.2"
+      ],
+      "truth": [
+        "5b3b90d07ebccc1f5b076445b27ea35ec059764b"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-qh9q-34h6-hcv9",
+      "advisory_ids": [
+        "GHSA-qh9q-34h6-hcv9",
+        "PYSEC-2021-878"
+      ],
+      "package": "mkdocs",
+      "repo": "mkdocs/mkdocs",
+      "fixed": [
+        "1.2.3"
+      ],
+      "truth": [
+        "1b15412f4caae476c262210315fd068d0521a833",
+        "57540911a0d632674dd23edec765189f96f84f6b"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-jjjr-3jcw-f8v6",
+      "advisory_ids": [
+        "GHSA-jjjr-3jcw-f8v6",
+        "PYSEC-2020-153"
+      ],
+      "package": "wagtail",
+      "repo": "wagtail/wagtail",
+      "fixed": [
+        "2.7.3",
+        "2.8.2",
+        "2.9"
+      ],
+      "truth": [
+        "3c030490ed575bb9cd01dfb3a890477dcaeb2edf",
+        "b76ab57ee859732b9cf9287d380493ab24061090",
+        "ba9d424bd1ca5ce1910d3de74f5cc07214fbfb11",
+        "bac3cd0a26b023e595cf2959aae7da15bb5e4340"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-923m-gv2p-w5qp",
+      "advisory_ids": [
+        "GHSA-923m-gv2p-w5qp",
+        "PYSEC-2026-198"
+      ],
+      "package": "django",
+      "repo": "django/django",
+      "fixed": [
+        "5.2.15",
+        "6.0.6"
+      ],
+      "truth": [
+        "1721035a72624aad7b38dd19b14013efd94b24b8",
+        "42aa0b3364d312e7c6472258d8b0e9c0277fbf22",
+        "9b62b0af71a14c657d19d95371630ba839e83d9a"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-ch89-h4r2-c8f8",
+      "advisory_ids": [
+        "GHSA-ch89-h4r2-c8f8",
+        "PYSEC-2026-3888"
+      ],
+      "package": "praisonai",
+      "repo": "mervinpraison/praisonai",
+      "fixed": [
+        "4.6.58"
+      ],
+      "truth": [
+        "2f9677abb2ea68eab864ee8b6a828fd0141612e1"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-x895-2wrm-hvp7",
+      "advisory_ids": [
+        "GHSA-x895-2wrm-hvp7",
+        "PYSEC-2014-22"
+      ],
+      "package": "pillow",
+      "repo": "python-pillow/pillow",
+      "fixed": [
+        "2.3.1"
+      ],
+      "truth": [
+        "4e9f367dfd3f04c8f5d23f7f759ec12782e10ee7"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-c56v-8w4g-3mfm",
+      "advisory_ids": [
+        "GHSA-c56v-8w4g-3mfm",
+        "PYSEC-2026-3993"
+      ],
+      "package": "apache-airflow",
+      "repo": "apache/airflow",
+      "fixed": [
+        "3.3.1"
+      ],
+      "truth": [
+        "62d37d52bf4df38b6acd3a1e73203508878f36c4",
+        "d41ac7b6d213682db3ef4d21bbb33e013dde4af4"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-74m6-m3xx-3vmj",
+      "advisory_ids": [
+        "GHSA-74m6-m3xx-3vmj",
+        "PYSEC-2026-3856"
+      ],
+      "package": "keras",
+      "repo": "keras-team/keras",
+      "fixed": [
+        "3.15.0"
+      ],
+      "truth": [
+        "4933ea4a5b3fcc24ceacdc276f5bb5dfbd06756c"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-xxh2-68g9-8jqr",
+      "advisory_ids": [
+        "GHSA-xxh2-68g9-8jqr",
+        "PYSEC-2026-439"
+      ],
+      "package": "ormar",
+      "repo": "ormar-orm/ormar",
+      "fixed": [
+        "0.23.0"
+      ],
+      "truth": [
+        "a03bae14fe01358d3eaf7e319fcd5db2e4956b16"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-hgjq-p8cr-gg4h",
+      "advisory_ids": [
+        "GHSA-hgjq-p8cr-gg4h",
+        "PYSEC-2026-2135"
+      ],
+      "package": "copier",
+      "repo": "copier-org/copier",
+      "fixed": [
+        "9.14.1"
+      ],
+      "truth": [
+        "5413062eb17b73dc885f5e645cdc161e69ef641b"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-hhx9-p69v-cx2j",
+      "advisory_ids": [
+        "GHSA-hhx9-p69v-cx2j",
+        "PYSEC-2020-18"
+      ],
+      "package": "apache-airflow",
+      "repo": "apache/airflow",
+      "fixed": [
+        "1.10.11"
+      ],
+      "truth": [
+        "180bca4f993b7b778a8d2c65d3d357652218922b",
+        "9e305d6b810a2a21e2591a80a80ec41acb3afed0"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-xcw4-53cc-hv32",
+      "advisory_ids": [
+        "GHSA-xcw4-53cc-hv32",
+        "PYSEC-2026-4106"
+      ],
+      "package": "mnemosyne-memory",
+      "repo": "mnemosyne-oss/mnemosyne",
+      "fixed": [
+        "3.10.1"
+      ],
+      "truth": [
+        "a0b6b8711a1a485304971710dc3571e29ff9dbeb"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-rxff-vr5r-8cj5",
+      "advisory_ids": [
+        "GHSA-rxff-vr5r-8cj5",
+        "PYSEC-2024-153"
+      ],
+      "package": "streamlit",
+      "repo": "streamlit/streamlit",
+      "fixed": [
+        "1.37.0"
+      ],
+      "truth": [
+        "3a639859cfdfba2187c81897d44a3e33825eb0a3"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-5247-m8w9-2v4m",
+      "advisory_ids": [
+        "GHSA-5247-m8w9-2v4m",
+        "PYSEC-2026-3994"
+      ],
+      "package": "apache-airflow",
+      "repo": "apache/airflow",
+      "fixed": [
+        "3.3.1"
+      ],
+      "truth": [
+        "0940c4b66c270d929e9f59914c65e15bd4734680",
+        "f81459835adb111e57b2a87f586d856395660f8a"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-xrqw-3rrv-vx5w",
+      "advisory_ids": [
+        "GHSA-xrqw-3rrv-vx5w",
+        "PYSEC-2026-3929"
+      ],
+      "package": "transformers",
+      "repo": "huggingface/transformers",
+      "fixed": [
+        "5.10.0"
+      ],
+      "truth": [
+        "eaaaf8494dd5386634ae37d1d122212fdc315be5"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-8jr5-v98p-w75m",
+      "advisory_ids": [
+        "GHSA-8jr5-v98p-w75m",
+        "PYSEC-2026-3406"
+      ],
+      "package": "vllm",
+      "repo": "vllm-project/vllm",
+      "fixed": [
+        "0.24.0"
+      ],
+      "truth": [
+        "cf1c90672404548aa3bc51f92c4745576a65ee26"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-254f-3936-288h",
+      "advisory_ids": [
+        "GHSA-254f-3936-288h"
+      ],
+      "package": "pillow",
+      "repo": "python-pillow/pillow",
+      "fixed": [
+        "13.0.0"
+      ],
+      "truth": [
+        "94cb11c44ff7345414da17ebfea1598a529ad9cd"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-46cm-pfwv-cgf8",
+      "advisory_ids": [
+        "GHSA-46cm-pfwv-cgf8",
+        "PYSEC-2026-387"
+      ],
+      "package": "litellm",
+      "repo": "berriai/litellm",
+      "fixed": [
+        "1.34.42"
+      ],
+      "truth": [
+        "8a1cdc901708b07b7ff4eca20f9cb0f1f0e8d0b3"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-rvp7-w75q-9fv2",
+      "advisory_ids": [
+        "GHSA-rvp7-w75q-9fv2",
+        "PYSEC-2026-2394"
+      ],
+      "package": "bbot",
+      "repo": "blacklanternsecurity/bbot",
+      "fixed": [
+        "2.8.5"
+      ],
+      "truth": [
+        "16d9c42b6"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-p9w7-82w4-7q8m",
+      "advisory_ids": [
+        "GHSA-p9w7-82w4-7q8m"
+      ],
+      "package": "picklescan",
+      "repo": "mmaitre314/picklescan",
+      "fixed": [
+        "0.0.30"
+      ],
+      "truth": [
+        "1931c2d04eaca8d20597705ff39cab78ba364e4b"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-w2cx-738m-mc7w",
+      "advisory_ids": [
+        "GHSA-w2cx-738m-mc7w",
+        "PYSEC-2026-4151"
+      ],
+      "package": "pyjwt",
+      "repo": "jpadilla/pyjwt",
+      "fixed": [
+        "2.14.0"
+      ],
+      "truth": [
+        "801cd128528c62d9b23fcd161d1a2e1c17982f95"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-f7qq-56ww-84cr",
+      "advisory_ids": [
+        "GHSA-f7qq-56ww-84cr",
+        "PYSEC-2025-153"
+      ],
+      "package": "picklescan",
+      "repo": "mmaitre314/picklescan",
+      "fixed": [
+        "0.0.31"
+      ],
+      "truth": [
+        "28a7b4ef753466572bda3313737116eeb9b4e5c5"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-m2vv-5vj5-2hm7",
+      "advisory_ids": [
+        "GHSA-m2vv-5vj5-2hm7",
+        "PYSEC-2022-42979"
+      ],
+      "package": "pillow",
+      "repo": "python-pillow/pillow",
+      "fixed": [
+        "9.2.0"
+      ],
+      "truth": [
+        "c9f1b35e981075110a23487a8d4a6cbb59a588ea",
+        "11918eac0628ec8ac0812670d9838361ead2d6a4"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-5jfw-gq64-q45f",
+      "advisory_ids": [
+        "GHSA-5jfw-gq64-q45f",
+        "PYSEC-2024-160"
+      ],
+      "package": "lxml-html-clean",
+      "repo": "fedora-python/lxml_html_clean",
+      "fixed": [
+        "0.4.0"
+      ],
+      "truth": [
+        "c5d816f86eb3707d72a8ecf5f3823e0daa1b3808"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-89gg-p5r5-q6r4",
+      "advisory_ids": [
+        "GHSA-89gg-p5r5-q6r4",
+        "PYSEC-2026-4021"
+      ],
+      "package": "monai",
+      "repo": "project-monai/monai",
+      "fixed": [
+        "1.5.2",
+        "1.6.0"
+      ],
+      "truth": [
+        "9078a72f3992e49bd4560db510be9ec4ccf972cc"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-wqp7-x3pw-xc5r",
+      "advisory_ids": [
+        "GHSA-wqp7-x3pw-xc5r",
+        "PYSEC-2026-2281"
+      ],
+      "package": "starlette",
+      "repo": "kludex/starlette",
+      "fixed": [
+        "1.1.0"
+      ],
+      "truth": [
+        "fd53168a7767b6b55ba5af787fd88f49e33cabc5"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-9gm9-c8mq-vq7m",
+      "advisory_ids": [
+        "GHSA-9gm9-c8mq-vq7m",
+        "PYSEC-2026-471"
+      ],
+      "package": "praisonai",
+      "repo": "mervinpraison/praisonai",
+      "fixed": [
+        "4.5.69"
+      ],
+      "truth": [
+        "47bff65413beaa3c21bf633c1fae4e684348368c"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-vqg6-3fw6-j9jg",
+      "advisory_ids": [
+        "GHSA-vqg6-3fw6-j9jg",
+        "PYSEC-2026-4168"
+      ],
+      "package": "social-auth-core",
+      "repo": "python-social-auth/social-core",
+      "fixed": [
+        "5.0.0"
+      ],
+      "truth": [
+        "0418782454ac7bbc6a9230ea21f7f5066fe89686"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-x7gm-rfgv-w973",
+      "advisory_ids": [
+        "GHSA-x7gm-rfgv-w973",
+        "PYSEC-2021-64"
+      ],
+      "package": "django-filter",
+      "repo": "carltongibson/django-filter",
+      "fixed": [
+        "2.4.0"
+      ],
+      "truth": [
+        "340cf7a23a2b3dcd7183f6a0d6c383e85b130d2b"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-8f57-wcmg-4jmh",
+      "advisory_ids": [
+        "GHSA-8f57-wcmg-4jmh",
+        "PYSEC-2023-265"
+      ],
+      "package": "apache-airflow",
+      "repo": "apache/airflow",
+      "fixed": [
+        "2.8.0"
+      ],
+      "truth": [
+        "4f1b500c47813c54349b7d3e48df0a444fb4826c"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-wcjw-3v6p-4v3r",
+      "advisory_ids": [
+        "GHSA-wcjw-3v6p-4v3r",
+        "PYSEC-2024-77"
+      ],
+      "package": "mindsdb",
+      "repo": "mindsdb/mindshub",
+      "fixed": [
+        "24.7.4.1"
+      ],
+      "truth": [
+        "11a4db792ad36cf704f7307c7602128b17752c80"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-6vx8-pcwv-xhf4",
+      "advisory_ids": [
+        "GHSA-6vx8-pcwv-xhf4",
+        "PYSEC-2026-1921"
+      ],
+      "package": "signxml",
+      "repo": "xml-security/signxml",
+      "fixed": [
+        "4.0.4"
+      ],
+      "truth": [
+        "e3c0c2b82a3329a65d917830657649c98b8c7600"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-5cpq-8wj7-hf2v",
+      "advisory_ids": [
+        "GHSA-5cpq-8wj7-hf2v"
+      ],
+      "package": "cryptography",
+      "repo": "pyca/cryptography",
+      "fixed": [
+        "41.0.0"
+      ],
+      "truth": [
+        "8708245ccdeaff21d65eea68a4f8d2a7c5949a22"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-6mjg-37cp-42x5",
+      "advisory_ids": [
+        "GHSA-6mjg-37cp-42x5",
+        "PYSEC-2023-261"
+      ],
+      "package": "sap-xssec",
+      "repo": "sap/cloud-pysec",
+      "fixed": [
+        "4.1.0"
+      ],
+      "truth": [
+        "d90c9e0733fa9af68bd8ea0b1cf023cf482163ef"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-3863-2447-669p",
+      "advisory_ids": [
+        "GHSA-3863-2447-669p",
+        "PYSEC-2023-300"
+      ],
+      "package": "transformers",
+      "repo": "huggingface/transformers",
+      "fixed": [
+        "4.36.0"
+      ],
+      "truth": [
+        "1d63b0ec361e7a38f1339385e8a5a855085532ce"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-7j9h-3jxf-3vrf",
+      "advisory_ids": [
+        "GHSA-7j9h-3jxf-3vrf",
+        "PYSEC-2026-836"
+      ],
+      "package": "kiwitcms",
+      "repo": "kiwitcms/kiwitcms",
+      "fixed": [
+        "12.0"
+      ],
+      "truth": [
+        "761305d04f5910ba14cc04d1255a8f1afdbb87f3"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-pgww-xf46-h92r",
+      "advisory_ids": [
+        "GHSA-pgww-xf46-h92r",
+        "PYSEC-2020-62"
+      ],
+      "package": "lxml",
+      "repo": "lxml/lxml",
+      "fixed": [
+        "4.6.2"
+      ],
+      "truth": [
+        "a105ab8dc262ec6735977c25c13f0bdfcdec72a7"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-39mj-jf6j-2qj3",
+      "advisory_ids": [
+        "GHSA-39mj-jf6j-2qj3"
+      ],
+      "package": "pypdf",
+      "repo": "py-pdf/pypdf",
+      "fixed": [
+        "6.20.0"
+      ],
+      "truth": [
+        "37e1cd681744bac38b159f7e1c614eee8d639c58"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-hrcw-xc63-g29m",
+      "advisory_ids": [
+        "GHSA-hrcw-xc63-g29m",
+        "PYSEC-2026-2893"
+      ],
+      "package": "pptagent",
+      "repo": "icip-cas/pptagent",
+      "fixed": [
+        "1.1.36"
+      ],
+      "truth": [
+        "418491a9a1c02d9d93194b5973bb58df35cf9d00"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-m9jh-jf9h-x3h2",
+      "advisory_ids": [
+        "GHSA-m9jh-jf9h-x3h2",
+        "PYSEC-2026-1715"
+      ],
+      "package": "octoprint",
+      "repo": "octoprint/octoprint",
+      "fixed": [
+        "1.11.2"
+      ],
+      "truth": [
+        "9984b20773f5895a432f965b759999b16c57f7d8"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-8jhr-wpcm-hh4h",
+      "advisory_ids": [
+        "GHSA-8jhr-wpcm-hh4h",
+        "PYSEC-2025-124"
+      ],
+      "package": "label-studio",
+      "repo": "humansignal/label-studio",
+      "fixed": [
+        "1.18.0"
+      ],
+      "truth": [
+        "97db9e7b16783e1f6052eb432a6f014f80ef268d"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-cp9v-662q-vvx9",
+      "advisory_ids": [
+        "GHSA-cp9v-662q-vvx9",
+        "PYSEC-2026-4333"
+      ],
+      "package": "pillow",
+      "repo": "python-pillow/pillow",
+      "fixed": [
+        "13.0.0"
+      ],
+      "truth": [
+        "b6ee66e8b2c2c0932bdf65f963268d9f2927ef86"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-3ch3-jhc6-5r8x",
+      "advisory_ids": [
+        "GHSA-3ch3-jhc6-5r8x",
+        "PYSEC-2026-2063"
+      ],
+      "package": "yt-dlp",
+      "repo": "yt-dlp/yt-dlp",
+      "fixed": [
+        "2023.11.14"
+      ],
+      "truth": [
+        "f04b5bedad7b281bee9814686bba1762bae092eb"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-r5pr-887v-m2w9",
+      "advisory_ids": [
+        "GHSA-r5pr-887v-m2w9",
+        "PYSEC-2026-2203"
+      ],
+      "package": "memray",
+      "repo": "bloomberg/memray",
+      "fixed": [
+        "1.19.2"
+      ],
+      "truth": [
+        "ba6e4e2e9930f9641bed7adfdf43c8e2545ce249"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-8c95-hpq2-w46f",
+      "advisory_ids": [
+        "GHSA-8c95-hpq2-w46f",
+        "PYSEC-2026-1699"
+      ],
+      "package": "nicegui",
+      "repo": "zauberzeug/nicegui",
+      "fixed": [
+        "3.0.0"
+      ],
+      "truth": [
+        "4673dc35c94a0c7339e2164378b0977332e60775"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-6wxc-8mgq-w26m",
+      "advisory_ids": [
+        "GHSA-6wxc-8mgq-w26m",
+        "PYSEC-2026-3415"
+      ],
+      "package": "weblate",
+      "repo": "weblateorg/weblate",
+      "fixed": [
+        "2026.5"
+      ],
+      "truth": [
+        "8b0adf1d0b43dfc0d09da4b878857b2288b84f2d"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-qppg-v75c-r5ff",
+      "advisory_ids": [
+        "GHSA-qppg-v75c-r5ff",
+        "PYSEC-2021-433"
+      ],
+      "package": "s3scanner",
+      "repo": "sa7mon/s3scanner",
+      "fixed": [
+        "2.0.2"
+      ],
+      "truth": [
+        "fafa30a3bd35b496b3f7db9bfc35b75a8a06bcd1"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-gpwc-27cw-rh9r",
+      "advisory_ids": [
+        "GHSA-gpwc-27cw-rh9r"
+      ],
+      "package": "nltk",
+      "repo": "nltk/nltk",
+      "fixed": [
+        "3.10.4"
+      ],
+      "truth": [
+        "78781ba4575d536fb1540897f27baca0fb40617c",
+        "e20c40e26ec9306de885703f6e53250695f1f49b"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-68rp-wp8r-4726",
+      "advisory_ids": [
+        "GHSA-68rp-wp8r-4726",
+        "PYSEC-2026-2151"
+      ],
+      "package": "flask",
+      "repo": "pallets/flask",
+      "fixed": [
+        "3.1.3"
+      ],
+      "truth": [
+        "089cb86dd22bff589a4eafb7ab8e42dc357623b4"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-hpv5-v8g5-c864",
+      "advisory_ids": [
+        "GHSA-hpv5-v8g5-c864",
+        "PYSEC-2017-80"
+      ],
+      "package": "mistune",
+      "repo": "lepture/mistune",
+      "fixed": [
+        "0.8"
+      ],
+      "truth": [
+        "d6f0b6402299bf5a380e7b4e77bd80e8736630fe"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-hhww-mrg2-969h",
+      "advisory_ids": [
+        "GHSA-hhww-mrg2-969h"
+      ],
+      "package": "litellm",
+      "repo": "berriai/litellm",
+      "fixed": [
+        "1.85.0"
+      ],
+      "truth": [
+        "13a193367f0ae2e7e8b29913e0d23a32d3bb0457"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-cq96-9974-v8hm",
+      "advisory_ids": [
+        "GHSA-cq96-9974-v8hm"
+      ],
+      "package": "qiskit-ibm-runtime",
+      "repo": "qiskit/qiskit-ibm-runtime",
+      "fixed": [
+        "0.11.1"
+      ],
+      "truth": [
+        "2e8c8c8df83ba310f52d1651a426bad879e0bd38"
+      ]
+    },
+    {
+      "vulnerability": "PYSEC-2026-2153",
+      "advisory_ids": [
+        "PYSEC-2026-2153"
+      ],
+      "package": "gdal",
+      "repo": "osgeo/gdal",
+      "fixed": [
+        "3.13.0"
+      ],
+      "truth": [
+        "a791f70f8eaec540974ec989ca6fb00266b7646c"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-33c7-2mpw-hg34",
+      "advisory_ids": [
+        "GHSA-33c7-2mpw-hg34",
+        "PYSEC-2020-150"
+      ],
+      "package": "uvicorn",
+      "repo": "kludex/uvicorn",
+      "fixed": [
+        "0.11.7"
+      ],
+      "truth": [
+        "895807f94ea9a8e588605c12076b7d7517cda503"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-2wxc-x7rj-hg8f",
+      "advisory_ids": [
+        "GHSA-2wxc-x7rj-hg8f",
+        "PYSEC-2026-3808"
+      ],
+      "package": "asyncssh",
+      "repo": "ronf/asyncssh",
+      "fixed": [
+        "2.23.1"
+      ],
+      "truth": [
+        "d730803b8e4e94c20c7580d90f94d1e05f9f58de"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-gg2r-wvfm-q9rx",
+      "advisory_ids": [
+        "GHSA-gg2r-wvfm-q9rx"
+      ],
+      "package": "pillow",
+      "repo": "python-pillow/pillow",
+      "fixed": [
+        "13.0.0"
+      ],
+      "truth": [
+        "5dcb630b9798efd91929cb873d677aeee6ed0bb3"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-x422-6qhv-p29g",
+      "advisory_ids": [
+        "GHSA-x422-6qhv-p29g",
+        "PYSEC-2023-68"
+      ],
+      "package": "mlflow",
+      "repo": "mlflow/mlflow",
+      "fixed": [
+        "2.3.1"
+      ],
+      "truth": [
+        "f73147496e05c09a8b83d95fb4f1bf86696c6342"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-v3mh-27qj-w836",
+      "advisory_ids": [
+        "GHSA-v3mh-27qj-w836",
+        "PYSEC-2026-2084"
+      ],
+      "package": "apache-airflow-providers-google",
+      "repo": "apache/airflow",
+      "fixed": [
+        "22.2.1"
+      ],
+      "truth": [
+        "0385bae70553223677753047b3e779d8b86b15c4"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-w799-prg3-cx77",
+      "advisory_ids": [
+        "GHSA-w799-prg3-cx77",
+        "PYSEC-2017-28"
+      ],
+      "package": "python-jose",
+      "repo": "mpdavis/python-jose",
+      "fixed": [
+        "1.3.2"
+      ],
+      "truth": [
+        "89b46353b9f611e9da38de3d2fedf52331167b93",
+        "73007d6887a7517ac07c6e755e494baee49ef513"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-hf6p-4rv2-9qrp",
+      "advisory_ids": [
+        "GHSA-hf6p-4rv2-9qrp",
+        "PYSEC-2021-117"
+      ],
+      "package": "bikeshed",
+      "repo": "speced/bikeshed",
+      "fixed": [
+        "3.0.0"
+      ],
+      "truth": [
+        "b2f668fca204260b1cad28d5078e93471cb6b2dd"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-jxfp-4rvq-9h9m",
+      "advisory_ids": [
+        "GHSA-jxfp-4rvq-9h9m",
+        "PYSEC-2020-108"
+      ],
+      "package": "scikit-learn",
+      "repo": "scikit-learn/scikit-learn",
+      "fixed": [
+        "0.24.dev0",
+        "1.0.1"
+      ],
+      "truth": [
+        "1bf13d567d3cd74854aa8343fd25b61dd768bb85"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-xg8h-j46f-w952",
+      "advisory_ids": [
+        "GHSA-xg8h-j46f-w952",
+        "PYSEC-2025-61"
+      ],
+      "package": "pillow",
+      "repo": "python-pillow/pillow",
+      "fixed": [
+        "11.3.0"
+      ],
+      "truth": [
+        "ef98b3510e3e4f14b547762764813d7e5ca3c5a4",
+        "89f1f4626a2aaf5f3d5ca6437f41def2998fbe09"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-fmqq-25x9-c6hm",
+      "advisory_ids": [
+        "GHSA-fmqq-25x9-c6hm",
+        "PYSEC-2023-129"
+      ],
+      "package": "indico",
+      "repo": "indico/indico",
+      "fixed": [
+        "3.2.6"
+      ],
+      "truth": [
+        "2ee636d318653fb1ab193803dafbfe3e371d4130"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-56v6-2fhr-wxgq",
+      "advisory_ids": [
+        "GHSA-56v6-2fhr-wxgq",
+        "PYSEC-2026-4110"
+      ],
+      "package": "nautobot",
+      "repo": "nautobot/nautobot",
+      "fixed": [
+        "2.4.37",
+        "3.1.8"
+      ],
+      "truth": [
+        "e6ff20d50e0759135c6d278e7b2ceec56ed9b3c8",
+        "f8a62466f3ebc42759a6373e7c79b0cad5751c2f"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-4r9r-ch6f-vxmx",
+      "advisory_ids": [
+        "GHSA-4r9r-ch6f-vxmx"
+      ],
+      "package": "picklescan",
+      "repo": "mmaitre314/picklescan",
+      "fixed": [
+        "0.0.28"
+      ],
+      "truth": [
+        "7f994d62084fe43f1cffdef2f9bae6923344ef53"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-mjjp-xjfg-97wg",
+      "advisory_ids": [
+        "GHSA-mjjp-xjfg-97wg",
+        "PYSEC-2026-1538"
+      ],
+      "package": "lief",
+      "repo": "lief-project/lief",
+      "fixed": [
+        "0.17.2"
+      ],
+      "truth": [
+        "81bd5d7ea0c390563f1c4c017c9019d154802978"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-h6rp-mprm-xgcq",
+      "advisory_ids": [
+        "GHSA-h6rp-mprm-xgcq",
+        "PYSEC-2023-178"
+      ],
+      "package": "plone-rest",
+      "repo": "plone/plone.rest",
+      "fixed": [
+        "2.0.1",
+        "3.0.1"
+      ],
+      "truth": [
+        "43b4a7e86206e237e1de5ca3817ed071575882f7",
+        "77846a9842889b24f35e8bedc2e9d461388d3302"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-cv22-g7mw-8v73",
+      "advisory_ids": [
+        "GHSA-cv22-g7mw-8v73",
+        "PYSEC-2026-3790"
+      ],
+      "package": "nltk",
+      "repo": "nltk/nltk",
+      "fixed": [
+        "3.10.3"
+      ],
+      "truth": [
+        "10d34b3f4fe3fec74b76527a409eb0acbac2e8ab"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-r836-hh6v-rg5g",
+      "advisory_ids": [
+        "GHSA-r836-hh6v-rg5g",
+        "PYSEC-2024-69"
+      ],
+      "package": "django",
+      "repo": "django/django",
+      "fixed": [
+        "4.2.15",
+        "5.0.8"
+      ],
+      "truth": [
+        "523da8771bce321023f490f70d71a9e973ddc927",
+        "efea1ef7e2190e3f77ca0651b5458297bc0f6a9f"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-5j9r-fx4x-rpvg",
+      "advisory_ids": [
+        "GHSA-5j9r-fx4x-rpvg"
+      ],
+      "package": "rucio",
+      "repo": "rucio/rucio",
+      "fixed": [
+        "35.9.0",
+        "38.6.0",
+        "41.0.0rc1"
+      ],
+      "truth": [
+        "64c0e6a6a93ae88427ff3b7d77532ce08c8a69ec",
+        "8bdc38994a8766658d0314d36afc104c9242c96f",
+        "8d9ba31514e6f5dca32b8c1db4738582cb37ec3a"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-qc2h-74x3-4v3w",
+      "advisory_ids": [
+        "GHSA-qc2h-74x3-4v3w",
+        "PYSEC-2026-1608"
+      ],
+      "package": "materialx",
+      "repo": "academysoftwarefoundation/materialx",
+      "fixed": [
+        "1.39.3"
+      ],
+      "truth": [
+        "6182c07467297416a30d148ab531d81198686dc5"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-8ghj-p4vj-mr35",
+      "advisory_ids": [
+        "GHSA-8ghj-p4vj-mr35",
+        "PYSEC-2023-227"
+      ],
+      "package": "pillow",
+      "repo": "python-pillow/pillow",
+      "fixed": [
+        "10.0.0"
+      ],
+      "truth": [
+        "1fe1bb49c452b0318cad12ea9d97c3bef188e9a7"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-xvh5-g6gv-559v",
+      "advisory_ids": [
+        "GHSA-xvh5-g6gv-559v",
+        "PYSEC-2026-4363"
+      ],
+      "package": "pillow",
+      "repo": "python-pillow/pillow",
+      "fixed": [
+        "13.0.0"
+      ],
+      "truth": [
+        "570df030c0d30c2bf5336b2ab59f3902d8ab0b6d",
+        "af56ace297b0991d02988fcc2ea933e4824b4fb3"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-wjpc-4f29-83h3",
+      "advisory_ids": [
+        "GHSA-wjpc-4f29-83h3",
+        "PYSEC-2026-1212"
+      ],
+      "package": "badkeys",
+      "repo": "badkeys/badkeys",
+      "fixed": [
+        "0.0.16"
+      ],
+      "truth": [
+        "635a2f3b1b50a895d8b09ec8629efc06189f349a",
+        "de631f69f040974bb5fb442cdab9a1d904c64087"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-fhhq-h4hg-549x",
+      "advisory_ids": [
+        "GHSA-fhhq-h4hg-549x",
+        "PYSEC-2026-2663"
+      ],
+      "package": "modelscope",
+      "repo": "modelscope/modelscope",
+      "fixed": [
+        "1.27.0"
+      ],
+      "truth": [
+        "75d54927e112261d39598ca08c15b66a7ff3f735"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-rwr3-c2q8-gm56",
+      "advisory_ids": [
+        "GHSA-rwr3-c2q8-gm56",
+        "PYSEC-2016-8"
+      ],
+      "package": "pillow",
+      "repo": "python-pillow/pillow",
+      "fixed": [
+        "3.3.2"
+      ],
+      "truth": [
+        "c50ebe6459a131a1ea8ca531f10da616d3ceaa0f"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-7fq8-4pv5-5w5c",
+      "advisory_ids": [
+        "GHSA-7fq8-4pv5-5w5c",
+        "PYSEC-2015-9"
+      ],
+      "package": "django",
+      "repo": "django/django",
+      "fixed": [
+        "1.4.20",
+        "1.6.11",
+        "1.7.7",
+        "1.8rc1"
+      ],
+      "truth": [
+        "2342693b31f740a422abf7267c53b4e7bc487c1b",
+        "2a4113dbd532ce952308992633d802dc169a75f1",
+        "5510f070711540aaa8d3707776cd77494e688ef9",
+        "770427c2896a078925abfca2317486b284d22f04"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-7xxv-wpxj-mx5v",
+      "advisory_ids": [
+        "GHSA-7xxv-wpxj-mx5v",
+        "PYSEC-2019-131"
+      ],
+      "package": "typed-ast",
+      "repo": "python/typed_ast",
+      "fixed": [
+        "1.3.2"
+      ],
+      "truth": [
+        "156afcb26c198e162504a57caddfe0acd9ed7dce",
+        "dc317ac9cff859aa84eeabe03fb5004982545b3b"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-r8qr-wwg3-2r85",
+      "advisory_ids": [
+        "GHSA-r8qr-wwg3-2r85",
+        "PYSEC-2026-917"
+      ],
+      "package": "saleor",
+      "repo": "saleor/saleor",
+      "fixed": [
+        "3.1.48",
+        "3.10.14",
+        "3.11.12",
+        "3.7.59",
+        "3.8.30",
+        "3.9.27"
+      ],
+      "truth": [
+        "31bce881ccccf0d79a9b14ecb6ca3138d1edeec1"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-fc75-58r8-rm3h",
+      "advisory_ids": [
+        "GHSA-fc75-58r8-rm3h",
+        "PYSEC-2023-219"
+      ],
+      "package": "wagtail",
+      "repo": "wagtail/wagtail",
+      "fixed": [
+        "4.1.9",
+        "5.0.5",
+        "5.1.3"
+      ],
+      "truth": [
+        "0bacd29473107d9d7f5b723a15a683449679756d",
+        "2231f462c75dfe84307fb40577e8c2109a23b27e",
+        "bc96aed6ac53f998b2f4c4bf97e2d4f5fe337e5b"
+      ]
+    },
+    {
+      "vulnerability": "PYSEC-2025-242",
+      "advisory_ids": [
+        "PYSEC-2025-242"
+      ],
+      "package": "fastapi-guard",
+      "repo": "guard-core/fastapi-guard",
+      "fixed": [
+        "2.0.0"
+      ],
+      "truth": [
+        "0b003fda4c678c1b514e95f319aee88113e9bf4b"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-9qhq-v63v-fv3j",
+      "advisory_ids": [
+        "GHSA-9qhq-v63v-fv3j",
+        "PYSEC-2026-473"
+      ],
+      "package": "praisonai",
+      "repo": "mervinpraison/praisonai",
+      "fixed": [
+        "4.5.149"
+      ],
+      "truth": [
+        "47bff65413beaa3c21bf633c1fae4e684348368c"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-6556-fwc2-fg2p",
+      "advisory_ids": [
+        "GHSA-6556-fwc2-fg2p",
+        "PYSEC-2026-1783"
+      ],
+      "package": "picklescan",
+      "repo": "mmaitre314/picklescan",
+      "fixed": [
+        "0.0.33"
+      ],
+      "truth": [
+        "70c1c6c31beb6baaf52c8db1b6c3c0e84a6f9dab"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-9c6g-qpgj-rvxw",
+      "advisory_ids": [
+        "GHSA-9c6g-qpgj-rvxw",
+        "PYSEC-2023-50"
+      ],
+      "package": "streamlit",
+      "repo": "streamlit/streamlit",
+      "fixed": [
+        "0.81.0"
+      ],
+      "truth": [
+        "afcf880c60e5d7538936cc2d9721b9e1bc02b075"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-vrjv-mxr7-vjf8",
+      "advisory_ids": [
+        "GHSA-vrjv-mxr7-vjf8",
+        "PYSEC-2023-24"
+      ],
+      "package": "markdown-it-py",
+      "repo": "executablebooks/markdown-it-py",
+      "fixed": [
+        "2.2.0"
+      ],
+      "truth": [
+        "53ca3e9c2b9e9b295f6abf7f4ad2730a9b70f68c",
+        "ae03c6107dfa18e648f6fdd1280f5b89092d5d49"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-gm62-xv2j-4w53",
+      "advisory_ids": [
+        "GHSA-gm62-xv2j-4w53",
+        "PYSEC-2026-1998"
+      ],
+      "package": "urllib3",
+      "repo": "urllib3/urllib3",
+      "fixed": [
+        "2.6.0"
+      ],
+      "truth": [
+        "24d7b67eac89f94e11003424bcf0d8f7b72222a8"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-m8xw-9x5x-6vh3",
+      "advisory_ids": [
+        "GHSA-m8xw-9x5x-6vh3",
+        "PYSEC-2022-42998"
+      ],
+      "package": "py7zr",
+      "repo": "miurahr/py7zr",
+      "fixed": [
+        "0.20.1"
+      ],
+      "truth": [
+        "1bb43f17515c7f69673a1c88ab9cc72a7bbef406"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-xc3p-ff3m-f46v",
+      "advisory_ids": [
+        "GHSA-xc3p-ff3m-f46v",
+        "PYSEC-2020-43"
+      ],
+      "package": "flask-cors",
+      "repo": "corydolphin/flask-cors",
+      "fixed": [
+        "3.0.9"
+      ],
+      "truth": [
+        "67c4b2cc98ae87cf1fa7df4f97fd81b40c79b895"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-pq5c-rjhq-qp7p",
+      "advisory_ids": [
+        "GHSA-pq5c-rjhq-qp7p",
+        "PYSEC-2026-144"
+      ],
+      "package": "vllm",
+      "repo": "vllm-project/vllm",
+      "fixed": [
+        "0.19.0"
+      ],
+      "truth": [
+        "58ee61422169ce17e08248f8efa1e9df434fe395"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-qjxf-f2mg-c6mc",
+      "advisory_ids": [
+        "GHSA-qjxf-f2mg-c6mc",
+        "PYSEC-2026-140"
+      ],
+      "package": "tornado",
+      "repo": "tornadoweb/tornado",
+      "fixed": [
+        "6.5.5"
+      ],
+      "truth": [
+        "119a195e290c43ad2d63a2cf012c29d43d6ed839"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-rj5f-vm79-5j84",
+      "advisory_ids": [
+        "GHSA-rj5f-vm79-5j84",
+        "PYSEC-2022-42975"
+      ],
+      "package": "octoprint",
+      "repo": "octoprint/octoprint",
+      "fixed": [
+        "1.8.3"
+      ],
+      "truth": [
+        "3cca3a43f3d085e9bbe5a5840c8255bb1b5d052e"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-g283-w6fp-c4fc",
+      "advisory_ids": [
+        "GHSA-g283-w6fp-c4fc",
+        "PYSEC-2026-2366"
+      ],
+      "package": "apache-airflow-providers-fab",
+      "repo": "apache/airflow",
+      "fixed": [
+        "3.6.4"
+      ],
+      "truth": [
+        "3f7756bea71a7c7988511ec0557314ffb15fbe5e"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-v4f4-23wc-99mh",
+      "advisory_ids": [
+        "GHSA-v4f4-23wc-99mh",
+        "PYSEC-2023-99"
+      ],
+      "package": "pipreqs",
+      "repo": "bndr/pipreqs",
+      "fixed": [
+        "0.4.12"
+      ],
+      "truth": [
+        "3f5964fcb90ec6eb6df46d78e651a1b73538d0ba"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-c635-393c-hcx2",
+      "advisory_ids": [
+        "GHSA-c635-393c-hcx2",
+        "PYSEC-2026-2261"
+      ],
+      "package": "prefect",
+      "repo": "prefecthq/prefect",
+      "fixed": [
+        "3.6.22",
+        "3.6.22.dev7"
+      ],
+      "truth": [
+        "e21617125335025b4b27e7d6f0ca028e8e8f3b79"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-hmr4-m2h5-33qx",
+      "advisory_ids": [
+        "GHSA-hmr4-m2h5-33qx",
+        "PYSEC-2020-35"
+      ],
+      "package": "django",
+      "repo": "django/django",
+      "fixed": [
+        "1.11.28",
+        "2.2.10",
+        "3.0.3"
+      ],
+      "truth": [
+        "001b0634cd309e372edb6d7d95d083d02b8e37bd",
+        "505826b469b16ab36693360da9e11fd13213421b",
+        "c67a368c16e4680b324b4f385398d638db4d8147",
+        "eb31d845323618d688ad429479c6dda973056136"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-fqvv-jvhr-g5jc",
+      "advisory_ids": [
+        "GHSA-fqvv-jvhr-g5jc",
+        "PYSEC-2026-339"
+      ],
+      "package": "firefighter-incident",
+      "repo": "manomanotech/firefighter-incident",
+      "fixed": [
+        "0.0.54"
+      ],
+      "truth": [
+        "2586679e6f32c12d223668b73e98f4c4de7b771f"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-4h72-34j6-j8x7",
+      "advisory_ids": [
+        "GHSA-4h72-34j6-j8x7"
+      ],
+      "package": "malojaserver",
+      "repo": "krateng/maloja",
+      "fixed": [
+        "3.2.2"
+      ],
+      "truth": [
+        "febaff97228b37a192f2630aa331cac5e5c3e98e"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-wh2w-39f4-rpv2",
+      "advisory_ids": [
+        "GHSA-wh2w-39f4-rpv2",
+        "PYSEC-2020-48"
+      ],
+      "package": "indy-node",
+      "repo": "hyperledger-indy/indy-node",
+      "fixed": [
+        "1.12.4"
+      ],
+      "truth": [
+        "55056f22c83b7c3520488b615e1577e0f895d75a"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-9rp8-h4g8-8766",
+      "advisory_ids": [
+        "GHSA-9rp8-h4g8-8766",
+        "PYSEC-2026-2052"
+      ],
+      "package": "wlc",
+      "repo": "weblateorg/wlc",
+      "fixed": [
+        "1.17.0"
+      ],
+      "truth": [
+        "aafdb507a9e66574ade1f68c50c4fe75dbe80797"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-pcfx-g2j2-f6f6",
+      "advisory_ids": [
+        "GHSA-pcfx-g2j2-f6f6",
+        "PYSEC-2026-1311"
+      ],
+      "package": "docassemble-webapp",
+      "repo": "jhpyle/docassemble",
+      "fixed": [
+        "1.4.97"
+      ],
+      "truth": [
+        "4801ac7ff7c90df00ac09523077930cdb6dea2aa"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-824w-x939-6cmc",
+      "advisory_ids": [
+        "GHSA-824w-x939-6cmc",
+        "PYSEC-2026-3541"
+      ],
+      "package": "tensorzero",
+      "repo": "tensorzero/tensorzero",
+      "fixed": [
+        "2026.6.0"
+      ],
+      "truth": [
+        "0abbc838bae3394fe7491dad7009670d4e3b6cf8"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-xg9w-vg3g-6m68",
+      "advisory_ids": [
+        "GHSA-xg9w-vg3g-6m68",
+        "PYSEC-2026-1430"
+      ],
+      "package": "guarddog",
+      "repo": "datadog/guarddog",
+      "fixed": [
+        "2.7.1"
+      ],
+      "truth": [
+        "9aa6a725b2c71d537d3c18d1c15621395ebb879c"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-vjjp-9r83-22rc",
+      "advisory_ids": [
+        "GHSA-vjjp-9r83-22rc",
+        "PYSEC-2013-20"
+      ],
+      "package": "django",
+      "repo": "django/django",
+      "fixed": [
+        "1.4.7",
+        "1.5.3"
+      ],
+      "truth": [
+        "87d2750b39f6f2d54b7047225521a44dcd37e896",
+        "988b61c550d798f9a66d17ee0511fb7a9a7f33ca"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-39ph-wr67-j4xq",
+      "advisory_ids": [
+        "GHSA-39ph-wr67-j4xq",
+        "PYSEC-2022-14"
+      ],
+      "package": "loguru",
+      "repo": "delgan/loguru",
+      "fixed": [
+        "0.5.3"
+      ],
+      "truth": [
+        "ea39375e62f9b8f18e2ca798a5c0fb8c972b7eaa"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-49g7-2ww7-3vf5",
+      "advisory_ids": [
+        "GHSA-49g7-2ww7-3vf5",
+        "PYSEC-2026-2170"
+      ],
+      "package": "glances",
+      "repo": "nicolargo/glances",
+      "fixed": [
+        "4.5.2"
+      ],
+      "truth": [
+        "63b7da28895249d775202d639e5531ba63491a5c"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-j7x9-7j54-2v3h",
+      "advisory_ids": [
+        "GHSA-j7x9-7j54-2v3h",
+        "PYSEC-2026-1965"
+      ],
+      "package": "text-generation",
+      "repo": "huggingface/text-generation-inference",
+      "fixed": [
+        "3.3.7"
+      ],
+      "truth": [
+        "24ee40d143d8d046039f12f76940a85886cbe152"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-rfhw-fm4m-52j6",
+      "advisory_ids": [
+        "GHSA-rfhw-fm4m-52j6",
+        "PYSEC-2023-32"
+      ],
+      "package": "modoboa",
+      "repo": "modoboa/modoboa",
+      "fixed": [
+        "2.0.4"
+      ],
+      "truth": [
+        "47d17ac6643f870719691073956a26e4be0a4806"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-8wwf-2644-f8x4",
+      "advisory_ids": [
+        "GHSA-8wwf-2644-f8x4",
+        "PYSEC-2021-97"
+      ],
+      "package": "thefuck",
+      "repo": "nvbn/thefuck",
+      "fixed": [
+        "3.31"
+      ],
+      "truth": [
+        "e343c577cd7da4d304b837d4a07ab4df1e023092"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-gmj9-h825-chq2",
+      "advisory_ids": [
+        "GHSA-gmj9-h825-chq2",
+        "PYSEC-2026-1874"
+      ],
+      "package": "restrictedpython",
+      "repo": "zopefoundation/restrictedpython",
+      "fixed": [
+        "8.0"
+      ],
+      "truth": [
+        "48a92c5bb617a647cffd0dadd4d5cfe626bcdb2f"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-3vcg-8p79-jpcv",
+      "advisory_ids": [
+        "GHSA-3vcg-8p79-jpcv",
+        "PYSEC-2020-111"
+      ],
+      "package": "svglib",
+      "repo": "deeplook/svglib",
+      "fixed": [
+        "0.9.4"
+      ],
+      "truth": [
+        "35686a130ed260c71a382a8f83d41fd31a46704d"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-qwm4-qh6w-59xr",
+      "advisory_ids": [
+        "GHSA-qwm4-qh6w-59xr",
+        "PYSEC-2026-3721"
+      ],
+      "package": "pip",
+      "repo": "pypa/pip",
+      "fixed": [
+        "26.2",
+        "26.2.0"
+      ],
+      "truth": [
+        "10dfb6b9005484578b386f64b9f36982e3dc6679"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-p5xh-vx83-mxcj",
+      "advisory_ids": [
+        "GHSA-p5xh-vx83-mxcj",
+        "PYSEC-2020-260"
+      ],
+      "package": "twisted",
+      "repo": "twisted/twisted",
+      "fixed": [
+        "20.3.0",
+        "20.3.0rc1"
+      ],
+      "truth": [
+        "4a7d22e490bb8ff836892cc99a1f54b85ccb0281"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-33p9-3p43-82vq",
+      "advisory_ids": [
+        "GHSA-33p9-3p43-82vq",
+        "PYSEC-2026-1477"
+      ],
+      "package": "jupyter-core",
+      "repo": "jupyter/jupyter_core",
+      "fixed": [
+        "5.8.1"
+      ],
+      "truth": [
+        "5e8965600adda6b416692ce7e85ecb2bd814bd52"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-cjjf-27cc-pvmv",
+      "advisory_ids": [
+        "GHSA-cjjf-27cc-pvmv",
+        "PYSEC-2026-1816"
+      ],
+      "package": "pyload-ng",
+      "repo": "pyload/pyload",
+      "fixed": [
+        "0.5.0b3.dev91"
+      ],
+      "truth": [
+        "5823327d0b797161c7195a1f660266d30a69f0ca"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-3qwc-47jf-5rf7",
+      "advisory_ids": [
+        "GHSA-3qwc-47jf-5rf7"
+      ],
+      "package": "eth-abi",
+      "repo": "apeworx/eth-abi",
+      "fixed": [
+        "5.0.1"
+      ],
+      "truth": [
+        "82c1ad37a866472562d81fedaef0f4fed0a08269"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-g842-9rc4-69pw",
+      "advisory_ids": [
+        "GHSA-g842-9rc4-69pw",
+        "PYSEC-2026-4338"
+      ],
+      "package": "pillow",
+      "repo": "python-pillow/pillow",
+      "fixed": [
+        "13.0.0"
+      ],
+      "truth": [
+        "7cb0e02389d8aac2a60896a490f572db0b07b841"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-2h84-3crq-vgfj",
+      "advisory_ids": [
+        "GHSA-2h84-3crq-vgfj",
+        "PYSEC-2023-119"
+      ],
+      "package": "apache-airflow",
+      "repo": "apache/airflow",
+      "fixed": [
+        "2.6.3"
+      ],
+      "truth": [
+        "ac65b82eeeeaa670e09a83c7da65cbac7e89f8db",
+        "c78e16588ee399f6eaf60425eb1ad7fa6d3fe352"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-fm9c-5rcf-2q5p",
+      "advisory_ids": [
+        "GHSA-fm9c-5rcf-2q5p"
+      ],
+      "package": "pyasn1",
+      "repo": "pyasn1/pyasn1",
+      "fixed": [
+        "0.6.5"
+      ],
+      "truth": [
+        "a36e3a3d067148d26197a6b7221fd0e2cde9cc86"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-hrmj-7rvj-4hg8",
+      "advisory_ids": [
+        "GHSA-hrmj-7rvj-4hg8",
+        "PYSEC-2026-4063"
+      ],
+      "package": "lightrag-hku",
+      "repo": "hkuds/lightrag",
+      "fixed": [
+        "1.5.5"
+      ],
+      "truth": [
+        "4d90a0eb35d40b45f3a9045e308ec126897a3364",
+        "dcab315d7dc1eea682e9b2c4fcb1b06474484c47"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-8mpw-7fpc-4gqj",
+      "advisory_ids": [
+        "GHSA-8mpw-7fpc-4gqj",
+        "PYSEC-2026-3752"
+      ],
+      "package": "nltk",
+      "repo": "nltk/nltk",
+      "fixed": [
+        "3.10.3"
+      ],
+      "truth": [
+        "7808692d451b962711005d954859bb83aabcf8fa"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-pqxq-w44r-73xw",
+      "advisory_ids": [
+        "GHSA-pqxq-w44r-73xw"
+      ],
+      "package": "aiohttp",
+      "repo": "aio-libs/aiohttp",
+      "fixed": [
+        "3.14.4"
+      ],
+      "truth": [
+        "9b27347e61454d9f8ca2055f4c67a37dee336e83"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-wpjr-j57x-wxfw",
+      "advisory_ids": [
+        "GHSA-wpjr-j57x-wxfw",
+        "PYSEC-2020-31"
+      ],
+      "package": "django",
+      "repo": "django/django",
+      "fixed": [
+        "2.2.13",
+        "3.0.7"
+      ],
+      "truth": [
+        "07e59caa02831c4569bbebb9eb773bdd9cb4b206",
+        "84b2da5552e100ae3294f564f6c862fef8d0e693"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-8c7q-86fq-vvmh",
+      "advisory_ids": [
+        "GHSA-8c7q-86fq-vvmh",
+        "PYSEC-2026-2220"
+      ],
+      "package": "mlflow",
+      "repo": "mlflow/mlflow",
+      "fixed": [
+        "3.10.0",
+        "3.11.0rc0"
+      ],
+      "truth": [
+        "d7290811d8f3c95366d80109424edc1fb1ad966f"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-wv28-7fpw-fj49",
+      "advisory_ids": [
+        "GHSA-wv28-7fpw-fj49",
+        "PYSEC-2024-49"
+      ],
+      "package": "lektor",
+      "repo": "lektor/lektor",
+      "fixed": [
+        "3.3.11",
+        "3.4.0b11"
+      ],
+      "truth": [
+        "8f38b9713d152622b69ff5e3b1e6a0d7bb7fa800",
+        "7393d87bd354e43120937789956175064e4610a0"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-r48c-4vfj-h426",
+      "advisory_ids": [
+        "GHSA-r48c-4vfj-h426",
+        "PYSEC-2022-42989"
+      ],
+      "package": "collective-dms-basecontent",
+      "repo": "collective/collective.dms.basecontent",
+      "fixed": [
+        "1.7"
+      ],
+      "truth": [
+        "6c4d616fcc771822a14ebae5e23f3f6d96d134bd"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-fq34-xw6c-fphf",
+      "advisory_ids": [
+        "GHSA-fq34-xw6c-fphf",
+        "PYSEC-2026-1341"
+      ],
+      "package": "ethyca-fides",
+      "repo": "ethyca/fides",
+      "fixed": [
+        "2.69.1"
+      ],
+      "truth": [
+        "59903c195e2f9f8915a1db94950aefd557033a5c"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-vf2x-4v53-pm7v",
+      "advisory_ids": [
+        "GHSA-vf2x-4v53-pm7v",
+        "PYSEC-2026-4172"
+      ],
+      "package": "streamlink",
+      "repo": "streamlink/streamlink",
+      "fixed": [
+        "8.6.0"
+      ],
+      "truth": [
+        "4b99c64dde21ea70c24d9ffdbd15849b05f465c6"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-p6h9-gw49-rqm4",
+      "advisory_ids": [
+        "GHSA-p6h9-gw49-rqm4",
+        "PYSEC-2018-13"
+      ],
+      "package": "markdown2",
+      "repo": "trentm/python-markdown2",
+      "fixed": [
+        "2.3.6"
+      ],
+      "truth": [
+        "1b1dcdd727c0ef03453b9f5ef5ae3679f1d72323"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-pxvw-4w88-6x95",
+      "advisory_ids": [
+        "GHSA-pxvw-4w88-6x95",
+        "PYSEC-2026-1279"
+      ],
+      "package": "copyparty",
+      "repo": "9001/copyparty",
+      "fixed": [
+        "1.19.8"
+      ],
+      "truth": [
+        "e0a92ba72d46074209a9c304eb2a01ca0429e60c"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-pr7f-p5mw-fc87",
+      "advisory_ids": [
+        "GHSA-pr7f-p5mw-fc87",
+        "PYSEC-2026-3938"
+      ],
+      "package": "vllm",
+      "repo": "vllm-project/vllm",
+      "fixed": [
+        "0.26.0"
+      ],
+      "truth": [
+        "793cf79c89d4049124e756915468ac30318f2e50"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-jq4v-f5q6-mjqq",
+      "advisory_ids": [
+        "GHSA-jq4v-f5q6-mjqq",
+        "PYSEC-2021-19"
+      ],
+      "package": "lxml",
+      "repo": "lxml/lxml",
+      "fixed": [
+        "4.6.3"
+      ],
+      "truth": [
+        "10ec1b4e9f93713513a3264ed6158af22492f270",
+        "2d01a1ba8984e0483ce6619b972832377f208a0d",
+        "a5f9cb52079dc57477c460dbe6ba0f775e14a999"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-jg8w-wgx2-g7q4",
+      "advisory_ids": [
+        "GHSA-jg8w-wgx2-g7q4",
+        "PYSEC-2026-1231"
+      ],
+      "package": "calibreweb",
+      "repo": "janeczku/calibre-web",
+      "fixed": [
+        "0.6.20"
+      ],
+      "truth": [
+        "49e4f540c9b204c7e39b3c27ceadecd83ed60e7e"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-w832-gg5g-x44m",
+      "advisory_ids": [
+        "GHSA-w832-gg5g-x44m",
+        "PYSEC-2025-73"
+      ],
+      "package": "datasette",
+      "repo": "simonw/datasette",
+      "fixed": [
+        "0.65.2",
+        "1.0a21"
+      ],
+      "truth": [
+        "f257ca6edb64848c3b04b54d41e347c54fe57c05"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-5xh2-23cc-5jc6",
+      "advisory_ids": [
+        "GHSA-5xh2-23cc-5jc6",
+        "PYSEC-2026-1946"
+      ],
+      "package": "strawberry-graphql",
+      "repo": "strawberry-graphql/strawberry",
+      "fixed": [
+        "0.257.0"
+      ],
+      "truth": [
+        "526eb82b70451c0e59d5a71ae9b7396f59974bd8"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-hmx6-r76c-85g9",
+      "advisory_ids": [
+        "GHSA-hmx6-r76c-85g9",
+        "PYSEC-2026-1416"
+      ],
+      "package": "gradio",
+      "repo": "gradio-app/gradio",
+      "fixed": [
+        "4.19.2"
+      ],
+      "truth": [
+        "e329f1fd38935213fe0e73962e8cbd5d3af6e87b"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-h4rm-mm56-xf63",
+      "advisory_ids": [
+        "GHSA-h4rm-mm56-xf63",
+        "PYSEC-2026-1370"
+      ],
+      "package": "fickling",
+      "repo": "trailofbits/fickling",
+      "fixed": [
+        "0.1.7"
+      ],
+      "truth": [
+        "9f309ab834797f280cb5143a2f6f987579fa7cdf"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-763v-5pjm-fx36",
+      "advisory_ids": [
+        "GHSA-763v-5pjm-fx36"
+      ],
+      "package": "strands-agents",
+      "repo": "strands-agents/harness-sdk",
+      "fixed": [
+        "1.48.0"
+      ],
+      "truth": [
+        "8658b9e0d57427b77b69343262184d76d8e63e8f"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-f4r5-q63f-gcww",
+      "advisory_ids": [
+        "GHSA-f4r5-q63f-gcww",
+        "PYSEC-2023-160"
+      ],
+      "package": "keylime",
+      "repo": "keylime/keylime",
+      "fixed": [
+        "7.5.0"
+      ],
+      "truth": [
+        "9e5ac9f25cd400b16d5969f531cee28290543f2a"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-354v-3q48-cv69",
+      "advisory_ids": [
+        "GHSA-354v-3q48-cv69"
+      ],
+      "package": "jupyter-server",
+      "repo": "jupyter-server/jupyter_server",
+      "fixed": [
+        "2.6.0"
+      ],
+      "truth": [
+        "35ffe5d435682128da16dc144a8e9e9f8fa85dd8"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-wvqv-fj8w-qmhm",
+      "advisory_ids": [
+        "GHSA-wvqv-fj8w-qmhm",
+        "PYSEC-2026-4035"
+      ],
+      "package": "django",
+      "repo": "django/django",
+      "fixed": [
+        "5.2.17",
+        "6.0.8"
+      ],
+      "truth": [
+        "115ffd0463a765ab1cc93de18e94b5459b8a300e",
+        "208f80cb682868b584ed0a78f23e4ba6304212aa",
+        "39b3e2d0c743a338def6c473086ebc06865e86b6",
+        "f1949c1f9758947ade984c895ff16bef46f56520"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-47c3-hpmg-7j6p",
+      "advisory_ids": [
+        "GHSA-47c3-hpmg-7j6p",
+        "PYSEC-2026-4300"
+      ],
+      "package": "shiny",
+      "repo": "posit-dev/py-shiny",
+      "fixed": [
+        "1.6.4"
+      ],
+      "truth": [
+        "1d8ecb46cbc9621b7dc8812111d26692e086b376"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-xmc3-9m9j-w9x4",
+      "advisory_ids": [
+        "GHSA-xmc3-9m9j-w9x4",
+        "PYSEC-2022-43014"
+      ],
+      "package": "srp",
+      "repo": "cocagne/pysrp",
+      "fixed": [
+        "1.0.17"
+      ],
+      "truth": [
+        "dba52642f5e95d3da7af1780561213ee6053195f"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-6rq9-53c3-f7vj",
+      "advisory_ids": [
+        "GHSA-6rq9-53c3-f7vj",
+        "PYSEC-2025-148"
+      ],
+      "package": "onnx",
+      "repo": "onnx/onnx",
+      "fixed": [
+        "1.16.2"
+      ],
+      "truth": [
+        "1b70f9b673259360b6a2339c4bd97db9ea6e552f",
+        "3fc3845edb048df559aa2a839e39e95503a0ee34"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-qrpw-gjvh-x5gm",
+      "advisory_ids": [
+        "GHSA-qrpw-gjvh-x5gm",
+        "PYSEC-2026-2226"
+      ],
+      "package": "nautobot",
+      "repo": "nautobot/nautobot",
+      "fixed": [
+        "2.4.33",
+        "3.1.2"
+      ],
+      "truth": [
+        "5a30d0916953afbeedd24a784709e762cc3879cd",
+        "c2b766966d814a7141f62c7bc90c85fefb7892ee"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-v8gr-m533-ghj9",
+      "advisory_ids": [
+        "GHSA-v8gr-m533-ghj9"
+      ],
+      "package": "cryptography",
+      "repo": "pyca/cryptography",
+      "fixed": [
+        "41.0.4"
+      ],
+      "truth": [
+        "fc11bce6930e591ce26a2317b31b9ce2b3e25512"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-8vcg-cfxj-p5m3",
+      "advisory_ids": [
+        "GHSA-8vcg-cfxj-p5m3",
+        "PYSEC-2026-571"
+      ],
+      "package": "weblate",
+      "repo": "weblateorg/weblate",
+      "fixed": [
+        "5.15.1"
+      ],
+      "truth": [
+        "4837a4154390f7c1d03c0e398aa6439dcfa361b4",
+        "dd8c9d7b00eebe28770fa0e2cd96126791765ea7"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-fgjj-5jmr-gh83",
+      "advisory_ids": [
+        "GHSA-fgjj-5jmr-gh83",
+        "PYSEC-2026-1340"
+      ],
+      "package": "ethyca-fides",
+      "repo": "ethyca/fides",
+      "fixed": [
+        "2.22.1"
+      ],
+      "truth": [
+        "3231d19699f9c895c986f6a967a64d882769c506"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-5639-2j2p-m4mx",
+      "advisory_ids": [
+        "GHSA-5639-2j2p-m4mx",
+        "PYSEC-2026-4243"
+      ],
+      "package": "mako",
+      "repo": "sqlalchemy/mako",
+      "fixed": [
+        "1.4.2"
+      ],
+      "truth": [
+        "000ed85e4e48771eff460bf4fc721fb43de80e08"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-vx6w-vv9f-6gvg",
+      "advisory_ids": [
+        "GHSA-vx6w-vv9f-6gvg"
+      ],
+      "package": "pillow",
+      "repo": "python-pillow/pillow",
+      "fixed": [
+        "13.0.0"
+      ],
+      "truth": [
+        "3e8cc105588d1dfe062fcada0b6058c1b5f14b65"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-7hp6-4w63-5g45",
+      "advisory_ids": [
+        "GHSA-7hp6-4w63-5g45"
+      ],
+      "package": "litellm",
+      "repo": "berriai/litellm",
+      "fixed": [
+        "1.100.4",
+        "1.101.3",
+        "1.102.2",
+        "1.103.1",
+        "1.104.0rc2"
+      ],
+      "truth": [
+        "1d5fdc87fed66b49e1df8cf7d708ad93249eb7d0",
+        "9161d7f9d6073603ba61ee4aa5e2c0ef5b37a81b",
+        "9fa1a641119dd0d4fe43e93622eae5f482ceb63f",
+        "a80eacacee118fbed54e3d98f239d17a63fac818",
+        "f7cd90f09e9716652b38daec9f0640cdf49d582b"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-h2fp-xgx6-xh6f",
+      "advisory_ids": [
+        "GHSA-h2fp-xgx6-xh6f",
+        "PYSEC-2017-43"
+      ],
+      "package": "werkzeug",
+      "repo": "pallets/werkzeug",
+      "fixed": [
+        "0.11.11"
+      ],
+      "truth": [
+        "1034edc7f901dd645ec6e462754111b39002bd65"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-73cv-556c-w3g6",
+      "advisory_ids": [
+        "GHSA-73cv-556c-w3g6",
+        "PYSEC-2026-410"
+      ],
+      "package": "mcp-pinot-server",
+      "repo": "startreedata/mcp-pinot",
+      "fixed": [
+        "3.1.0"
+      ],
+      "truth": [
+        "1c7d3f9cd384854bf72c127d230bdb32299475ad"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-mmwx-79f6-67jg",
+      "advisory_ids": [
+        "GHSA-mmwx-79f6-67jg",
+        "PYSEC-2026-2053"
+      ],
+      "package": "wlc",
+      "repo": "weblateorg/wlc",
+      "fixed": [
+        "1.17.2"
+      ],
+      "truth": [
+        "216e691c6e50abae97fe2e4e4f21501bf49a585f"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-rprw-h62v-c2w7",
+      "advisory_ids": [
+        "GHSA-rprw-h62v-c2w7",
+        "PYSEC-2018-49"
+      ],
+      "package": "pyyaml",
+      "repo": "yaml/pyyaml",
+      "fixed": [
+        "5.1"
+      ],
+      "truth": [
+        "7b68405c81db889f83c32846462b238ccae5be80"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-8c25-4j27-2rv3",
+      "advisory_ids": [
+        "GHSA-8c25-4j27-2rv3",
+        "PYSEC-2026-2211"
+      ],
+      "package": "mistune",
+      "repo": "lepture/mistune",
+      "fixed": [
+        "3.3.0"
+      ],
+      "truth": [
+        "c7101fcbb6e8790e8e39157c5ca2238fc6dd6cbc"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-qpxx-2cwh-r5vh",
+      "advisory_ids": [
+        "GHSA-qpxx-2cwh-r5vh",
+        "PYSEC-2025-46"
+      ],
+      "package": "pypickle",
+      "repo": "erdogant/pypickle",
+      "fixed": [
+        "2.0.0"
+      ],
+      "truth": [
+        "14b4cae704a0bb4eb6723e238f25382d847a1917",
+        "5058ea8c0666b3f8d30893be5c0132ad7fb7bf39"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-2h4p-vjrc-8xpq",
+      "advisory_ids": [
+        "GHSA-2h4p-vjrc-8xpq",
+        "PYSEC-2026-2617"
+      ],
+      "package": "mako",
+      "repo": "sqlalchemy/mako",
+      "fixed": [
+        "1.3.12"
+      ],
+      "truth": [
+        "72e10c573ca0fbcbddd4455abca8ce92a61780d7"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-p28m-34f6-967q",
+      "advisory_ids": [
+        "GHSA-p28m-34f6-967q",
+        "PYSEC-2018-23"
+      ],
+      "package": "pyopenssl",
+      "repo": "pyca/pyopenssl",
+      "fixed": [
+        "17.5.0"
+      ],
+      "truth": [
+        "e73818600065821d588af475b024f4eb518c3509"
+      ]
+    }
+  ]
+}

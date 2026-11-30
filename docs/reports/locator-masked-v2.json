@@ -1,0 +1,6447 @@
+{
+  "sample": "masked-v2",
+  "seed": 20261130,
+  "snapshot_sha256": "1de5d3c1dfe3e61366562dc984b533325d23b992b25f0840f3fbdd0d60050bf2",
+  "eligible": 4416,
+  "scores": [
+    {
+      "variant": "baseline",
+      "cases": 200,
+      "exact": 28,
+      "wrong": 121,
+      "abstained": 51,
+      "abstain_reasons": {
+        "no tag for a fixed version": 20,
+        "no matching commit touches Python source": 20,
+        "no commit message matches": 10,
+        "comparison failed": 1
+      },
+      "wrong_linked_in_range": 103,
+      "median_requests": 7.0,
+      "same_change": 4
+    },
+    {
+      "variant": "ranked",
+      "cases": 200,
+      "exact": 55,
+      "wrong": 97,
+      "abstained": 48,
+      "abstain_reasons": {
+        "no tag for a fixed version": 20,
+        "no matching commit touches Python source": 16,
+        "no commit message matches": 11,
+        "comparison failed": 1
+      },
+      "wrong_linked_in_range": 78,
+      "median_requests": 6.0,
+      "same_change": 10
+    }
+  ],
+  "results": {
+    "baseline": [
+      {
+        "vulnerability": "GHSA-w828-4qhx-vxx3",
+        "package": "anthropic",
+        "located": {
+          "repo": "anthropics/anthropic-sdk-python",
+          "commit": "e459cae301ad8cb2c9d111dc662f43e78d9a3412",
+          "reason": "baseline match",
+          "base": "v0.86.0",
+          "head": "v0.87.0",
+          "compared": 19,
+          "requests": 7
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-vv7q-7jx5-f767",
+        "package": "fastmcp",
+        "located": {
+          "repo": "prefecthq/fastmcp",
+          "commit": "6aff9c94bec9233bbb1d31bce3ebf779a1f3f69c",
+          "reason": "baseline match",
+          "base": "v3.1.1",
+          "head": "v3.2.0",
+          "compared": 190,
+          "requests": 7
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-wpfp-gwwc-vwq6",
+        "package": "litellm",
+        "located": {
+          "repo": "berriai/litellm",
+          "commit": null,
+          "reason": "no tag for a fixed version",
+          "base": null,
+          "head": null,
+          "compared": 0,
+          "requests": 12
+        },
+        "outcome": "abstained",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-89g2-xw5c-v95p",
+        "package": "pptagent",
+        "located": {
+          "repo": "icip-cas/pptagent",
+          "commit": "33e48e0290f304963d3596c2fc1848ce14bb94d8",
+          "reason": "baseline match",
+          "base": "v1.1.35",
+          "head": "v1.1.36",
+          "compared": 9,
+          "requests": 6
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-vhr6-pvjm-9qwf",
+        "package": "django-two-factor-auth",
+        "located": {
+          "repo": "jazzband/django-two-factor-auth",
+          "commit": null,
+          "reason": "no matching commit touches Python source",
+          "base": null,
+          "head": null,
+          "compared": 0,
+          "requests": 5
+        },
+        "outcome": "abstained",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-wphc-7cm7-8mf7",
+        "package": "gdal",
+        "located": {
+          "repo": "osgeo/gdal",
+          "commit": "7bc3bef2d51fd88b2e9a1db05af72303e75b883e",
+          "reason": "baseline match",
+          "base": "v3.13.0",
+          "head": "v3.13.1",
+          "compared": 158,
+          "requests": 7
+        },
+        "outcome": "wrong",
+        "linked_in_range": false,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-3gh2-xw74-jmcw",
+        "package": "django",
+        "located": {
+          "repo": "django/django",
+          "commit": "7540b7eb318b552a4324adccf5d64d39fad2ee12",
+          "reason": "baseline match",
+          "base": "3.0.3",
+          "head": "3.0.4",
+          "compared": 28,
+          "requests": 14
+        },
+        "outcome": "wrong",
+        "linked_in_range": false,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-5h2q-4hrp-v9rr",
+        "package": "django",
+        "located": {
+          "repo": "django/django",
+          "commit": "277661c2af8e183e08916c9ca85581a2611d75a4",
+          "reason": "baseline match",
+          "base": "1.4",
+          "head": "1.4.1",
+          "compared": 63,
+          "requests": 12
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "PYSEC-2026-4010",
+        "package": "local-operator",
+        "located": {
+          "repo": "damianvtran/local-operator",
+          "commit": "6fceddadac31fdcadffe718330d7faa2859805d0",
+          "reason": "baseline match",
+          "base": "v0.47.4",
+          "head": "v0.47.5",
+          "compared": 1,
+          "requests": 14
+        },
+        "outcome": "wrong",
+        "linked_in_range": false,
+        "same_change": true
+      },
+      {
+        "vulnerability": "GHSA-86vp-x3pr-79rx",
+        "package": "apache-airflow",
+        "located": {
+          "repo": "apache/airflow",
+          "commit": null,
+          "reason": "no tag for a fixed version",
+          "base": null,
+          "head": null,
+          "compared": 0,
+          "requests": 12
+        },
+        "outcome": "abstained",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-wf65-4jjx-q444",
+        "package": "praisonai",
+        "located": {
+          "repo": "mervinpraison/praisonai",
+          "commit": "f47a4f97ec5762699e70e9a7af79fdb15fde7988",
+          "reason": "baseline match",
+          "base": "v4.6.77",
+          "head": "v4.6.78",
+          "compared": 4,
+          "requests": 15
+        },
+        "outcome": "wrong",
+        "linked_in_range": false,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-gwvm-45gx-3cf8",
+        "package": "urllib3",
+        "located": {
+          "repo": "urllib3/urllib3",
+          "commit": null,
+          "reason": "no commit message matches",
+          "base": null,
+          "head": null,
+          "compared": 0,
+          "requests": 5
+        },
+        "outcome": "abstained",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-p9wf-3xpg-c9g5",
+        "package": "pywps",
+        "located": {
+          "repo": "geopython/pywps",
+          "commit": "8624d4d88c31c38fca87ce76afb4c2bd54f1a8d6",
+          "reason": "baseline match",
+          "base": "4.4.5",
+          "head": "4.5.0",
+          "compared": 7,
+          "requests": 5
+        },
+        "outcome": "wrong",
+        "linked_in_range": false,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-hq4h-w933-jm6c",
+        "package": "khoj",
+        "located": {
+          "repo": "khoj-ai/khoj",
+          "commit": "5724d16a6f03d6f42a11e9464aa7c47dddbce716",
+          "reason": "baseline match",
+          "base": "1.28.3",
+          "head": "1.29.0",
+          "compared": 95,
+          "requests": 6
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-r25m-cr6v-p9hq",
+        "package": "ethyca-fides",
+        "located": {
+          "repo": "ethyca/fides",
+          "commit": null,
+          "reason": "no tag for a fixed version",
+          "base": null,
+          "head": null,
+          "compared": 0,
+          "requests": 12
+        },
+        "outcome": "abstained",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-4f7p-27jc-3c36",
+        "package": "waitress",
+        "located": {
+          "repo": "pylons/waitress",
+          "commit": "9e0b8c801e4d505c2ffc91b891af4ba48af715e0",
+          "reason": "baseline match",
+          "base": "v2.1.0",
+          "head": "v2.1.1",
+          "compared": 10,
+          "requests": 6
+        },
+        "outcome": "exact",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-g7gc-gmgp-wgqg",
+        "package": "eml-parser",
+        "located": {
+          "repo": "govcert-lu/eml_parser",
+          "commit": "746a69f86443eb0b6a47f77db3cfe727c21f92b3",
+          "reason": "baseline match",
+          "base": "v3.0.1",
+          "head": "v3.0.2",
+          "compared": 2,
+          "requests": 6
+        },
+        "outcome": "exact",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-9663-mqmp-p9mm",
+        "package": "zeroconf",
+        "located": {
+          "repo": "python-zeroconf/python-zeroconf",
+          "commit": "b22c8ff19c66c68907d220a4823c0950f4fa93f7",
+          "reason": "baseline match",
+          "base": "0.149.11",
+          "head": "0.149.12",
+          "compared": 3,
+          "requests": 8
+        },
+        "outcome": "exact",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-cjg8-h5qc-hrjv",
+        "package": "kedro-datasets",
+        "located": {
+          "repo": "kedro-org/kedro-plugins",
+          "commit": "aadf7a99b11804ec828b6d5f08f1c058aaf97773",
+          "reason": "baseline match",
+          "base": "kedro-datasets-9.2.0",
+          "head": "kedro-datasets-9.3.0",
+          "compared": 26,
+          "requests": 5
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-237r-mx84-7x8c",
+        "package": "vncauthproxy",
+        "located": {
+          "repo": "osuosl/twisted_vncauthproxy",
+          "commit": "edc149af29242178091b2d6fcd42c3ef0851644b",
+          "reason": "baseline match",
+          "base": "1.1.1",
+          "head": "1.2.0",
+          "compared": 5,
+          "requests": 5
+        },
+        "outcome": "exact",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-2hrw-hx67-34x6",
+        "package": "django",
+        "located": {
+          "repo": "django/django",
+          "commit": "590a92e4562c8ebd3eb25dc1e878bd1e3eb758d4",
+          "reason": "baseline match",
+          "base": "4.1.6",
+          "head": "4.1.7",
+          "compared": 10,
+          "requests": 11
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-hfmc-7525-mj55",
+        "package": "asyncssh",
+        "located": {
+          "repo": "ronf/asyncssh",
+          "commit": "dd00628bfb08ca02851bbe1698eb18fcdccb6682",
+          "reason": "baseline match",
+          "base": "v2.14.1",
+          "head": "v2.14.2",
+          "compared": 8,
+          "requests": 8
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-w235-7p84-xx57",
+        "package": "tornado",
+        "located": {
+          "repo": "tornadoweb/tornado",
+          "commit": "60beec81ed5771743a34aa53e510b93e8dbb3595",
+          "reason": "baseline match",
+          "base": "v6.4.0",
+          "head": "v6.4.1",
+          "compared": 23,
+          "requests": 5
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-wmj6-g64g-j7q5",
+        "package": "sanic",
+        "located": {
+          "repo": "sanic-org/sanic",
+          "commit": "a332796506c7c588b6930b02a8886e43eb8ea8d6",
+          "reason": "baseline match",
+          "base": "v25.12.0",
+          "head": "v25.12.1",
+          "compared": 4,
+          "requests": 5
+        },
+        "outcome": "exact",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-q5h6-49gg-2wfg",
+        "package": "gramaddict",
+        "located": {
+          "repo": "gramaddict/bot",
+          "commit": "76ab72a2b2130fdfa3d634c3d2366115f3b64c9d",
+          "reason": "baseline match",
+          "base": "v1.2.3",
+          "head": "v1.2.4",
+          "compared": 1,
+          "requests": 5
+        },
+        "outcome": "wrong",
+        "linked_in_range": false,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-f5x9-8jwc-25rw",
+        "package": "waitress",
+        "located": {
+          "repo": "pylons/waitress",
+          "commit": "131838f6d48f09a76cebd5d943857ed84fe4e87f",
+          "reason": "baseline match",
+          "base": "v2.1.1",
+          "head": "v2.1.2",
+          "compared": 19,
+          "requests": 5
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-2gpf-2492-q9jh",
+        "package": "praisonai",
+        "located": {
+          "repo": "mervinpraison/praisonai",
+          "commit": "f47a4f97ec5762699e70e9a7af79fdb15fde7988",
+          "reason": "baseline match",
+          "base": "v4.6.77",
+          "head": "v4.6.78",
+          "compared": 4,
+          "requests": 15
+        },
+        "outcome": "wrong",
+        "linked_in_range": false,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-jhr6-gm9c-rqjv",
+        "package": "sentence-transformers",
+        "located": {
+          "repo": "huggingface/sentence-transformers",
+          "commit": "5ce97d61e3e6e6ef1b59cad592782d3b9242cda0",
+          "reason": "baseline match",
+          "base": "v5.5.1",
+          "head": "v5.6.0",
+          "compared": 35,
+          "requests": 5
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-99w6-3xph-cx78",
+        "package": "ansible-core",
+        "located": {
+          "repo": "ansible/ansible",
+          "commit": "2936b80dbbc7efb889934aeec80f6142c10266ce",
+          "reason": "baseline match",
+          "base": "v2.18.0",
+          "head": "v2.18.1rc1",
+          "compared": 10,
+          "requests": 13
+        },
+        "outcome": "exact",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-hjq6-52gw-2g7p",
+        "package": "yt-dlp",
+        "located": {
+          "repo": "yt-dlp/yt-dlp",
+          "commit": "0da66980d3193cad3dae0120cddddbfcabddf7a1",
+          "reason": "baseline match",
+          "base": "2024.03.10",
+          "head": "2024.04.09",
+          "compared": 66,
+          "requests": 6
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-c6mh-fpjc-4pr3",
+        "package": "yt-dlp",
+        "located": {
+          "repo": "yt-dlp/yt-dlp",
+          "commit": "2d7b278666bfbf12cf287072498dd275c946b968",
+          "reason": "baseline match",
+          "base": "2026.03.17",
+          "head": "2026.06.09",
+          "compared": 65,
+          "requests": 8
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-mfr5-77xh-9j7h",
+        "package": "pypdf",
+        "located": {
+          "repo": "py-pdf/pypdf",
+          "commit": "f176db1a1f7f9af3e472e69a843ef1175653b044",
+          "reason": "baseline match",
+          "base": "6.21.3",
+          "head": "6.21.4",
+          "compared": 10,
+          "requests": 7
+        },
+        "outcome": "exact",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-h9rh-5ffh-h669",
+        "package": "gdal",
+        "located": {
+          "repo": "osgeo/gdal",
+          "commit": null,
+          "reason": "no matching commit touches Python source",
+          "base": null,
+          "head": null,
+          "compared": 0,
+          "requests": 31
+        },
+        "outcome": "abstained",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "PYSEC-2026-4186",
+        "package": "vllm",
+        "located": {
+          "repo": "vllm-project/vllm",
+          "commit": "9bc266d923560f1c8bc1cd6f50e841f0fabacc71",
+          "reason": "baseline match",
+          "base": "v0.26.0",
+          "head": "v0.27.0",
+          "compared": 573,
+          "requests": 13
+        },
+        "outcome": "wrong",
+        "linked_in_range": false,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-654x-cwwv-5j9c",
+        "package": "pillow",
+        "located": {
+          "repo": "python-pillow/pillow",
+          "commit": "e44c10c8d28937af8625996b9cc84ab045780554",
+          "reason": "baseline match",
+          "base": "12.3.0",
+          "head": "13.0.0",
+          "compared": 609,
+          "requests": 16
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-ffj6-66c4-86gw",
+        "package": "nltk",
+        "located": {
+          "repo": "nltk/nltk",
+          "commit": "7a8d82a8ffe90ea3de3899d5d38d67cab5420d3d",
+          "reason": "baseline match",
+          "base": "3.9.4",
+          "head": "v3.10.0",
+          "compared": 224,
+          "requests": 6
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-p3hx-pwf3-j8wr",
+        "package": "nautobot",
+        "located": {
+          "repo": "nautobot/nautobot",
+          "commit": "04d8c14ffb6c5401d96710471c85eebc8e99931b",
+          "reason": "baseline match",
+          "base": "v3.1.1",
+          "head": "v3.1.2",
+          "compared": 20,
+          "requests": 8
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-www2-v7xj-xrc6",
+        "package": "urllib3",
+        "located": {
+          "repo": "urllib3/urllib3",
+          "commit": "39eebb652db570cf51994f404da3dd91c8a9f4cc",
+          "reason": "baseline match",
+          "base": "1.22",
+          "head": "1.23",
+          "compared": 218,
+          "requests": 6
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-vvfj-2jqx-52jm",
+        "package": "jupyterlab",
+        "located": {
+          "repo": "jupyterlab/jupyterlab",
+          "commit": null,
+          "reason": "no matching commit touches Python source",
+          "base": null,
+          "head": null,
+          "compared": 0,
+          "requests": 16
+        },
+        "outcome": "abstained",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-h8wq-7xc4-p3qx",
+        "package": "nltk",
+        "located": {
+          "repo": "nltk/nltk",
+          "commit": "7508653d5346290aab57b62d4665bc47162f6c2d",
+          "reason": "baseline match",
+          "base": "v3.9.2",
+          "head": "3.9.3",
+          "compared": 125,
+          "requests": 6
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-2p75-q37p-f852",
+        "package": "octoprint",
+        "located": {
+          "repo": "octoprint/octoprint",
+          "commit": "6af0ce48dcc7cfcb3034b8f56b4d55f67a4fc23a",
+          "reason": "baseline match",
+          "base": "1.8.2",
+          "head": "1.8.3",
+          "compared": 24,
+          "requests": 8
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-p44j-xrqg-4xrr",
+        "package": "products-pluggableauthservice",
+        "located": {
+          "repo": "zopefoundation/products.pluggableauthservice",
+          "commit": "4607bb39a62ea6d801f5dc6e8bffb7ffbf414731",
+          "reason": "baseline match",
+          "base": "2.6.0",
+          "head": "2.6.1",
+          "compared": 3,
+          "requests": 5
+        },
+        "outcome": "wrong",
+        "linked_in_range": false,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-526j-582w-7fm9",
+        "package": "social-auth-core",
+        "located": {
+          "repo": "python-social-auth/social-core",
+          "commit": "5b3b90d07ebccc1f5b076445b27ea35ec059764b",
+          "reason": "baseline match",
+          "base": "5.0.1",
+          "head": "5.0.2",
+          "compared": 10,
+          "requests": 8
+        },
+        "outcome": "exact",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-qh9q-34h6-hcv9",
+        "package": "mkdocs",
+        "located": {
+          "repo": "mkdocs/mkdocs",
+          "commit": "4d1d1c1ba5065dde50ae7ddab4b0a85305781047",
+          "reason": "baseline match",
+          "base": "1.2.2",
+          "head": "1.2.3",
+          "compared": 29,
+          "requests": 6
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-jjjr-3jcw-f8v6",
+        "package": "wagtail",
+        "located": {
+          "repo": "wagtail/wagtail",
+          "commit": "2b797f4a2e3b36523c405f4e6bcd3e190ca82e25",
+          "reason": "baseline match",
+          "base": "v2.8.2",
+          "head": "v2.9",
+          "compared": 182,
+          "requests": 12
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-923m-gv2p-w5qp",
+        "package": "django",
+        "located": {
+          "repo": "django/django",
+          "commit": "594360cbf58be7f56eb6da96d58644297c99ef85",
+          "reason": "baseline match",
+          "base": "5.2.14",
+          "head": "5.2.15",
+          "compared": 14,
+          "requests": 17
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-ch89-h4r2-c8f8",
+        "package": "praisonai",
+        "located": {
+          "repo": "mervinpraison/praisonai",
+          "commit": "86aeaa4d89c52791dae2fb31cb9e91e99b0d50e8",
+          "reason": "baseline match",
+          "base": "v4.6.57",
+          "head": "v4.6.58",
+          "compared": 5,
+          "requests": 14
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-x895-2wrm-hvp7",
+        "package": "pillow",
+        "located": {
+          "repo": "python-pillow/pillow",
+          "commit": "4e9f367dfd3f04c8f5d23f7f759ec12782e10ee7",
+          "reason": "baseline match",
+          "base": "2.3.0",
+          "head": "2.3.1",
+          "compared": 3,
+          "requests": 6
+        },
+        "outcome": "exact",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-c56v-8w4g-3mfm",
+        "package": "apache-airflow",
+        "located": {
+          "repo": "apache/airflow",
+          "commit": null,
+          "reason": "no tag for a fixed version",
+          "base": null,
+          "head": null,
+          "compared": 0,
+          "requests": 12
+        },
+        "outcome": "abstained",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-74m6-m3xx-3vmj",
+        "package": "keras",
+        "located": {
+          "repo": "keras-team/keras",
+          "commit": "3e1a77692d478325ca2f56f58eaa556bf6c8622e",
+          "reason": "baseline match",
+          "base": "v3.14.1",
+          "head": "v3.15.0",
+          "compared": 265,
+          "requests": 10
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-xxh2-68g9-8jqr",
+        "package": "ormar",
+        "located": {
+          "repo": "ormar-orm/ormar",
+          "commit": "23da9e16b170ba7bcdfb67754c5464889a4a9db5",
+          "reason": "baseline match",
+          "base": "0.22.0",
+          "head": "0.23.0",
+          "compared": 33,
+          "requests": 6
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-hgjq-p8cr-gg4h",
+        "package": "copier",
+        "located": {
+          "repo": "copier-org/copier",
+          "commit": "cb80a3ffc9c3787de3ed837e04ca29a0ff8ca3df",
+          "reason": "baseline match",
+          "base": "v9.14.0",
+          "head": "v9.14.1",
+          "compared": 23,
+          "requests": 6
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-hhx9-p69v-cx2j",
+        "package": "apache-airflow",
+        "located": {
+          "repo": "apache/airflow",
+          "commit": null,
+          "reason": "no tag for a fixed version",
+          "base": null,
+          "head": null,
+          "compared": 0,
+          "requests": 12
+        },
+        "outcome": "abstained",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-xcw4-53cc-hv32",
+        "package": "mnemosyne-memory",
+        "located": {
+          "repo": "mnemosyne-oss/mnemosyne",
+          "commit": "92d65f44ea4590261c079d8d31f8b5b8e9621ef4",
+          "reason": "baseline match",
+          "base": "v3.10.0",
+          "head": "v3.10.1",
+          "compared": 11,
+          "requests": 5
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-rxff-vr5r-8cj5",
+        "package": "streamlit",
+        "located": {
+          "repo": "streamlit/streamlit",
+          "commit": "886f46d769f28763ccdde813a6e68afebfc306e6",
+          "reason": "baseline match",
+          "base": "1.36.0",
+          "head": "1.37.0",
+          "compared": 67,
+          "requests": 14
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-5247-m8w9-2v4m",
+        "package": "apache-airflow",
+        "located": {
+          "repo": "apache/airflow",
+          "commit": null,
+          "reason": "no tag for a fixed version",
+          "base": null,
+          "head": null,
+          "compared": 0,
+          "requests": 12
+        },
+        "outcome": "abstained",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-xrqw-3rrv-vx5w",
+        "package": "transformers",
+        "located": {
+          "repo": "huggingface/transformers",
+          "commit": "9ba8e8585bbf6ed4c10455ef59c51c0da5f0b85f",
+          "reason": "baseline match",
+          "base": "v5.9.0",
+          "head": "v5.10.0",
+          "compared": 50,
+          "requests": 8
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-8jr5-v98p-w75m",
+        "package": "vllm",
+        "located": {
+          "repo": "vllm-project/vllm",
+          "commit": "469f3dcf1d70349d0776ef82bdc5c4aff20a93f2",
+          "reason": "baseline match",
+          "base": "v0.23.0",
+          "head": "v0.24.0",
+          "compared": 576,
+          "requests": 13
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-254f-3936-288h",
+        "package": "pillow",
+        "located": {
+          "repo": "python-pillow/pillow",
+          "commit": "e44c10c8d28937af8625996b9cc84ab045780554",
+          "reason": "baseline match",
+          "base": "12.3.0",
+          "head": "13.0.0",
+          "compared": 609,
+          "requests": 16
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-46cm-pfwv-cgf8",
+        "package": "litellm",
+        "located": {
+          "repo": "berriai/litellm",
+          "commit": null,
+          "reason": "no tag for a fixed version",
+          "base": null,
+          "head": null,
+          "compared": 0,
+          "requests": 12
+        },
+        "outcome": "abstained",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-rvp7-w75q-9fv2",
+        "package": "bbot",
+        "located": {
+          "repo": "blacklanternsecurity/bbot",
+          "commit": null,
+          "reason": "no tag for a fixed version",
+          "base": null,
+          "head": null,
+          "compared": 0,
+          "requests": 4
+        },
+        "outcome": "abstained",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-p9w7-82w4-7q8m",
+        "package": "picklescan",
+        "located": {
+          "repo": "mmaitre314/picklescan",
+          "commit": "1931c2d04eaca8d20597705ff39cab78ba364e4b",
+          "reason": "baseline match",
+          "base": "v0.0.29",
+          "head": "v0.0.30",
+          "compared": 1,
+          "requests": 5
+        },
+        "outcome": "exact",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-w2cx-738m-mc7w",
+        "package": "pyjwt",
+        "located": {
+          "repo": "jpadilla/pyjwt",
+          "commit": "fccf6d82c47103d3b12fcaf9d21ba1f4427b4fb3",
+          "reason": "baseline match",
+          "base": "2.13.0",
+          "head": "2.14.0",
+          "compared": 23,
+          "requests": 6
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-f7qq-56ww-84cr",
+        "package": "picklescan",
+        "located": {
+          "repo": "mmaitre314/picklescan",
+          "commit": "28a7b4ef753466572bda3313737116eeb9b4e5c5",
+          "reason": "baseline match",
+          "base": "v0.0.30",
+          "head": "v0.0.31",
+          "compared": 1,
+          "requests": 5
+        },
+        "outcome": "exact",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-m2vv-5vj5-2hm7",
+        "package": "pillow",
+        "located": {
+          "repo": "python-pillow/pillow",
+          "commit": "0215175e1db6f3a7dba5910388d4bf5b7d9e8dc5",
+          "reason": "baseline match",
+          "base": "9.1.1",
+          "head": "9.2.0",
+          "compared": 528,
+          "requests": 16
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-5jfw-gq64-q45f",
+        "package": "lxml-html-clean",
+        "located": {
+          "repo": "fedora-python/lxml_html_clean",
+          "commit": null,
+          "reason": "no commit message matches",
+          "base": null,
+          "head": null,
+          "compared": 0,
+          "requests": 4
+        },
+        "outcome": "abstained",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-89gg-p5r5-q6r4",
+        "package": "monai",
+        "located": {
+          "repo": "project-monai/monai",
+          "commit": "42a994778ec03e6b429ac3126af752212420de00",
+          "reason": "baseline match",
+          "base": "1.5.2",
+          "head": "1.6.0",
+          "compared": 143,
+          "requests": 10
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-wqp7-x3pw-xc5r",
+        "package": "starlette",
+        "located": {
+          "repo": "kludex/starlette",
+          "commit": null,
+          "reason": "no commit message matches",
+          "base": null,
+          "head": null,
+          "compared": 0,
+          "requests": 6
+        },
+        "outcome": "abstained",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-9gm9-c8mq-vq7m",
+        "package": "praisonai",
+        "located": {
+          "repo": "mervinpraison/praisonai",
+          "commit": "47bff65413beaa3c21bf633c1fae4e684348368c",
+          "reason": "baseline match",
+          "base": "v4.5.68",
+          "head": "v4.5.69",
+          "compared": 2,
+          "requests": 13
+        },
+        "outcome": "exact",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-vqg6-3fw6-j9jg",
+        "package": "social-auth-core",
+        "located": {
+          "repo": "python-social-auth/social-core",
+          "commit": null,
+          "reason": "no matching commit touches Python source",
+          "base": null,
+          "head": null,
+          "compared": 0,
+          "requests": 9
+        },
+        "outcome": "abstained",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-x7gm-rfgv-w973",
+        "package": "django-filter",
+        "located": {
+          "repo": "carltongibson/django-filter",
+          "commit": null,
+          "reason": "no matching commit touches Python source",
+          "base": null,
+          "head": null,
+          "compared": 0,
+          "requests": 6
+        },
+        "outcome": "abstained",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-8f57-wcmg-4jmh",
+        "package": "apache-airflow",
+        "located": {
+          "repo": "apache/airflow",
+          "commit": null,
+          "reason": "no tag for a fixed version",
+          "base": null,
+          "head": null,
+          "compared": 0,
+          "requests": 12
+        },
+        "outcome": "abstained",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-wcjw-3v6p-4v3r",
+        "package": "mindsdb",
+        "located": {
+          "repo": "mindsdb/mindshub",
+          "commit": null,
+          "reason": "no commit message matches",
+          "base": null,
+          "head": null,
+          "compared": 0,
+          "requests": 7
+        },
+        "outcome": "abstained",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-6vx8-pcwv-xhf4",
+        "package": "signxml",
+        "located": {
+          "repo": "xml-security/signxml",
+          "commit": "63561e16fc22c28e864b696b04ca2bf58da3bb7f",
+          "reason": "baseline match",
+          "base": "v4.0.3",
+          "head": "v4.0.4",
+          "compared": 18,
+          "requests": 5
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-5cpq-8wj7-hf2v",
+        "package": "cryptography",
+        "located": {
+          "repo": "pyca/cryptography",
+          "commit": "0f0247198decdaa4c26fbdf85534ae3929f4fef6",
+          "reason": "baseline match",
+          "base": "40.0.2",
+          "head": "41.0.0",
+          "compared": 316,
+          "requests": 12
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-6mjg-37cp-42x5",
+        "package": "sap-xssec",
+        "located": {
+          "repo": "sap/cloud-pysec",
+          "commit": "0c554829c8fecd6dec77c1c3af2bbf316eba8c60",
+          "reason": "baseline match",
+          "base": "4.0.1",
+          "head": "4.1.0",
+          "compared": 1,
+          "requests": 5
+        },
+        "outcome": "wrong",
+        "linked_in_range": false,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-3863-2447-669p",
+        "package": "transformers",
+        "located": {
+          "repo": "huggingface/transformers",
+          "commit": "0ed6729bb130cb1d43fb2ede60b0c50f9ee14d68",
+          "reason": "baseline match",
+          "base": "v4.35.2",
+          "head": "v4.36.0",
+          "compared": 315,
+          "requests": 12
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-7j9h-3jxf-3vrf",
+        "package": "kiwitcms",
+        "located": {
+          "repo": "kiwitcms/kiwitcms",
+          "commit": null,
+          "reason": "no matching commit touches Python source",
+          "base": null,
+          "head": null,
+          "compared": 0,
+          "requests": 6
+        },
+        "outcome": "abstained",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-pgww-xf46-h92r",
+        "package": "lxml",
+        "located": {
+          "repo": "lxml/lxml",
+          "commit": null,
+          "reason": "no commit message matches",
+          "base": null,
+          "head": null,
+          "compared": 0,
+          "requests": 5
+        },
+        "outcome": "abstained",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-39mj-jf6j-2qj3",
+        "package": "pypdf",
+        "located": {
+          "repo": "py-pdf/pypdf",
+          "commit": "d970841341d6d95d9a7a3390a24a1675e5fab05a",
+          "reason": "baseline match",
+          "base": "6.19.0",
+          "head": "6.20.0",
+          "compared": 59,
+          "requests": 6
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-hrcw-xc63-g29m",
+        "package": "pptagent",
+        "located": {
+          "repo": "icip-cas/pptagent",
+          "commit": "33e48e0290f304963d3596c2fc1848ce14bb94d8",
+          "reason": "baseline match",
+          "base": "v1.1.35",
+          "head": "v1.1.36",
+          "compared": 9,
+          "requests": 6
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-m9jh-jf9h-x3h2",
+        "package": "octoprint",
+        "located": {
+          "repo": "octoprint/octoprint",
+          "commit": "1682d6c5f4d0dd8958058c26465b6736694fd46d",
+          "reason": "baseline match",
+          "base": "1.11.1",
+          "head": "1.11.2",
+          "compared": 35,
+          "requests": 6
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-8jhr-wpcm-hh4h",
+        "package": "label-studio",
+        "located": {
+          "repo": "humansignal/label-studio",
+          "commit": "6a7b8aa20900ccd6598df9b1bfc8559b60d43067",
+          "reason": "baseline match",
+          "base": "1.17.0",
+          "head": "1.18.0",
+          "compared": 233,
+          "requests": 6
+        },
+        "outcome": "wrong",
+        "linked_in_range": false,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-cp9v-662q-vvx9",
+        "package": "pillow",
+        "located": {
+          "repo": "python-pillow/pillow",
+          "commit": "e44c10c8d28937af8625996b9cc84ab045780554",
+          "reason": "baseline match",
+          "base": "12.3.0",
+          "head": "13.0.0",
+          "compared": 609,
+          "requests": 16
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-3ch3-jhc6-5r8x",
+        "package": "yt-dlp",
+        "located": {
+          "repo": "yt-dlp/yt-dlp",
+          "commit": "4e38e2ae9d7380015349e6aee59c78bb3938befd",
+          "reason": "baseline match",
+          "base": "2023.10.13",
+          "head": "2023.11.14",
+          "compared": 46,
+          "requests": 6
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-r5pr-887v-m2w9",
+        "package": "memray",
+        "located": {
+          "repo": "bloomberg/memray",
+          "commit": "59fb4e92df7caec822ab499b86edeec78ea1491c",
+          "reason": "baseline match",
+          "base": "v1.19.1",
+          "head": "v1.19.2",
+          "compared": 37,
+          "requests": 5
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-8c95-hpq2-w46f",
+        "package": "nicegui",
+        "located": {
+          "repo": "zauberzeug/nicegui",
+          "commit": "90106bc4b32f93e92b699a10e41605395f1e6392",
+          "reason": "baseline match",
+          "base": "v2.24.2",
+          "head": "v3.0.0",
+          "compared": 44,
+          "requests": 8
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-6wxc-8mgq-w26m",
+        "package": "weblate",
+        "located": {
+          "repo": "weblateorg/weblate",
+          "commit": null,
+          "reason": "comparison failed",
+          "base": null,
+          "head": null,
+          "compared": 0,
+          "requests": 6
+        },
+        "outcome": "abstained",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-qppg-v75c-r5ff",
+        "package": "s3scanner",
+        "located": {
+          "repo": "sa7mon/s3scanner",
+          "commit": "2807176ba92caedcd88b2e0d322da529536c7195",
+          "reason": "baseline match",
+          "base": "2.0.1",
+          "head": "2.0.2",
+          "compared": 5,
+          "requests": 5
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-gpwc-27cw-rh9r",
+        "package": "nltk",
+        "located": {
+          "repo": "nltk/nltk",
+          "commit": "2a3cbcd5bf105c4f35db2063ab798b416df3d980",
+          "reason": "baseline match",
+          "base": "v3.10.3",
+          "head": "v3.10.4",
+          "compared": 1209,
+          "requests": 18
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-68rp-wp8r-4726",
+        "package": "flask",
+        "located": {
+          "repo": "pallets/flask",
+          "commit": "25642fd1fd65985fc98f95e64bc2c7ff353d6c2b",
+          "reason": "baseline match",
+          "base": "3.1.2",
+          "head": "3.1.3",
+          "compared": 23,
+          "requests": 5
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-hpv5-v8g5-c864",
+        "package": "mistune",
+        "located": {
+          "repo": "lepture/mistune",
+          "commit": "d6f0b6402299bf5a380e7b4e77bd80e8736630fe",
+          "reason": "baseline match",
+          "base": "v0.7.4",
+          "head": "v0.8",
+          "compared": 10,
+          "requests": 5
+        },
+        "outcome": "exact",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-hhww-mrg2-969h",
+        "package": "litellm",
+        "located": {
+          "repo": "berriai/litellm",
+          "commit": "fa1b1de99e5c38f3686b63e94401dca92125cd91",
+          "reason": "baseline match",
+          "base": "v1.84.10",
+          "head": "v1.85.0",
+          "compared": 983,
+          "requests": 33
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-cq96-9974-v8hm",
+        "package": "qiskit-ibm-runtime",
+        "located": {
+          "repo": "qiskit/qiskit-ibm-runtime",
+          "commit": null,
+          "reason": "no matching commit touches Python source",
+          "base": null,
+          "head": null,
+          "compared": 0,
+          "requests": 9
+        },
+        "outcome": "abstained",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "PYSEC-2026-2153",
+        "package": "gdal",
+        "located": {
+          "repo": "osgeo/gdal",
+          "commit": null,
+          "reason": "no matching commit touches Python source",
+          "base": null,
+          "head": null,
+          "compared": 0,
+          "requests": 31
+        },
+        "outcome": "abstained",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-33c7-2mpw-hg34",
+        "package": "uvicorn",
+        "located": {
+          "repo": "kludex/uvicorn",
+          "commit": "789e2f135f361d26adda67918fe3f7c4b6ec01b8",
+          "reason": "baseline match",
+          "base": "0.11.6",
+          "head": "0.11.7",
+          "compared": 5,
+          "requests": 7
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-2wxc-x7rj-hg8f",
+        "package": "asyncssh",
+        "located": {
+          "repo": "ronf/asyncssh",
+          "commit": "8ca67029511d3d32cb2048fbfb7d5e0808c8bfe6",
+          "reason": "baseline match",
+          "base": "v2.23.0",
+          "head": "v2.23.1",
+          "compared": 6,
+          "requests": 7
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-gg2r-wvfm-q9rx",
+        "package": "pillow",
+        "located": {
+          "repo": "python-pillow/pillow",
+          "commit": "e44c10c8d28937af8625996b9cc84ab045780554",
+          "reason": "baseline match",
+          "base": "12.3.0",
+          "head": "13.0.0",
+          "compared": 609,
+          "requests": 16
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-x422-6qhv-p29g",
+        "package": "mlflow",
+        "located": {
+          "repo": "mlflow/mlflow",
+          "commit": "0432e2b6ebd9d866314066b7af48d9507421cccf",
+          "reason": "baseline match",
+          "base": "v2.3.0",
+          "head": "v2.3.1",
+          "compared": 42,
+          "requests": 7
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-v3mh-27qj-w836",
+        "package": "apache-airflow-providers-google",
+        "located": {
+          "repo": "apache/airflow",
+          "commit": null,
+          "reason": "no tag for a fixed version",
+          "base": null,
+          "head": null,
+          "compared": 0,
+          "requests": 12
+        },
+        "outcome": "abstained",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-w799-prg3-cx77",
+        "package": "python-jose",
+        "located": {
+          "repo": "mpdavis/python-jose",
+          "commit": "89b46353b9f611e9da38de3d2fedf52331167b93",
+          "reason": "baseline match",
+          "base": "1.3.1",
+          "head": "1.3.2",
+          "compared": 3,
+          "requests": 5
+        },
+        "outcome": "exact",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-hf6p-4rv2-9qrp",
+        "package": "bikeshed",
+        "located": {
+          "repo": "speced/bikeshed",
+          "commit": null,
+          "reason": "no tag for a fixed version",
+          "base": null,
+          "head": null,
+          "compared": 0,
+          "requests": 3
+        },
+        "outcome": "abstained",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-jxfp-4rvq-9h9m",
+        "package": "scikit-learn",
+        "located": {
+          "repo": "scikit-learn/scikit-learn",
+          "commit": "8210d986f160ebbbda28fc68274b79dd030dd4a9",
+          "reason": "baseline match",
+          "base": "1.0",
+          "head": "1.0.1",
+          "compared": 128,
+          "requests": 8
+        },
+        "outcome": "wrong",
+        "linked_in_range": false,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-xg8h-j46f-w952",
+        "package": "pillow",
+        "located": {
+          "repo": "python-pillow/pillow",
+          "commit": null,
+          "reason": "no matching commit touches Python source",
+          "base": null,
+          "head": null,
+          "compared": 0,
+          "requests": 13
+        },
+        "outcome": "abstained",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-fmqq-25x9-c6hm",
+        "package": "indico",
+        "located": {
+          "repo": "indico/indico",
+          "commit": "99481166d0410cb0c971d8b85fba0a445b198e52",
+          "reason": "baseline match",
+          "base": "v3.2.5",
+          "head": "v3.2.6",
+          "compared": 57,
+          "requests": 6
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-56v6-2fhr-wxgq",
+        "package": "nautobot",
+        "located": {
+          "repo": "nautobot/nautobot",
+          "commit": "ceafcc018c2bf483c2d8a723cbc99b4f667b48c8",
+          "reason": "baseline match",
+          "base": "v3.1.7",
+          "head": "v3.1.8",
+          "compared": 30,
+          "requests": 7
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-4r9r-ch6f-vxmx",
+        "package": "picklescan",
+        "located": {
+          "repo": "mmaitre314/picklescan",
+          "commit": "7f994d62084fe43f1cffdef2f9bae6923344ef53",
+          "reason": "baseline match",
+          "base": "v0.0.27",
+          "head": "v0.0.28",
+          "compared": 1,
+          "requests": 5
+        },
+        "outcome": "exact",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-mjjp-xjfg-97wg",
+        "package": "lief",
+        "located": {
+          "repo": "lief-project/lief",
+          "commit": null,
+          "reason": "no matching commit touches Python source",
+          "base": null,
+          "head": null,
+          "compared": 0,
+          "requests": 9
+        },
+        "outcome": "abstained",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-h6rp-mprm-xgcq",
+        "package": "plone-rest",
+        "located": {
+          "repo": "plone/plone.rest",
+          "commit": "db0cb9adb7f483bffb3e1ab06d1270c7db0b04a8",
+          "reason": "baseline match",
+          "base": "3.0.0",
+          "head": "3.0.1",
+          "compared": 4,
+          "requests": 5
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": true
+      },
+      {
+        "vulnerability": "GHSA-cv22-g7mw-8v73",
+        "package": "nltk",
+        "located": {
+          "repo": "nltk/nltk",
+          "commit": "72bd6e6a00f389965b50c252d32b5a7a5f050a4f",
+          "reason": "baseline match",
+          "base": "v3.10.2",
+          "head": "v3.10.3",
+          "compared": 58,
+          "requests": 5
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-r836-hh6v-rg5g",
+        "package": "django",
+        "located": {
+          "repo": "django/django",
+          "commit": "fe9bf0cef50e8e97e76424df98fd841fdc211e94",
+          "reason": "baseline match",
+          "base": "5.0.7",
+          "head": "5.0.8",
+          "compared": 24,
+          "requests": 11
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-5j9r-fx4x-rpvg",
+        "package": "rucio",
+        "located": {
+          "repo": "rucio/rucio",
+          "commit": "6047d1ba4e3d34c55d304af9e7f407efd8e1210a",
+          "reason": "baseline match",
+          "base": "40.4.2",
+          "head": "41.0.0rc1",
+          "compared": 265,
+          "requests": 14
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-qc2h-74x3-4v3w",
+        "package": "materialx",
+        "located": {
+          "repo": "academysoftwarefoundation/materialx",
+          "commit": null,
+          "reason": "no matching commit touches Python source",
+          "base": null,
+          "head": null,
+          "compared": 0,
+          "requests": 8
+        },
+        "outcome": "abstained",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-8ghj-p4vj-mr35",
+        "package": "pillow",
+        "located": {
+          "repo": "python-pillow/pillow",
+          "commit": null,
+          "reason": "no matching commit touches Python source",
+          "base": null,
+          "head": null,
+          "compared": 0,
+          "requests": 14
+        },
+        "outcome": "abstained",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-xvh5-g6gv-559v",
+        "package": "pillow",
+        "located": {
+          "repo": "python-pillow/pillow",
+          "commit": "e44c10c8d28937af8625996b9cc84ab045780554",
+          "reason": "baseline match",
+          "base": "12.3.0",
+          "head": "13.0.0",
+          "compared": 609,
+          "requests": 16
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-wjpc-4f29-83h3",
+        "package": "badkeys",
+        "located": {
+          "repo": "badkeys/badkeys",
+          "commit": null,
+          "reason": "no matching commit touches Python source",
+          "base": null,
+          "head": null,
+          "compared": 0,
+          "requests": 6
+        },
+        "outcome": "abstained",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-fhhq-h4hg-549x",
+        "package": "modelscope",
+        "located": {
+          "repo": "modelscope/modelscope",
+          "commit": "b034267345b03981b705373253d13d859e5fc679",
+          "reason": "baseline match",
+          "base": "v1.26.0",
+          "head": "v1.27.0",
+          "compared": 29,
+          "requests": 6
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-rwr3-c2q8-gm56",
+        "package": "pillow",
+        "located": {
+          "repo": "python-pillow/pillow",
+          "commit": null,
+          "reason": "no matching commit touches Python source",
+          "base": null,
+          "head": null,
+          "compared": 0,
+          "requests": 6
+        },
+        "outcome": "abstained",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-7fq8-4pv5-5w5c",
+        "package": "django",
+        "located": {
+          "repo": "django/django",
+          "commit": "e60557c249d33e100008cc30890cde2daeb677bb",
+          "reason": "baseline match",
+          "base": "1.4.19",
+          "head": "1.4.20",
+          "compared": 6,
+          "requests": 22
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-7xxv-wpxj-mx5v",
+        "package": "typed-ast",
+        "located": {
+          "repo": "python/typed_ast",
+          "commit": null,
+          "reason": "no matching commit touches Python source",
+          "base": null,
+          "head": null,
+          "compared": 0,
+          "requests": 6
+        },
+        "outcome": "abstained",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-r8qr-wwg3-2r85",
+        "package": "saleor",
+        "located": {
+          "repo": "saleor/saleor",
+          "commit": null,
+          "reason": "no tag for a fixed version",
+          "base": null,
+          "head": null,
+          "compared": 0,
+          "requests": 12
+        },
+        "outcome": "abstained",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-fc75-58r8-rm3h",
+        "package": "wagtail",
+        "located": {
+          "repo": "wagtail/wagtail",
+          "commit": "8e56f5fe3bc8afaef52fae9785b02d9b115c8c0a",
+          "reason": "baseline match",
+          "base": "v5.1.2",
+          "head": "v5.1.3",
+          "compared": 30,
+          "requests": 9
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "PYSEC-2025-242",
+        "package": "fastapi-guard",
+        "located": {
+          "repo": "guard-core/fastapi-guard",
+          "commit": "0b003fda4c678c1b514e95f319aee88113e9bf4b",
+          "reason": "baseline match",
+          "base": "1.5.0",
+          "head": "2.0.0",
+          "compared": 2,
+          "requests": 5
+        },
+        "outcome": "exact",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-9qhq-v63v-fv3j",
+        "package": "praisonai",
+        "located": {
+          "repo": "mervinpraison/praisonai",
+          "commit": "cfc221f25c96c0732c8665bbbebc8a29be682ca9",
+          "reason": "baseline match",
+          "base": "v4.5.148",
+          "head": "v4.5.149",
+          "compared": 118,
+          "requests": 13
+        },
+        "outcome": "wrong",
+        "linked_in_range": false,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-6556-fwc2-fg2p",
+        "package": "picklescan",
+        "located": {
+          "repo": "mmaitre314/picklescan",
+          "commit": "70c1c6c31beb6baaf52c8db1b6c3c0e84a6f9dab",
+          "reason": "baseline match",
+          "base": "v0.0.32",
+          "head": "v0.0.33",
+          "compared": 1,
+          "requests": 5
+        },
+        "outcome": "exact",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-9c6g-qpgj-rvxw",
+        "package": "streamlit",
+        "located": {
+          "repo": "streamlit/streamlit",
+          "commit": null,
+          "reason": "no tag for a fixed version",
+          "base": null,
+          "head": null,
+          "compared": 0,
+          "requests": 12
+        },
+        "outcome": "abstained",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-vrjv-mxr7-vjf8",
+        "package": "markdown-it-py",
+        "located": {
+          "repo": "executablebooks/markdown-it-py",
+          "commit": "ae03c6107dfa18e648f6fdd1280f5b89092d5d49",
+          "reason": "baseline match",
+          "base": "v2.1.0",
+          "head": "v2.2.0",
+          "compared": 18,
+          "requests": 6
+        },
+        "outcome": "exact",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-gm62-xv2j-4w53",
+        "package": "urllib3",
+        "located": {
+          "repo": "urllib3/urllib3",
+          "commit": "69f6599d018d50fb4793ec625149fc46beca2573",
+          "reason": "baseline match",
+          "base": "2.5.0",
+          "head": "2.6.0",
+          "compared": 59,
+          "requests": 8
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-m8xw-9x5x-6vh3",
+        "package": "py7zr",
+        "located": {
+          "repo": "miurahr/py7zr",
+          "commit": "adf8f57c42b26467f7ce2c0916ac5526cbc40c65",
+          "reason": "baseline match",
+          "base": "v0.20.0",
+          "head": "v0.20.1",
+          "compared": 12,
+          "requests": 6
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-xc3p-ff3m-f46v",
+        "package": "flask-cors",
+        "located": {
+          "repo": "corydolphin/flask-cors",
+          "commit": "566aef21accd0a15cf127a41edbe14a40c80728c",
+          "reason": "baseline match",
+          "base": "3.0.8",
+          "head": "3.0.9",
+          "compared": 6,
+          "requests": 5
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-pq5c-rjhq-qp7p",
+        "package": "vllm",
+        "located": {
+          "repo": "vllm-project/vllm",
+          "commit": "fd4d96302a2999a8d773b1b331951d232e3f5e05",
+          "reason": "baseline match",
+          "base": "v0.18.1",
+          "head": "v0.19.0",
+          "compared": 466,
+          "requests": 13
+        },
+        "outcome": "wrong",
+        "linked_in_range": false,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-qjxf-f2mg-c6mc",
+        "package": "tornado",
+        "located": {
+          "repo": "tornadoweb/tornado",
+          "commit": "119a195e290c43ad2d63a2cf012c29d43d6ed839",
+          "reason": "baseline match",
+          "base": "v6.5.4",
+          "head": "v6.5.5",
+          "compared": 7,
+          "requests": 5
+        },
+        "outcome": "exact",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-rj5f-vm79-5j84",
+        "package": "octoprint",
+        "located": {
+          "repo": "octoprint/octoprint",
+          "commit": "6af0ce48dcc7cfcb3034b8f56b4d55f67a4fc23a",
+          "reason": "baseline match",
+          "base": "1.8.2",
+          "head": "1.8.3",
+          "compared": 24,
+          "requests": 8
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-g283-w6fp-c4fc",
+        "package": "apache-airflow-providers-fab",
+        "located": {
+          "repo": "apache/airflow",
+          "commit": null,
+          "reason": "no tag for a fixed version",
+          "base": null,
+          "head": null,
+          "compared": 0,
+          "requests": 12
+        },
+        "outcome": "abstained",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-v4f4-23wc-99mh",
+        "package": "pipreqs",
+        "located": {
+          "repo": "bndr/pipreqs",
+          "commit": null,
+          "reason": "no commit message matches",
+          "base": null,
+          "head": null,
+          "compared": 0,
+          "requests": 4
+        },
+        "outcome": "abstained",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-c635-393c-hcx2",
+        "package": "prefect",
+        "located": {
+          "repo": "prefecthq/prefect",
+          "commit": "fe48ce40115d80fb6dea93e70fffdcf221600ced",
+          "reason": "baseline match",
+          "base": "3.6.21",
+          "head": "3.6.22",
+          "compared": 70,
+          "requests": 16
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-hmr4-m2h5-33qx",
+        "package": "django",
+        "located": {
+          "repo": "django/django",
+          "commit": "02cda09b13e677db01863fa0a7112dba631b9c5c",
+          "reason": "baseline match",
+          "base": "3.0.2",
+          "head": "3.0.3",
+          "compared": 41,
+          "requests": 12
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-fqvv-jvhr-g5jc",
+        "package": "firefighter-incident",
+        "located": {
+          "repo": "manomanotech/firefighter-incident",
+          "commit": "2586679e6f32c12d223668b73e98f4c4de7b771f",
+          "reason": "baseline match",
+          "base": "v0.0.53",
+          "head": "v0.0.54",
+          "compared": 6,
+          "requests": 5
+        },
+        "outcome": "exact",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-4h72-34j6-j8x7",
+        "package": "malojaserver",
+        "located": {
+          "repo": "krateng/maloja",
+          "commit": "dd6bec478e27f077e3b43b051ad74f6c91db8004",
+          "reason": "baseline match",
+          "base": "v3.2.1",
+          "head": "v3.2.2",
+          "compared": 14,
+          "requests": 8
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-wh2w-39f4-rpv2",
+        "package": "indy-node",
+        "located": {
+          "repo": "hyperledger-indy/indy-node",
+          "commit": null,
+          "reason": "no matching commit touches Python source",
+          "base": null,
+          "head": null,
+          "compared": 0,
+          "requests": 5
+        },
+        "outcome": "abstained",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-9rp8-h4g8-8766",
+        "package": "wlc",
+        "located": {
+          "repo": "weblateorg/wlc",
+          "commit": "e44e4c31a3c5d1c9459fb1469ae92128fa1c0cf9",
+          "reason": "baseline match",
+          "base": "1.16.1",
+          "head": "1.17.0",
+          "compared": 153,
+          "requests": 6
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-pcfx-g2j2-f6f6",
+        "package": "docassemble-webapp",
+        "located": {
+          "repo": "jhpyle/docassemble",
+          "commit": "4801ac7ff7c90df00ac09523077930cdb6dea2aa",
+          "reason": "baseline match",
+          "base": "v1.4.96",
+          "head": "v1.4.97",
+          "compared": 3,
+          "requests": 14
+        },
+        "outcome": "exact",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-824w-x939-6cmc",
+        "package": "tensorzero",
+        "located": {
+          "repo": "tensorzero/tensorzero",
+          "commit": null,
+          "reason": "no matching commit touches Python source",
+          "base": null,
+          "head": null,
+          "compared": 0,
+          "requests": 6
+        },
+        "outcome": "abstained",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-xg9w-vg3g-6m68",
+        "package": "guarddog",
+        "located": {
+          "repo": "datadog/guarddog",
+          "commit": "4d078653ece84c3bf2101f88ed1994cbf0673fa3",
+          "reason": "baseline match",
+          "base": "v2.7.0",
+          "head": "v2.7.1",
+          "compared": 38,
+          "requests": 5
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-vjjp-9r83-22rc",
+        "package": "django",
+        "located": {
+          "repo": "django/django",
+          "commit": "616a4d385a79d6809b618dcc8bcbda05b032d5fc",
+          "reason": "baseline match",
+          "base": "1.5.2",
+          "head": "1.5.3",
+          "compared": 30,
+          "requests": 14
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-39ph-wr67-j4xq",
+        "package": "loguru",
+        "located": {
+          "repo": "delgan/loguru",
+          "commit": "296635c33cbc735c3367728f24f07545dbfe19c5",
+          "reason": "baseline match",
+          "base": "0.5.2",
+          "head": "0.5.3",
+          "compared": 5,
+          "requests": 5
+        },
+        "outcome": "wrong",
+        "linked_in_range": false,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-49g7-2ww7-3vf5",
+        "package": "glances",
+        "located": {
+          "repo": "nicolargo/glances",
+          "commit": "4139b10c5c3a98afc67a19ae67d66d2d94d7db6a",
+          "reason": "baseline match",
+          "base": "v4.5.1",
+          "head": "v4.5.2",
+          "compared": 27,
+          "requests": 7
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-j7x9-7j54-2v3h",
+        "package": "text-generation",
+        "located": {
+          "repo": "huggingface/text-generation-inference",
+          "commit": null,
+          "reason": "no matching commit touches Python source",
+          "base": null,
+          "head": null,
+          "compared": 0,
+          "requests": 7
+        },
+        "outcome": "abstained",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-rfhw-fm4m-52j6",
+        "package": "modoboa",
+        "located": {
+          "repo": "modoboa/modoboa",
+          "commit": "f7f4e22cfff99eb99b84f93f13418566651f806b",
+          "reason": "baseline match",
+          "base": "2.0.3",
+          "head": "2.0.4",
+          "compared": 95,
+          "requests": 10
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-8wwf-2644-f8x4",
+        "package": "thefuck",
+        "located": {
+          "repo": "nvbn/thefuck",
+          "commit": "3c542a5b8cde085126fd9197b1ca6967c7adab1e",
+          "reason": "baseline match",
+          "base": "3.30",
+          "head": "3.31",
+          "compared": 28,
+          "requests": 5
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-gmj9-h825-chq2",
+        "package": "restrictedpython",
+        "located": {
+          "repo": "zopefoundation/restrictedpython",
+          "commit": null,
+          "reason": "no matching commit touches Python source",
+          "base": null,
+          "head": null,
+          "compared": 0,
+          "requests": 5
+        },
+        "outcome": "abstained",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-3vcg-8p79-jpcv",
+        "package": "svglib",
+        "located": {
+          "repo": "deeplook/svglib",
+          "commit": "d6d08c4323a3656ee5ebe9a072a6e6237efde800",
+          "reason": "baseline match",
+          "base": "v0.9.3",
+          "head": "v0.9.4",
+          "compared": 2,
+          "requests": 5
+        },
+        "outcome": "wrong",
+        "linked_in_range": false,
+        "same_change": true
+      },
+      {
+        "vulnerability": "GHSA-qwm4-qh6w-59xr",
+        "package": "pip",
+        "located": {
+          "repo": "pypa/pip",
+          "commit": "21fd0052948ceedd9055832a820163ca8f778045",
+          "reason": "baseline match",
+          "base": "26.1.2",
+          "head": "26.2",
+          "compared": 194,
+          "requests": 6
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-p5xh-vx83-mxcj",
+        "package": "twisted",
+        "located": {
+          "repo": "twisted/twisted",
+          "commit": "9b1edcabca2ff54e2e16262b62251bad18f1d51b",
+          "reason": "baseline match",
+          "base": "twisted-19.10.0",
+          "head": "twisted-20.3.0",
+          "compared": 175,
+          "requests": 5
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-33p9-3p43-82vq",
+        "package": "jupyter-core",
+        "located": {
+          "repo": "jupyter/jupyter_core",
+          "commit": null,
+          "reason": "no commit message matches",
+          "base": null,
+          "head": null,
+          "compared": 0,
+          "requests": 4
+        },
+        "outcome": "abstained",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-cjjf-27cc-pvmv",
+        "package": "pyload-ng",
+        "located": {
+          "repo": "pyload/pyload",
+          "commit": null,
+          "reason": "no tag for a fixed version",
+          "base": null,
+          "head": null,
+          "compared": 0,
+          "requests": 3
+        },
+        "outcome": "abstained",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-3qwc-47jf-5rf7",
+        "package": "eth-abi",
+        "located": {
+          "repo": "apeworx/eth-abi",
+          "commit": "2367eef95b5b28945bf912ae56640682e67ff1da",
+          "reason": "baseline match",
+          "base": "v5.0.0",
+          "head": "v5.0.1",
+          "compared": 7,
+          "requests": 5
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-g842-9rc4-69pw",
+        "package": "pillow",
+        "located": {
+          "repo": "python-pillow/pillow",
+          "commit": "e44c10c8d28937af8625996b9cc84ab045780554",
+          "reason": "baseline match",
+          "base": "12.3.0",
+          "head": "13.0.0",
+          "compared": 609,
+          "requests": 16
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-2h84-3crq-vgfj",
+        "package": "apache-airflow",
+        "located": {
+          "repo": "apache/airflow",
+          "commit": null,
+          "reason": "no tag for a fixed version",
+          "base": null,
+          "head": null,
+          "compared": 0,
+          "requests": 12
+        },
+        "outcome": "abstained",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-fm9c-5rcf-2q5p",
+        "package": "pyasn1",
+        "located": {
+          "repo": "pyasn1/pyasn1",
+          "commit": "a36e3a3d067148d26197a6b7221fd0e2cde9cc86",
+          "reason": "baseline match",
+          "base": "v0.6.4",
+          "head": "v0.6.5",
+          "compared": 5,
+          "requests": 5
+        },
+        "outcome": "exact",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-hrmj-7rvj-4hg8",
+        "package": "lightrag-hku",
+        "located": {
+          "repo": "hkuds/lightrag",
+          "commit": "6aea62e501f9444decad77aaa150bf36a1d14474",
+          "reason": "baseline match",
+          "base": "v1.5.4",
+          "head": "v1.5.5",
+          "compared": 677,
+          "requests": 15
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-8mpw-7fpc-4gqj",
+        "package": "nltk",
+        "located": {
+          "repo": "nltk/nltk",
+          "commit": "72bd6e6a00f389965b50c252d32b5a7a5f050a4f",
+          "reason": "baseline match",
+          "base": "v3.10.2",
+          "head": "v3.10.3",
+          "compared": 58,
+          "requests": 5
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-pqxq-w44r-73xw",
+        "package": "aiohttp",
+        "located": {
+          "repo": "aio-libs/aiohttp",
+          "commit": "f793a691930315289d86fdf3fcbdffd29047920b",
+          "reason": "baseline match",
+          "base": "v3.14.3",
+          "head": "v3.14.4",
+          "compared": 91,
+          "requests": 8
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-wpjr-j57x-wxfw",
+        "package": "django",
+        "located": {
+          "repo": "django/django",
+          "commit": "fdd5eb4309535bf49b3138e0954c6da553c1adef",
+          "reason": "baseline match",
+          "base": "3.0.6",
+          "head": "3.0.7",
+          "compared": 36,
+          "requests": 11
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-8c7q-86fq-vvmh",
+        "package": "mlflow",
+        "located": {
+          "repo": "mlflow/mlflow",
+          "commit": "41817ff01550db293c13fdf78af564179b6d6269",
+          "reason": "baseline match",
+          "base": "v3.10.1",
+          "head": "v3.11.0rc0",
+          "compared": 622,
+          "requests": 14
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-wv28-7fpw-fj49",
+        "package": "lektor",
+        "located": {
+          "repo": "lektor/lektor",
+          "commit": "7dcf6848a49c834589b0115721cf538e01139a6a",
+          "reason": "baseline match",
+          "base": "v3.3.14",
+          "head": "v3.4.0b11",
+          "compared": 293,
+          "requests": 8
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-r48c-4vfj-h426",
+        "package": "collective-dms-basecontent",
+        "located": {
+          "repo": "collective/collective.dms.basecontent",
+          "commit": null,
+          "reason": "no commit message matches",
+          "base": null,
+          "head": null,
+          "compared": 0,
+          "requests": 4
+        },
+        "outcome": "abstained",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-fq34-xw6c-fphf",
+        "package": "ethyca-fides",
+        "located": {
+          "repo": "ethyca/fides",
+          "commit": "64ce86a15ced6f3aa563573ed5ac954f6a178c80",
+          "reason": "baseline match",
+          "base": "2.69.0",
+          "head": "2.69.1",
+          "compared": 9,
+          "requests": 14
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-vf2x-4v53-pm7v",
+        "package": "streamlink",
+        "located": {
+          "repo": "streamlink/streamlink",
+          "commit": "674e60321b1bc8a531458a7a710ec827a5648a73",
+          "reason": "baseline match",
+          "base": "8.5.0",
+          "head": "8.6.0",
+          "compared": 84,
+          "requests": 6
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-p6h9-gw49-rqm4",
+        "package": "markdown2",
+        "located": {
+          "repo": "trentm/python-markdown2",
+          "commit": "9452600e22249cbabc2373287a827fafee463fc7",
+          "reason": "baseline match",
+          "base": "2.3.5",
+          "head": "2.3.6",
+          "compared": 38,
+          "requests": 6
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-pxvw-4w88-6x95",
+        "package": "copyparty",
+        "located": {
+          "repo": "9001/copyparty",
+          "commit": "e6755aa8a1fe85daf81ac5ba462f96c26ff505ba",
+          "reason": "baseline match",
+          "base": "v1.19.7",
+          "head": "v1.19.8",
+          "compared": 33,
+          "requests": 11
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-pr7f-p5mw-fc87",
+        "package": "vllm",
+        "located": {
+          "repo": "vllm-project/vllm",
+          "commit": "dd5c299fbe23b68ef8b7b7bd126053e838a7a689",
+          "reason": "baseline match",
+          "base": "v0.25.1",
+          "head": "v0.26.0",
+          "compared": 429,
+          "requests": 12
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-jq4v-f5q6-mjqq",
+        "package": "lxml",
+        "located": {
+          "repo": "lxml/lxml",
+          "commit": "2d01a1ba8984e0483ce6619b972832377f208a0d",
+          "reason": "baseline match",
+          "base": "lxml-4.6.2",
+          "head": "lxml-4.6.3",
+          "compared": 3,
+          "requests": 7
+        },
+        "outcome": "exact",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-jg8w-wgx2-g7q4",
+        "package": "calibreweb",
+        "located": {
+          "repo": "janeczku/calibre-web",
+          "commit": "4eaa9413f9f2ad610dc1335f1f08ff3344cb74f4",
+          "reason": "baseline match",
+          "base": "0.6.19",
+          "head": "0.6.20",
+          "compared": 238,
+          "requests": 5
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-w832-gg5g-x44m",
+        "package": "datasette",
+        "located": {
+          "repo": "simonw/datasette",
+          "commit": "68ccb7578b5d3bf68b86fb2f5cf8753098dfe075",
+          "reason": "baseline match",
+          "base": "0.65.6",
+          "head": "1.0a21",
+          "compared": 745,
+          "requests": 14
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-5xh2-23cc-5jc6",
+        "package": "strawberry-graphql",
+        "located": {
+          "repo": "strawberry-graphql/strawberry",
+          "commit": "6bc73323ca63352bf9e0b3f4fff4e75da89b71f1",
+          "reason": "baseline match",
+          "base": "0.256.1",
+          "head": "0.257.0",
+          "compared": 11,
+          "requests": 15
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-hmx6-r76c-85g9",
+        "package": "gradio",
+        "located": {
+          "repo": "gradio-app/gradio",
+          "commit": null,
+          "reason": "no matching commit touches Python source",
+          "base": null,
+          "head": null,
+          "compared": 0,
+          "requests": 18
+        },
+        "outcome": "abstained",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-h4rm-mm56-xf63",
+        "package": "fickling",
+        "located": {
+          "repo": "trailofbits/fickling",
+          "commit": null,
+          "reason": "no commit message matches",
+          "base": null,
+          "head": null,
+          "compared": 0,
+          "requests": 4
+        },
+        "outcome": "abstained",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-763v-5pjm-fx36",
+        "package": "strands-agents",
+        "located": {
+          "repo": "strands-agents/harness-sdk",
+          "commit": null,
+          "reason": "no tag for a fixed version",
+          "base": null,
+          "head": null,
+          "compared": 0,
+          "requests": 5
+        },
+        "outcome": "abstained",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-f4r5-q63f-gcww",
+        "package": "keylime",
+        "located": {
+          "repo": "keylime/keylime",
+          "commit": "f0dca7b0af35afc307a6517b89c1689de85b65d1",
+          "reason": "baseline match",
+          "base": "v7.4.0",
+          "head": "v7.5.0",
+          "compared": 14,
+          "requests": 6
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-354v-3q48-cv69",
+        "package": "jupyter-server",
+        "located": {
+          "repo": "jupyter-server/jupyter_server",
+          "commit": "60d7ccaccd2a891b6c97bffd37d50f25194a6c81",
+          "reason": "baseline match",
+          "base": "v2.5.0",
+          "head": "v2.6.0",
+          "compared": 27,
+          "requests": 6
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-wvqv-fj8w-qmhm",
+        "package": "django",
+        "located": {
+          "repo": "django/django",
+          "commit": "115ffd0463a765ab1cc93de18e94b5459b8a300e",
+          "reason": "baseline match",
+          "base": "5.2.16",
+          "head": "5.2.17",
+          "compared": 12,
+          "requests": 18
+        },
+        "outcome": "exact",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-47c3-hpmg-7j6p",
+        "package": "shiny",
+        "located": {
+          "repo": "posit-dev/py-shiny",
+          "commit": "1d8ecb46cbc9621b7dc8812111d26692e086b376",
+          "reason": "baseline match",
+          "base": "v1.6.3",
+          "head": "v1.6.4",
+          "compared": 7,
+          "requests": 5
+        },
+        "outcome": "exact",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-xmc3-9m9j-w9x4",
+        "package": "srp",
+        "located": {
+          "repo": "cocagne/pysrp",
+          "commit": "485561aa9a4e951f6e9bbfaefe38724724c9a3db",
+          "reason": "baseline match",
+          "base": "1.0.16",
+          "head": "1.0.17",
+          "compared": 3,
+          "requests": 5
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": true
+      },
+      {
+        "vulnerability": "GHSA-6rq9-53c3-f7vj",
+        "package": "onnx",
+        "located": {
+          "repo": "onnx/onnx",
+          "commit": "84051888d0943883a0edbf683f68c05ca3b28c40",
+          "reason": "baseline match",
+          "base": "v1.16.1",
+          "head": "v1.16.2",
+          "compared": 4,
+          "requests": 6
+        },
+        "outcome": "wrong",
+        "linked_in_range": false,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-qrpw-gjvh-x5gm",
+        "package": "nautobot",
+        "located": {
+          "repo": "nautobot/nautobot",
+          "commit": "04d8c14ffb6c5401d96710471c85eebc8e99931b",
+          "reason": "baseline match",
+          "base": "v3.1.1",
+          "head": "v3.1.2",
+          "compared": 20,
+          "requests": 8
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-v8gr-m533-ghj9",
+        "package": "cryptography",
+        "located": {
+          "repo": "pyca/cryptography",
+          "commit": null,
+          "reason": "no commit message matches",
+          "base": null,
+          "head": null,
+          "compared": 0,
+          "requests": 5
+        },
+        "outcome": "abstained",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-8vcg-cfxj-p5m3",
+        "package": "weblate",
+        "located": {
+          "repo": "weblateorg/weblate",
+          "commit": "4837a4154390f7c1d03c0e398aa6439dcfa361b4",
+          "reason": "baseline match",
+          "base": "weblate-5.15",
+          "head": "weblate-5.15.1",
+          "compared": 123,
+          "requests": 8
+        },
+        "outcome": "exact",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-fgjj-5jmr-gh83",
+        "package": "ethyca-fides",
+        "located": {
+          "repo": "ethyca/fides",
+          "commit": null,
+          "reason": "no tag for a fixed version",
+          "base": null,
+          "head": null,
+          "compared": 0,
+          "requests": 12
+        },
+        "outcome": "abstained",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-5639-2j2p-m4mx",
+        "package": "mako",
+        "located": {
+          "repo": "sqlalchemy/mako",
+          "commit": null,
+          "reason": "no tag for a fixed version",
+          "base": null,
+          "head": null,
+          "compared": 0,
+          "requests": 3
+        },
+        "outcome": "abstained",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-vx6w-vv9f-6gvg",
+        "package": "pillow",
+        "located": {
+          "repo": "python-pillow/pillow",
+          "commit": "e44c10c8d28937af8625996b9cc84ab045780554",
+          "reason": "baseline match",
+          "base": "12.3.0",
+          "head": "13.0.0",
+          "compared": 609,
+          "requests": 16
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-7hp6-4w63-5g45",
+        "package": "litellm",
+        "located": {
+          "repo": "berriai/litellm",
+          "commit": "6bbcf1dbbf3d533ee1948b9b3183d8962ace4263",
+          "reason": "baseline match",
+          "base": "v1.103.11",
+          "head": "v1.104.0-rc.2",
+          "compared": 1465,
+          "requests": 31
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-h2fp-xgx6-xh6f",
+        "package": "werkzeug",
+        "located": {
+          "repo": "pallets/werkzeug",
+          "commit": "a8fe6af27d97eaf9592a177b4757ee771eb6e36e",
+          "reason": "baseline match",
+          "base": "0.11.10",
+          "head": "0.11.11",
+          "compared": 19,
+          "requests": 6
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-73cv-556c-w3g6",
+        "package": "mcp-pinot-server",
+        "located": {
+          "repo": "startreedata/mcp-pinot",
+          "commit": "fb06f20a99f61e83e7a2d01ca9e8a6c1b8b4f773",
+          "reason": "baseline match",
+          "base": "v3.0.1",
+          "head": "v3.1.0",
+          "compared": 24,
+          "requests": 5
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-mmwx-79f6-67jg",
+        "package": "wlc",
+        "located": {
+          "repo": "weblateorg/wlc",
+          "commit": "216e691c6e50abae97fe2e4e4f21501bf49a585f",
+          "reason": "baseline match",
+          "base": "1.17.1",
+          "head": "1.17.2",
+          "compared": 9,
+          "requests": 5
+        },
+        "outcome": "exact",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-rprw-h62v-c2w7",
+        "package": "pyyaml",
+        "located": {
+          "repo": "yaml/pyyaml",
+          "commit": "9959328b41ee577c6f14e3a0184b07dd0ecadb8c",
+          "reason": "baseline match",
+          "base": "4.1",
+          "head": "5.1",
+          "compared": 16,
+          "requests": 6
+        },
+        "outcome": "wrong",
+        "linked_in_range": false,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-8c25-4j27-2rv3",
+        "package": "mistune",
+        "located": {
+          "repo": "lepture/mistune",
+          "commit": "d68b0d0c1b8e9bdfc74e14f34793fefa73ac8977",
+          "reason": "baseline match",
+          "base": "v3.2.1",
+          "head": "v3.3.0",
+          "compared": 39,
+          "requests": 5
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-qpxx-2cwh-r5vh",
+        "package": "pypickle",
+        "located": {
+          "repo": "erdogant/pypickle",
+          "commit": "5b3170486cea83a0f04360e2bc39bc5cc2b88a58",
+          "reason": "baseline match",
+          "base": "1.1.5",
+          "head": "2.0.0",
+          "compared": 48,
+          "requests": 5
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-2h4p-vjrc-8xpq",
+        "package": "mako",
+        "located": {
+          "repo": "sqlalchemy/mako",
+          "commit": null,
+          "reason": "no tag for a fixed version",
+          "base": null,
+          "head": null,
+          "compared": 0,
+          "requests": 3
+        },
+        "outcome": "abstained",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-p28m-34f6-967q",
+        "package": "pyopenssl",
+        "located": {
+          "repo": "pyca/pyopenssl",
+          "commit": "e73818600065821d588af475b024f4eb518c3509",
+          "reason": "baseline match",
+          "base": "17.4.0",
+          "head": "17.5.0",
+          "compared": 7,
+          "requests": 6
+        },
+        "outcome": "exact",
+        "linked_in_range": null,
+        "same_change": null
+      }
+    ],
+    "ranked": [
+      {
+        "vulnerability": "GHSA-w828-4qhx-vxx3",
+        "package": "anthropic",
+        "located": {
+          "repo": "anthropics/anthropic-sdk-python",
+          "commit": "e459cae301ad8cb2c9d111dc662f43e78d9a3412",
+          "reason": "ranked match",
+          "base": "v0.86.0",
+          "head": "v0.87.0",
+          "compared": 19,
+          "requests": 7
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-vv7q-7jx5-f767",
+        "package": "fastmcp",
+        "located": {
+          "repo": "prefecthq/fastmcp",
+          "commit": "40bdfb6b1de0ce30609ee9ba5bb95ecd04a9fb71",
+          "reason": "ranked match",
+          "base": "v3.1.1",
+          "head": "v3.2.0",
+          "compared": 190,
+          "requests": 6
+        },
+        "outcome": "exact",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-wpfp-gwwc-vwq6",
+        "package": "litellm",
+        "located": {
+          "repo": "berriai/litellm",
+          "commit": null,
+          "reason": "no tag for a fixed version",
+          "base": null,
+          "head": null,
+          "compared": 0,
+          "requests": 12
+        },
+        "outcome": "abstained",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-89g2-xw5c-v95p",
+        "package": "pptagent",
+        "located": {
+          "repo": "icip-cas/pptagent",
+          "commit": "33e48e0290f304963d3596c2fc1848ce14bb94d8",
+          "reason": "ranked match",
+          "base": "v1.1.35",
+          "head": "v1.1.36",
+          "compared": 9,
+          "requests": 6
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-vhr6-pvjm-9qwf",
+        "package": "django-two-factor-auth",
+        "located": {
+          "repo": "jazzband/django-two-factor-auth",
+          "commit": "454fd9842fa6e8bb772dbf0943976bc8e3335359",
+          "reason": "ranked match",
+          "base": "1.11.0",
+          "head": "1.12",
+          "compared": 26,
+          "requests": 5
+        },
+        "outcome": "exact",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-wphc-7cm7-8mf7",
+        "package": "gdal",
+        "located": {
+          "repo": "osgeo/gdal",
+          "commit": "7bc3bef2d51fd88b2e9a1db05af72303e75b883e",
+          "reason": "ranked match",
+          "base": "v3.13.0",
+          "head": "v3.13.1",
+          "compared": 158,
+          "requests": 7
+        },
+        "outcome": "wrong",
+        "linked_in_range": false,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-3gh2-xw74-jmcw",
+        "package": "django",
+        "located": {
+          "repo": "django/django",
+          "commit": "26a5cf834526e291db00385dd33d319b8271fc4c",
+          "reason": "ranked match",
+          "base": "3.0.3",
+          "head": "3.0.4",
+          "compared": 28,
+          "requests": 10
+        },
+        "outcome": "wrong",
+        "linked_in_range": false,
+        "same_change": true
+      },
+      {
+        "vulnerability": "GHSA-5h2q-4hrp-v9rr",
+        "package": "django",
+        "located": {
+          "repo": "django/django",
+          "commit": "da33d67181b53fe6cc737ac1220153814a1509f6",
+          "reason": "ranked match",
+          "base": "1.4",
+          "head": "1.4.1",
+          "compared": 63,
+          "requests": 11
+        },
+        "outcome": "exact",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "PYSEC-2026-4010",
+        "package": "local-operator",
+        "located": {
+          "repo": "damianvtran/local-operator",
+          "commit": "6fceddadac31fdcadffe718330d7faa2859805d0",
+          "reason": "ranked match",
+          "base": "v0.47.4",
+          "head": "v0.47.5",
+          "compared": 1,
+          "requests": 14
+        },
+        "outcome": "wrong",
+        "linked_in_range": false,
+        "same_change": true
+      },
+      {
+        "vulnerability": "GHSA-86vp-x3pr-79rx",
+        "package": "apache-airflow",
+        "located": {
+          "repo": "apache/airflow",
+          "commit": null,
+          "reason": "no tag for a fixed version",
+          "base": null,
+          "head": null,
+          "compared": 0,
+          "requests": 12
+        },
+        "outcome": "abstained",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-wf65-4jjx-q444",
+        "package": "praisonai",
+        "located": {
+          "repo": "mervinpraison/praisonai",
+          "commit": "f47a4f97ec5762699e70e9a7af79fdb15fde7988",
+          "reason": "ranked match",
+          "base": "v4.6.77",
+          "head": "v4.6.78",
+          "compared": 4,
+          "requests": 13
+        },
+        "outcome": "wrong",
+        "linked_in_range": false,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-gwvm-45gx-3cf8",
+        "package": "urllib3",
+        "located": {
+          "repo": "urllib3/urllib3",
+          "commit": null,
+          "reason": "no commit message matches",
+          "base": null,
+          "head": null,
+          "compared": 0,
+          "requests": 5
+        },
+        "outcome": "abstained",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-p9wf-3xpg-c9g5",
+        "package": "pywps",
+        "located": {
+          "repo": "geopython/pywps",
+          "commit": "8624d4d88c31c38fca87ce76afb4c2bd54f1a8d6",
+          "reason": "ranked match",
+          "base": "4.4.5",
+          "head": "4.5.0",
+          "compared": 7,
+          "requests": 5
+        },
+        "outcome": "wrong",
+        "linked_in_range": false,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-hq4h-w933-jm6c",
+        "package": "khoj",
+        "located": {
+          "repo": "khoj-ai/khoj",
+          "commit": "5724d16a6f03d6f42a11e9464aa7c47dddbce716",
+          "reason": "ranked match",
+          "base": "1.28.3",
+          "head": "1.29.0",
+          "compared": 95,
+          "requests": 6
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-r25m-cr6v-p9hq",
+        "package": "ethyca-fides",
+        "located": {
+          "repo": "ethyca/fides",
+          "commit": null,
+          "reason": "no tag for a fixed version",
+          "base": null,
+          "head": null,
+          "compared": 0,
+          "requests": 12
+        },
+        "outcome": "abstained",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-4f7p-27jc-3c36",
+        "package": "waitress",
+        "located": {
+          "repo": "pylons/waitress",
+          "commit": "9e0b8c801e4d505c2ffc91b891af4ba48af715e0",
+          "reason": "ranked match",
+          "base": "v2.1.0",
+          "head": "v2.1.1",
+          "compared": 10,
+          "requests": 5
+        },
+        "outcome": "exact",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-g7gc-gmgp-wgqg",
+        "package": "eml-parser",
+        "located": {
+          "repo": "govcert-lu/eml_parser",
+          "commit": "746a69f86443eb0b6a47f77db3cfe727c21f92b3",
+          "reason": "ranked match",
+          "base": "v3.0.1",
+          "head": "v3.0.2",
+          "compared": 2,
+          "requests": 5
+        },
+        "outcome": "exact",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-9663-mqmp-p9mm",
+        "package": "zeroconf",
+        "located": {
+          "repo": "python-zeroconf/python-zeroconf",
+          "commit": "b22c8ff19c66c68907d220a4823c0950f4fa93f7",
+          "reason": "ranked match",
+          "base": "0.149.11",
+          "head": "0.149.12",
+          "compared": 3,
+          "requests": 8
+        },
+        "outcome": "exact",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-cjg8-h5qc-hrjv",
+        "package": "kedro-datasets",
+        "located": {
+          "repo": "kedro-org/kedro-plugins",
+          "commit": "99e1ad43c1e7ea170adc54a821e92c4435f263f6",
+          "reason": "ranked match",
+          "base": "kedro-datasets-9.2.0",
+          "head": "kedro-datasets-9.3.0",
+          "compared": 26,
+          "requests": 5
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-237r-mx84-7x8c",
+        "package": "vncauthproxy",
+        "located": {
+          "repo": "osuosl/twisted_vncauthproxy",
+          "commit": "edc149af29242178091b2d6fcd42c3ef0851644b",
+          "reason": "ranked match",
+          "base": "1.1.1",
+          "head": "1.2.0",
+          "compared": 5,
+          "requests": 5
+        },
+        "outcome": "exact",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-2hrw-hx67-34x6",
+        "package": "django",
+        "located": {
+          "repo": "django/django",
+          "commit": "628b33a854a9c68ec8a0c51f382f304a0044ec92",
+          "reason": "ranked match",
+          "base": "4.1.6",
+          "head": "4.1.7",
+          "compared": 10,
+          "requests": 10
+        },
+        "outcome": "exact",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-hfmc-7525-mj55",
+        "package": "asyncssh",
+        "located": {
+          "repo": "ronf/asyncssh",
+          "commit": "0bc73254f41acb140187e0c89606311f88de5b7b",
+          "reason": "ranked match",
+          "base": "v2.14.1",
+          "head": "v2.14.2",
+          "compared": 8,
+          "requests": 6
+        },
+        "outcome": "exact",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-w235-7p84-xx57",
+        "package": "tornado",
+        "located": {
+          "repo": "tornadoweb/tornado",
+          "commit": "b0ffc58e02f33f6aa480f008b74495601d988ce1",
+          "reason": "ranked match",
+          "base": "v6.4.0",
+          "head": "v6.4.1",
+          "compared": 23,
+          "requests": 5
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": true
+      },
+      {
+        "vulnerability": "GHSA-wmj6-g64g-j7q5",
+        "package": "sanic",
+        "located": {
+          "repo": "sanic-org/sanic",
+          "commit": "a332796506c7c588b6930b02a8886e43eb8ea8d6",
+          "reason": "ranked match",
+          "base": "v25.12.0",
+          "head": "v25.12.1",
+          "compared": 4,
+          "requests": 5
+        },
+        "outcome": "exact",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-q5h6-49gg-2wfg",
+        "package": "gramaddict",
+        "located": {
+          "repo": "gramaddict/bot",
+          "commit": "76ab72a2b2130fdfa3d634c3d2366115f3b64c9d",
+          "reason": "ranked match",
+          "base": "v1.2.3",
+          "head": "v1.2.4",
+          "compared": 1,
+          "requests": 5
+        },
+        "outcome": "wrong",
+        "linked_in_range": false,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-f5x9-8jwc-25rw",
+        "package": "waitress",
+        "located": {
+          "repo": "pylons/waitress",
+          "commit": "131838f6d48f09a76cebd5d943857ed84fe4e87f",
+          "reason": "ranked match",
+          "base": "v2.1.1",
+          "head": "v2.1.2",
+          "compared": 19,
+          "requests": 5
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-2gpf-2492-q9jh",
+        "package": "praisonai",
+        "located": {
+          "repo": "mervinpraison/praisonai",
+          "commit": "f47a4f97ec5762699e70e9a7af79fdb15fde7988",
+          "reason": "ranked match",
+          "base": "v4.6.77",
+          "head": "v4.6.78",
+          "compared": 4,
+          "requests": 13
+        },
+        "outcome": "wrong",
+        "linked_in_range": false,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-jhr6-gm9c-rqjv",
+        "package": "sentence-transformers",
+        "located": {
+          "repo": "huggingface/sentence-transformers",
+          "commit": "5ce97d61e3e6e6ef1b59cad592782d3b9242cda0",
+          "reason": "ranked match",
+          "base": "v5.5.1",
+          "head": "v5.6.0",
+          "compared": 35,
+          "requests": 5
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-99w6-3xph-cx78",
+        "package": "ansible-core",
+        "located": {
+          "repo": "ansible/ansible",
+          "commit": "2936b80dbbc7efb889934aeec80f6142c10266ce",
+          "reason": "ranked match",
+          "base": "v2.18.0",
+          "head": "v2.18.1rc1",
+          "compared": 10,
+          "requests": 12
+        },
+        "outcome": "exact",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-hjq6-52gw-2g7p",
+        "package": "yt-dlp",
+        "located": {
+          "repo": "yt-dlp/yt-dlp",
+          "commit": "ff07792676f404ffff6ee61b5638c9dc1a33a37a",
+          "reason": "ranked match",
+          "base": "2024.03.10",
+          "head": "2024.04.09",
+          "compared": 66,
+          "requests": 6
+        },
+        "outcome": "exact",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-c6mh-fpjc-4pr3",
+        "package": "yt-dlp",
+        "located": {
+          "repo": "yt-dlp/yt-dlp",
+          "commit": "e578e265f7c6ca94a74b30e0d8d6196a4d19fb6a",
+          "reason": "ranked match",
+          "base": "2026.03.17",
+          "head": "2026.06.09",
+          "compared": 65,
+          "requests": 6
+        },
+        "outcome": "exact",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-mfr5-77xh-9j7h",
+        "package": "pypdf",
+        "located": {
+          "repo": "py-pdf/pypdf",
+          "commit": "f176db1a1f7f9af3e472e69a843ef1175653b044",
+          "reason": "ranked match",
+          "base": "6.21.3",
+          "head": "6.21.4",
+          "compared": 10,
+          "requests": 8
+        },
+        "outcome": "exact",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-h9rh-5ffh-h669",
+        "package": "gdal",
+        "located": {
+          "repo": "osgeo/gdal",
+          "commit": "7c5b6fe1208a36715aa59f5c8aa402a96c26543a",
+          "reason": "ranked match",
+          "base": "v3.12.4",
+          "head": "v3.13.0",
+          "compared": 1989,
+          "requests": 28
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "PYSEC-2026-4186",
+        "package": "vllm",
+        "located": {
+          "repo": "vllm-project/vllm",
+          "commit": "37bf988c2f8de10165e279fff652e9d818556fe8",
+          "reason": "ranked match",
+          "base": "v0.26.0",
+          "head": "v0.27.0",
+          "compared": 573,
+          "requests": 14
+        },
+        "outcome": "wrong",
+        "linked_in_range": false,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-654x-cwwv-5j9c",
+        "package": "pillow",
+        "located": {
+          "repo": "python-pillow/pillow",
+          "commit": "4990482cc25901aa76bdb30f1ae5a9af28e12483",
+          "reason": "ranked match",
+          "base": "12.3.0",
+          "head": "13.0.0",
+          "compared": 609,
+          "requests": 13
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-ffj6-66c4-86gw",
+        "package": "nltk",
+        "located": {
+          "repo": "nltk/nltk",
+          "commit": "7a5740af89feeb739193db766e11e85dfe78339c",
+          "reason": "ranked match",
+          "base": "3.9.4",
+          "head": "v3.10.0",
+          "compared": 224,
+          "requests": 5
+        },
+        "outcome": "exact",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-p3hx-pwf3-j8wr",
+        "package": "nautobot",
+        "located": {
+          "repo": "nautobot/nautobot",
+          "commit": "04d8c14ffb6c5401d96710471c85eebc8e99931b",
+          "reason": "ranked match",
+          "base": "v3.1.1",
+          "head": "v3.1.2",
+          "compared": 20,
+          "requests": 9
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-www2-v7xj-xrc6",
+        "package": "urllib3",
+        "located": {
+          "repo": "urllib3/urllib3",
+          "commit": "5b2e4fb5e54970acadb3835e56ae464bd94a4a29",
+          "reason": "ranked match",
+          "base": "1.22",
+          "head": "1.23",
+          "compared": 218,
+          "requests": 7
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-vvfj-2jqx-52jm",
+        "package": "jupyterlab",
+        "located": {
+          "repo": "jupyterlab/jupyterlab",
+          "commit": null,
+          "reason": "no matching commit touches Python source",
+          "base": null,
+          "head": null,
+          "compared": 0,
+          "requests": 16
+        },
+        "outcome": "abstained",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-h8wq-7xc4-p3qx",
+        "package": "nltk",
+        "located": {
+          "repo": "nltk/nltk",
+          "commit": "73a77f51f83394487f802f8cfbaf02dfc541a959",
+          "reason": "ranked match",
+          "base": "v3.9.2",
+          "head": "3.9.3",
+          "compared": 125,
+          "requests": 5
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-2p75-q37p-f852",
+        "package": "octoprint",
+        "located": {
+          "repo": "octoprint/octoprint",
+          "commit": "59a0c8e8d79e9d28c4a2dfbf4105f8dd580a8f04",
+          "reason": "ranked match",
+          "base": "1.8.2",
+          "head": "1.8.3",
+          "compared": 24,
+          "requests": 6
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-p44j-xrqg-4xrr",
+        "package": "products-pluggableauthservice",
+        "located": {
+          "repo": "zopefoundation/products.pluggableauthservice",
+          "commit": "4607bb39a62ea6d801f5dc6e8bffb7ffbf414731",
+          "reason": "ranked match",
+          "base": "2.6.0",
+          "head": "2.6.1",
+          "compared": 3,
+          "requests": 5
+        },
+        "outcome": "wrong",
+        "linked_in_range": false,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-526j-582w-7fm9",
+        "package": "social-auth-core",
+        "located": {
+          "repo": "python-social-auth/social-core",
+          "commit": "5b3b90d07ebccc1f5b076445b27ea35ec059764b",
+          "reason": "ranked match",
+          "base": "5.0.1",
+          "head": "5.0.2",
+          "compared": 10,
+          "requests": 8
+        },
+        "outcome": "exact",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-qh9q-34h6-hcv9",
+        "package": "mkdocs",
+        "located": {
+          "repo": "mkdocs/mkdocs",
+          "commit": "4d1d1c1ba5065dde50ae7ddab4b0a85305781047",
+          "reason": "ranked match",
+          "base": "1.2.2",
+          "head": "1.2.3",
+          "compared": 29,
+          "requests": 6
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-jjjr-3jcw-f8v6",
+        "package": "wagtail",
+        "located": {
+          "repo": "wagtail/wagtail",
+          "commit": null,
+          "reason": "no commit message matches",
+          "base": null,
+          "head": null,
+          "compared": 0,
+          "requests": 14
+        },
+        "outcome": "abstained",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-923m-gv2p-w5qp",
+        "package": "django",
+        "located": {
+          "repo": "django/django",
+          "commit": "1721035a72624aad7b38dd19b14013efd94b24b8",
+          "reason": "ranked match",
+          "base": "6.0.5",
+          "head": "6.0.6",
+          "compared": 20,
+          "requests": 10
+        },
+        "outcome": "exact",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-ch89-h4r2-c8f8",
+        "package": "praisonai",
+        "located": {
+          "repo": "mervinpraison/praisonai",
+          "commit": "86aeaa4d89c52791dae2fb31cb9e91e99b0d50e8",
+          "reason": "ranked match",
+          "base": "v4.6.57",
+          "head": "v4.6.58",
+          "compared": 5,
+          "requests": 14
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-x895-2wrm-hvp7",
+        "package": "pillow",
+        "located": {
+          "repo": "python-pillow/pillow",
+          "commit": "4e9f367dfd3f04c8f5d23f7f759ec12782e10ee7",
+          "reason": "ranked match",
+          "base": "2.3.0",
+          "head": "2.3.1",
+          "compared": 3,
+          "requests": 6
+        },
+        "outcome": "exact",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-c56v-8w4g-3mfm",
+        "package": "apache-airflow",
+        "located": {
+          "repo": "apache/airflow",
+          "commit": null,
+          "reason": "no tag for a fixed version",
+          "base": null,
+          "head": null,
+          "compared": 0,
+          "requests": 12
+        },
+        "outcome": "abstained",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-74m6-m3xx-3vmj",
+        "package": "keras",
+        "located": {
+          "repo": "keras-team/keras",
+          "commit": "23370f16b0ab9a200f7550a34e54a3ceab74ba0e",
+          "reason": "ranked match",
+          "base": "v3.14.1",
+          "head": "v3.15.0",
+          "compared": 265,
+          "requests": 11
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-xxh2-68g9-8jqr",
+        "package": "ormar",
+        "located": {
+          "repo": "ormar-orm/ormar",
+          "commit": "a03bae14fe01358d3eaf7e319fcd5db2e4956b16",
+          "reason": "ranked match",
+          "base": "0.22.0",
+          "head": "0.23.0",
+          "compared": 33,
+          "requests": 8
+        },
+        "outcome": "exact",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-hgjq-p8cr-gg4h",
+        "package": "copier",
+        "located": {
+          "repo": "copier-org/copier",
+          "commit": "cb80a3ffc9c3787de3ed837e04ca29a0ff8ca3df",
+          "reason": "ranked match",
+          "base": "v9.14.0",
+          "head": "v9.14.1",
+          "compared": 23,
+          "requests": 6
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-hhx9-p69v-cx2j",
+        "package": "apache-airflow",
+        "located": {
+          "repo": "apache/airflow",
+          "commit": null,
+          "reason": "no tag for a fixed version",
+          "base": null,
+          "head": null,
+          "compared": 0,
+          "requests": 12
+        },
+        "outcome": "abstained",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-xcw4-53cc-hv32",
+        "package": "mnemosyne-memory",
+        "located": {
+          "repo": "mnemosyne-oss/mnemosyne",
+          "commit": "5576939bd6efe7238cfcb3fe0ba28b73115e4e85",
+          "reason": "ranked match",
+          "base": "v3.10.0",
+          "head": "v3.10.1",
+          "compared": 11,
+          "requests": 5
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-rxff-vr5r-8cj5",
+        "package": "streamlit",
+        "located": {
+          "repo": "streamlit/streamlit",
+          "commit": "40303e18123071595ae66fd7ee36d47ff743dbde",
+          "reason": "ranked match",
+          "base": "1.36.0",
+          "head": "1.37.0",
+          "compared": 67,
+          "requests": 15
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-5247-m8w9-2v4m",
+        "package": "apache-airflow",
+        "located": {
+          "repo": "apache/airflow",
+          "commit": null,
+          "reason": "no tag for a fixed version",
+          "base": null,
+          "head": null,
+          "compared": 0,
+          "requests": 12
+        },
+        "outcome": "abstained",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-xrqw-3rrv-vx5w",
+        "package": "transformers",
+        "located": {
+          "repo": "huggingface/transformers",
+          "commit": "9ba8e8585bbf6ed4c10455ef59c51c0da5f0b85f",
+          "reason": "ranked match",
+          "base": "v5.9.0",
+          "head": "v5.10.0",
+          "compared": 50,
+          "requests": 8
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-8jr5-v98p-w75m",
+        "package": "vllm",
+        "located": {
+          "repo": "vllm-project/vllm",
+          "commit": "1b1359c33269446f13c05da9a90c25174cbea590",
+          "reason": "ranked match",
+          "base": "v0.23.0",
+          "head": "v0.24.0",
+          "compared": 576,
+          "requests": 13
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-254f-3936-288h",
+        "package": "pillow",
+        "located": {
+          "repo": "python-pillow/pillow",
+          "commit": "4990482cc25901aa76bdb30f1ae5a9af28e12483",
+          "reason": "ranked match",
+          "base": "12.3.0",
+          "head": "13.0.0",
+          "compared": 609,
+          "requests": 13
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-46cm-pfwv-cgf8",
+        "package": "litellm",
+        "located": {
+          "repo": "berriai/litellm",
+          "commit": null,
+          "reason": "no tag for a fixed version",
+          "base": null,
+          "head": null,
+          "compared": 0,
+          "requests": 12
+        },
+        "outcome": "abstained",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-rvp7-w75q-9fv2",
+        "package": "bbot",
+        "located": {
+          "repo": "blacklanternsecurity/bbot",
+          "commit": null,
+          "reason": "no tag for a fixed version",
+          "base": null,
+          "head": null,
+          "compared": 0,
+          "requests": 4
+        },
+        "outcome": "abstained",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-p9w7-82w4-7q8m",
+        "package": "picklescan",
+        "located": {
+          "repo": "mmaitre314/picklescan",
+          "commit": "1931c2d04eaca8d20597705ff39cab78ba364e4b",
+          "reason": "ranked match",
+          "base": "v0.0.29",
+          "head": "v0.0.30",
+          "compared": 1,
+          "requests": 5
+        },
+        "outcome": "exact",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-w2cx-738m-mc7w",
+        "package": "pyjwt",
+        "located": {
+          "repo": "jpadilla/pyjwt",
+          "commit": "cff1ac55fe5f1096fd05295b269fce053ee290ab",
+          "reason": "ranked match",
+          "base": "2.13.0",
+          "head": "2.14.0",
+          "compared": 23,
+          "requests": 6
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-f7qq-56ww-84cr",
+        "package": "picklescan",
+        "located": {
+          "repo": "mmaitre314/picklescan",
+          "commit": "28a7b4ef753466572bda3313737116eeb9b4e5c5",
+          "reason": "ranked match",
+          "base": "v0.0.30",
+          "head": "v0.0.31",
+          "compared": 1,
+          "requests": 5
+        },
+        "outcome": "exact",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-m2vv-5vj5-2hm7",
+        "package": "pillow",
+        "located": {
+          "repo": "python-pillow/pillow",
+          "commit": "0215175e1db6f3a7dba5910388d4bf5b7d9e8dc5",
+          "reason": "ranked match",
+          "base": "9.1.1",
+          "head": "9.2.0",
+          "compared": 528,
+          "requests": 16
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-5jfw-gq64-q45f",
+        "package": "lxml-html-clean",
+        "located": {
+          "repo": "fedora-python/lxml_html_clean",
+          "commit": null,
+          "reason": "no commit message matches",
+          "base": null,
+          "head": null,
+          "compared": 0,
+          "requests": 4
+        },
+        "outcome": "abstained",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-89gg-p5r5-q6r4",
+        "package": "monai",
+        "located": {
+          "repo": "project-monai/monai",
+          "commit": "0dd2fb10967c01b08169bcdd1543f6bebee6da42",
+          "reason": "ranked match",
+          "base": "1.5.1",
+          "head": "1.5.2",
+          "compared": 2,
+          "requests": 12
+        },
+        "outcome": "wrong",
+        "linked_in_range": false,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-wqp7-x3pw-xc5r",
+        "package": "starlette",
+        "located": {
+          "repo": "kludex/starlette",
+          "commit": null,
+          "reason": "no commit message matches",
+          "base": null,
+          "head": null,
+          "compared": 0,
+          "requests": 6
+        },
+        "outcome": "abstained",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-9gm9-c8mq-vq7m",
+        "package": "praisonai",
+        "located": {
+          "repo": "mervinpraison/praisonai",
+          "commit": "47bff65413beaa3c21bf633c1fae4e684348368c",
+          "reason": "ranked match",
+          "base": "v4.5.68",
+          "head": "v4.5.69",
+          "compared": 2,
+          "requests": 13
+        },
+        "outcome": "exact",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-vqg6-3fw6-j9jg",
+        "package": "social-auth-core",
+        "located": {
+          "repo": "python-social-auth/social-core",
+          "commit": null,
+          "reason": "no matching commit touches Python source",
+          "base": null,
+          "head": null,
+          "compared": 0,
+          "requests": 9
+        },
+        "outcome": "abstained",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-x7gm-rfgv-w973",
+        "package": "django-filter",
+        "located": {
+          "repo": "carltongibson/django-filter",
+          "commit": null,
+          "reason": "no matching commit touches Python source",
+          "base": null,
+          "head": null,
+          "compared": 0,
+          "requests": 6
+        },
+        "outcome": "abstained",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-8f57-wcmg-4jmh",
+        "package": "apache-airflow",
+        "located": {
+          "repo": "apache/airflow",
+          "commit": null,
+          "reason": "no tag for a fixed version",
+          "base": null,
+          "head": null,
+          "compared": 0,
+          "requests": 12
+        },
+        "outcome": "abstained",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-wcjw-3v6p-4v3r",
+        "package": "mindsdb",
+        "located": {
+          "repo": "mindsdb/mindshub",
+          "commit": null,
+          "reason": "no commit message matches",
+          "base": null,
+          "head": null,
+          "compared": 0,
+          "requests": 7
+        },
+        "outcome": "abstained",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-6vx8-pcwv-xhf4",
+        "package": "signxml",
+        "located": {
+          "repo": "xml-security/signxml",
+          "commit": "63561e16fc22c28e864b696b04ca2bf58da3bb7f",
+          "reason": "ranked match",
+          "base": "v4.0.3",
+          "head": "v4.0.4",
+          "compared": 18,
+          "requests": 5
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-5cpq-8wj7-hf2v",
+        "package": "cryptography",
+        "located": {
+          "repo": "pyca/cryptography",
+          "commit": "0f0247198decdaa4c26fbdf85534ae3929f4fef6",
+          "reason": "ranked match",
+          "base": "40.0.2",
+          "head": "41.0.0",
+          "compared": 316,
+          "requests": 12
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-6mjg-37cp-42x5",
+        "package": "sap-xssec",
+        "located": {
+          "repo": "sap/cloud-pysec",
+          "commit": "0c554829c8fecd6dec77c1c3af2bbf316eba8c60",
+          "reason": "ranked match",
+          "base": "4.0.1",
+          "head": "4.1.0",
+          "compared": 1,
+          "requests": 5
+        },
+        "outcome": "wrong",
+        "linked_in_range": false,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-3863-2447-669p",
+        "package": "transformers",
+        "located": {
+          "repo": "huggingface/transformers",
+          "commit": "fd65aa981868cd1066738658ebd3efdc9c43df55",
+          "reason": "ranked match",
+          "base": "v4.35.2",
+          "head": "v4.36.0",
+          "compared": 315,
+          "requests": 12
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-7j9h-3jxf-3vrf",
+        "package": "kiwitcms",
+        "located": {
+          "repo": "kiwitcms/kiwitcms",
+          "commit": null,
+          "reason": "no matching commit touches Python source",
+          "base": null,
+          "head": null,
+          "compared": 0,
+          "requests": 6
+        },
+        "outcome": "abstained",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-pgww-xf46-h92r",
+        "package": "lxml",
+        "located": {
+          "repo": "lxml/lxml",
+          "commit": null,
+          "reason": "no commit message matches",
+          "base": null,
+          "head": null,
+          "compared": 0,
+          "requests": 5
+        },
+        "outcome": "abstained",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-39mj-jf6j-2qj3",
+        "package": "pypdf",
+        "located": {
+          "repo": "py-pdf/pypdf",
+          "commit": "d970841341d6d95d9a7a3390a24a1675e5fab05a",
+          "reason": "ranked match",
+          "base": "6.19.0",
+          "head": "6.20.0",
+          "compared": 59,
+          "requests": 7
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-hrcw-xc63-g29m",
+        "package": "pptagent",
+        "located": {
+          "repo": "icip-cas/pptagent",
+          "commit": "33e48e0290f304963d3596c2fc1848ce14bb94d8",
+          "reason": "ranked match",
+          "base": "v1.1.35",
+          "head": "v1.1.36",
+          "compared": 9,
+          "requests": 6
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-m9jh-jf9h-x3h2",
+        "package": "octoprint",
+        "located": {
+          "repo": "octoprint/octoprint",
+          "commit": "230cb08a4d7bb4166385a8b5bf3a83b79f1e127b",
+          "reason": "ranked match",
+          "base": "1.11.1",
+          "head": "1.11.2",
+          "compared": 35,
+          "requests": 7
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": true
+      },
+      {
+        "vulnerability": "GHSA-8jhr-wpcm-hh4h",
+        "package": "label-studio",
+        "located": {
+          "repo": "humansignal/label-studio",
+          "commit": "6a7b8aa20900ccd6598df9b1bfc8559b60d43067",
+          "reason": "ranked match",
+          "base": "1.17.0",
+          "head": "1.18.0",
+          "compared": 233,
+          "requests": 6
+        },
+        "outcome": "wrong",
+        "linked_in_range": false,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-cp9v-662q-vvx9",
+        "package": "pillow",
+        "located": {
+          "repo": "python-pillow/pillow",
+          "commit": "4990482cc25901aa76bdb30f1ae5a9af28e12483",
+          "reason": "ranked match",
+          "base": "12.3.0",
+          "head": "13.0.0",
+          "compared": 609,
+          "requests": 13
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-3ch3-jhc6-5r8x",
+        "package": "yt-dlp",
+        "located": {
+          "repo": "yt-dlp/yt-dlp",
+          "commit": "f04b5bedad7b281bee9814686bba1762bae092eb",
+          "reason": "ranked match",
+          "base": "2023.10.13",
+          "head": "2023.11.14",
+          "compared": 46,
+          "requests": 6
+        },
+        "outcome": "exact",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-r5pr-887v-m2w9",
+        "package": "memray",
+        "located": {
+          "repo": "bloomberg/memray",
+          "commit": "59fb4e92df7caec822ab499b86edeec78ea1491c",
+          "reason": "ranked match",
+          "base": "v1.19.1",
+          "head": "v1.19.2",
+          "compared": 37,
+          "requests": 5
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-8c95-hpq2-w46f",
+        "package": "nicegui",
+        "located": {
+          "repo": "zauberzeug/nicegui",
+          "commit": "90106bc4b32f93e92b699a10e41605395f1e6392",
+          "reason": "ranked match",
+          "base": "v2.24.2",
+          "head": "v3.0.0",
+          "compared": 44,
+          "requests": 8
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-6wxc-8mgq-w26m",
+        "package": "weblate",
+        "located": {
+          "repo": "weblateorg/weblate",
+          "commit": null,
+          "reason": "comparison failed",
+          "base": null,
+          "head": null,
+          "compared": 0,
+          "requests": 6
+        },
+        "outcome": "abstained",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-qppg-v75c-r5ff",
+        "package": "s3scanner",
+        "located": {
+          "repo": "sa7mon/s3scanner",
+          "commit": "2807176ba92caedcd88b2e0d322da529536c7195",
+          "reason": "ranked match",
+          "base": "2.0.1",
+          "head": "2.0.2",
+          "compared": 5,
+          "requests": 5
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-gpwc-27cw-rh9r",
+        "package": "nltk",
+        "located": {
+          "repo": "nltk/nltk",
+          "commit": "25beee96273953eb28b0d2a234faa6d663649c0c",
+          "reason": "ranked match",
+          "base": "v3.10.3",
+          "head": "v3.10.4",
+          "compared": 1209,
+          "requests": 18
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-68rp-wp8r-4726",
+        "package": "flask",
+        "located": {
+          "repo": "pallets/flask",
+          "commit": "25642fd1fd65985fc98f95e64bc2c7ff353d6c2b",
+          "reason": "ranked match",
+          "base": "3.1.2",
+          "head": "3.1.3",
+          "compared": 23,
+          "requests": 5
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-hpv5-v8g5-c864",
+        "package": "mistune",
+        "located": {
+          "repo": "lepture/mistune",
+          "commit": "d6f0b6402299bf5a380e7b4e77bd80e8736630fe",
+          "reason": "ranked match",
+          "base": "v0.7.4",
+          "head": "v0.8",
+          "compared": 10,
+          "requests": 5
+        },
+        "outcome": "exact",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-hhww-mrg2-969h",
+        "package": "litellm",
+        "located": {
+          "repo": "berriai/litellm",
+          "commit": "91e78eca3d8b50889e98af52479a998fca7cc3ae",
+          "reason": "ranked match",
+          "base": "v1.84.10",
+          "head": "v1.85.0",
+          "compared": 983,
+          "requests": 33
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-cq96-9974-v8hm",
+        "package": "qiskit-ibm-runtime",
+        "located": {
+          "repo": "qiskit/qiskit-ibm-runtime",
+          "commit": "2e8c8c8df83ba310f52d1651a426bad879e0bd38",
+          "reason": "ranked match",
+          "base": "0.11.0",
+          "head": "0.11.1",
+          "compared": 13,
+          "requests": 5
+        },
+        "outcome": "exact",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "PYSEC-2026-2153",
+        "package": "gdal",
+        "located": {
+          "repo": "osgeo/gdal",
+          "commit": "7c5b6fe1208a36715aa59f5c8aa402a96c26543a",
+          "reason": "ranked match",
+          "base": "v3.12.4",
+          "head": "v3.13.0",
+          "compared": 1989,
+          "requests": 28
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-33c7-2mpw-hg34",
+        "package": "uvicorn",
+        "located": {
+          "repo": "kludex/uvicorn",
+          "commit": "789e2f135f361d26adda67918fe3f7c4b6ec01b8",
+          "reason": "ranked match",
+          "base": "0.11.6",
+          "head": "0.11.7",
+          "compared": 5,
+          "requests": 7
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-2wxc-x7rj-hg8f",
+        "package": "asyncssh",
+        "located": {
+          "repo": "ronf/asyncssh",
+          "commit": "3d515ba9ba0cd9990d248bdf62bcf05d51261a88",
+          "reason": "ranked match",
+          "base": "v2.23.0",
+          "head": "v2.23.1",
+          "compared": 6,
+          "requests": 6
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-gg2r-wvfm-q9rx",
+        "package": "pillow",
+        "located": {
+          "repo": "python-pillow/pillow",
+          "commit": "4990482cc25901aa76bdb30f1ae5a9af28e12483",
+          "reason": "ranked match",
+          "base": "12.3.0",
+          "head": "13.0.0",
+          "compared": 609,
+          "requests": 13
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-x422-6qhv-p29g",
+        "package": "mlflow",
+        "located": {
+          "repo": "mlflow/mlflow",
+          "commit": "0432e2b6ebd9d866314066b7af48d9507421cccf",
+          "reason": "ranked match",
+          "base": "v2.3.0",
+          "head": "v2.3.1",
+          "compared": 42,
+          "requests": 7
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-v3mh-27qj-w836",
+        "package": "apache-airflow-providers-google",
+        "located": {
+          "repo": "apache/airflow",
+          "commit": null,
+          "reason": "no tag for a fixed version",
+          "base": null,
+          "head": null,
+          "compared": 0,
+          "requests": 12
+        },
+        "outcome": "abstained",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-w799-prg3-cx77",
+        "package": "python-jose",
+        "located": {
+          "repo": "mpdavis/python-jose",
+          "commit": "89b46353b9f611e9da38de3d2fedf52331167b93",
+          "reason": "ranked match",
+          "base": "1.3.1",
+          "head": "1.3.2",
+          "compared": 3,
+          "requests": 5
+        },
+        "outcome": "exact",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-hf6p-4rv2-9qrp",
+        "package": "bikeshed",
+        "located": {
+          "repo": "speced/bikeshed",
+          "commit": null,
+          "reason": "no tag for a fixed version",
+          "base": null,
+          "head": null,
+          "compared": 0,
+          "requests": 3
+        },
+        "outcome": "abstained",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-jxfp-4rvq-9h9m",
+        "package": "scikit-learn",
+        "located": {
+          "repo": "scikit-learn/scikit-learn",
+          "commit": "8210d986f160ebbbda28fc68274b79dd030dd4a9",
+          "reason": "ranked match",
+          "base": "1.0",
+          "head": "1.0.1",
+          "compared": 128,
+          "requests": 8
+        },
+        "outcome": "wrong",
+        "linked_in_range": false,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-xg8h-j46f-w952",
+        "package": "pillow",
+        "located": {
+          "repo": "python-pillow/pillow",
+          "commit": null,
+          "reason": "no matching commit touches Python source",
+          "base": null,
+          "head": null,
+          "compared": 0,
+          "requests": 13
+        },
+        "outcome": "abstained",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-fmqq-25x9-c6hm",
+        "package": "indico",
+        "located": {
+          "repo": "indico/indico",
+          "commit": "99481166d0410cb0c971d8b85fba0a445b198e52",
+          "reason": "ranked match",
+          "base": "v3.2.5",
+          "head": "v3.2.6",
+          "compared": 57,
+          "requests": 6
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-56v6-2fhr-wxgq",
+        "package": "nautobot",
+        "located": {
+          "repo": "nautobot/nautobot",
+          "commit": "e6ff20d50e0759135c6d278e7b2ceec56ed9b3c8",
+          "reason": "ranked match",
+          "base": "v3.1.7",
+          "head": "v3.1.8",
+          "compared": 30,
+          "requests": 7
+        },
+        "outcome": "exact",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-4r9r-ch6f-vxmx",
+        "package": "picklescan",
+        "located": {
+          "repo": "mmaitre314/picklescan",
+          "commit": "7f994d62084fe43f1cffdef2f9bae6923344ef53",
+          "reason": "ranked match",
+          "base": "v0.0.27",
+          "head": "v0.0.28",
+          "compared": 1,
+          "requests": 5
+        },
+        "outcome": "exact",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-mjjp-xjfg-97wg",
+        "package": "lief",
+        "located": {
+          "repo": "lief-project/lief",
+          "commit": null,
+          "reason": "no matching commit touches Python source",
+          "base": null,
+          "head": null,
+          "compared": 0,
+          "requests": 9
+        },
+        "outcome": "abstained",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-h6rp-mprm-xgcq",
+        "package": "plone-rest",
+        "located": {
+          "repo": "plone/plone.rest",
+          "commit": "77846a9842889b24f35e8bedc2e9d461388d3302",
+          "reason": "ranked match",
+          "base": "3.0.0",
+          "head": "3.0.1",
+          "compared": 4,
+          "requests": 5
+        },
+        "outcome": "exact",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-cv22-g7mw-8v73",
+        "package": "nltk",
+        "located": {
+          "repo": "nltk/nltk",
+          "commit": "e91789c9a043296ad04912ce171c22776d45963b",
+          "reason": "ranked match",
+          "base": "v3.10.2",
+          "head": "v3.10.3",
+          "compared": 58,
+          "requests": 5
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-r836-hh6v-rg5g",
+        "package": "django",
+        "located": {
+          "repo": "django/django",
+          "commit": "523da8771bce321023f490f70d71a9e973ddc927",
+          "reason": "ranked match",
+          "base": "5.0.7",
+          "head": "5.0.8",
+          "compared": 24,
+          "requests": 10
+        },
+        "outcome": "exact",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-5j9r-fx4x-rpvg",
+        "package": "rucio",
+        "located": {
+          "repo": "rucio/rucio",
+          "commit": "64c0e6a6a93ae88427ff3b7d77532ce08c8a69ec",
+          "reason": "ranked match",
+          "base": "40.4.2",
+          "head": "41.0.0rc1",
+          "compared": 265,
+          "requests": 14
+        },
+        "outcome": "exact",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-qc2h-74x3-4v3w",
+        "package": "materialx",
+        "located": {
+          "repo": "academysoftwarefoundation/materialx",
+          "commit": null,
+          "reason": "no matching commit touches Python source",
+          "base": null,
+          "head": null,
+          "compared": 0,
+          "requests": 8
+        },
+        "outcome": "abstained",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-8ghj-p4vj-mr35",
+        "package": "pillow",
+        "located": {
+          "repo": "python-pillow/pillow",
+          "commit": null,
+          "reason": "no matching commit touches Python source",
+          "base": null,
+          "head": null,
+          "compared": 0,
+          "requests": 14
+        },
+        "outcome": "abstained",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-xvh5-g6gv-559v",
+        "package": "pillow",
+        "located": {
+          "repo": "python-pillow/pillow",
+          "commit": "570df030c0d30c2bf5336b2ab59f3902d8ab0b6d",
+          "reason": "ranked match",
+          "base": "12.3.0",
+          "head": "13.0.0",
+          "compared": 609,
+          "requests": 13
+        },
+        "outcome": "exact",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-wjpc-4f29-83h3",
+        "package": "badkeys",
+        "located": {
+          "repo": "badkeys/badkeys",
+          "commit": "de631f69f040974bb5fb442cdab9a1d904c64087",
+          "reason": "ranked match",
+          "base": "v0.0.15",
+          "head": "v0.0.16",
+          "compared": 23,
+          "requests": 7
+        },
+        "outcome": "exact",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-fhhq-h4hg-549x",
+        "package": "modelscope",
+        "located": {
+          "repo": "modelscope/modelscope",
+          "commit": "b034267345b03981b705373253d13d859e5fc679",
+          "reason": "ranked match",
+          "base": "v1.26.0",
+          "head": "v1.27.0",
+          "compared": 29,
+          "requests": 6
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-rwr3-c2q8-gm56",
+        "package": "pillow",
+        "located": {
+          "repo": "python-pillow/pillow",
+          "commit": null,
+          "reason": "no matching commit touches Python source",
+          "base": null,
+          "head": null,
+          "compared": 0,
+          "requests": 6
+        },
+        "outcome": "abstained",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-7fq8-4pv5-5w5c",
+        "package": "django",
+        "located": {
+          "repo": "django/django",
+          "commit": "e63363f8e075fa8d66326ad6a1cc3391cc95cd97",
+          "reason": "ranked match",
+          "base": "1.7.6",
+          "head": "1.7.7",
+          "compared": 26,
+          "requests": 11
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-7xxv-wpxj-mx5v",
+        "package": "typed-ast",
+        "located": {
+          "repo": "python/typed_ast",
+          "commit": null,
+          "reason": "no matching commit touches Python source",
+          "base": null,
+          "head": null,
+          "compared": 0,
+          "requests": 6
+        },
+        "outcome": "abstained",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-r8qr-wwg3-2r85",
+        "package": "saleor",
+        "located": {
+          "repo": "saleor/saleor",
+          "commit": null,
+          "reason": "no tag for a fixed version",
+          "base": null,
+          "head": null,
+          "compared": 0,
+          "requests": 12
+        },
+        "outcome": "abstained",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-fc75-58r8-rm3h",
+        "package": "wagtail",
+        "located": {
+          "repo": "wagtail/wagtail",
+          "commit": "8e56f5fe3bc8afaef52fae9785b02d9b115c8c0a",
+          "reason": "ranked match",
+          "base": "v5.1.2",
+          "head": "v5.1.3",
+          "compared": 30,
+          "requests": 12
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "PYSEC-2025-242",
+        "package": "fastapi-guard",
+        "located": {
+          "repo": "guard-core/fastapi-guard",
+          "commit": "0b003fda4c678c1b514e95f319aee88113e9bf4b",
+          "reason": "ranked match",
+          "base": "1.5.0",
+          "head": "2.0.0",
+          "compared": 2,
+          "requests": 5
+        },
+        "outcome": "exact",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-9qhq-v63v-fv3j",
+        "package": "praisonai",
+        "located": {
+          "repo": "mervinpraison/praisonai",
+          "commit": "c13b9a748958ec69e4f6f7538839dd132b35b174",
+          "reason": "ranked match",
+          "base": "v4.5.148",
+          "head": "v4.5.149",
+          "compared": 118,
+          "requests": 13
+        },
+        "outcome": "wrong",
+        "linked_in_range": false,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-6556-fwc2-fg2p",
+        "package": "picklescan",
+        "located": {
+          "repo": "mmaitre314/picklescan",
+          "commit": "70c1c6c31beb6baaf52c8db1b6c3c0e84a6f9dab",
+          "reason": "ranked match",
+          "base": "v0.0.32",
+          "head": "v0.0.33",
+          "compared": 1,
+          "requests": 5
+        },
+        "outcome": "exact",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-9c6g-qpgj-rvxw",
+        "package": "streamlit",
+        "located": {
+          "repo": "streamlit/streamlit",
+          "commit": null,
+          "reason": "no tag for a fixed version",
+          "base": null,
+          "head": null,
+          "compared": 0,
+          "requests": 12
+        },
+        "outcome": "abstained",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-vrjv-mxr7-vjf8",
+        "package": "markdown-it-py",
+        "located": {
+          "repo": "executablebooks/markdown-it-py",
+          "commit": "ae03c6107dfa18e648f6fdd1280f5b89092d5d49",
+          "reason": "ranked match",
+          "base": "v2.1.0",
+          "head": "v2.2.0",
+          "compared": 18,
+          "requests": 5
+        },
+        "outcome": "exact",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-gm62-xv2j-4w53",
+        "package": "urllib3",
+        "located": {
+          "repo": "urllib3/urllib3",
+          "commit": null,
+          "reason": "no matching commit touches Python source",
+          "base": null,
+          "head": null,
+          "compared": 0,
+          "requests": 10
+        },
+        "outcome": "abstained",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-m8xw-9x5x-6vh3",
+        "package": "py7zr",
+        "located": {
+          "repo": "miurahr/py7zr",
+          "commit": "3a4b4dec34c2467d394a09bb1cc5da066b3335ce",
+          "reason": "ranked match",
+          "base": "v0.20.0",
+          "head": "v0.20.1",
+          "compared": 12,
+          "requests": 6
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": true
+      },
+      {
+        "vulnerability": "GHSA-xc3p-ff3m-f46v",
+        "package": "flask-cors",
+        "located": {
+          "repo": "corydolphin/flask-cors",
+          "commit": "566aef21accd0a15cf127a41edbe14a40c80728c",
+          "reason": "ranked match",
+          "base": "3.0.8",
+          "head": "3.0.9",
+          "compared": 6,
+          "requests": 5
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-pq5c-rjhq-qp7p",
+        "package": "vllm",
+        "located": {
+          "repo": "vllm-project/vllm",
+          "commit": "b111f8a61f100fdca08706f41f29ef3548de7380",
+          "reason": "ranked match",
+          "base": "v0.18.1",
+          "head": "v0.19.0",
+          "compared": 466,
+          "requests": 12
+        },
+        "outcome": "wrong",
+        "linked_in_range": false,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-qjxf-f2mg-c6mc",
+        "package": "tornado",
+        "located": {
+          "repo": "tornadoweb/tornado",
+          "commit": "119a195e290c43ad2d63a2cf012c29d43d6ed839",
+          "reason": "ranked match",
+          "base": "v6.5.4",
+          "head": "v6.5.5",
+          "compared": 7,
+          "requests": 5
+        },
+        "outcome": "exact",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-rj5f-vm79-5j84",
+        "package": "octoprint",
+        "located": {
+          "repo": "octoprint/octoprint",
+          "commit": "59a0c8e8d79e9d28c4a2dfbf4105f8dd580a8f04",
+          "reason": "ranked match",
+          "base": "1.8.2",
+          "head": "1.8.3",
+          "compared": 24,
+          "requests": 6
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-g283-w6fp-c4fc",
+        "package": "apache-airflow-providers-fab",
+        "located": {
+          "repo": "apache/airflow",
+          "commit": null,
+          "reason": "no tag for a fixed version",
+          "base": null,
+          "head": null,
+          "compared": 0,
+          "requests": 12
+        },
+        "outcome": "abstained",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-v4f4-23wc-99mh",
+        "package": "pipreqs",
+        "located": {
+          "repo": "bndr/pipreqs",
+          "commit": null,
+          "reason": "no commit message matches",
+          "base": null,
+          "head": null,
+          "compared": 0,
+          "requests": 4
+        },
+        "outcome": "abstained",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-c635-393c-hcx2",
+        "package": "prefect",
+        "located": {
+          "repo": "prefecthq/prefect",
+          "commit": "fe48ce40115d80fb6dea93e70fffdcf221600ced",
+          "reason": "ranked match",
+          "base": "3.6.21",
+          "head": "3.6.22",
+          "compared": 70,
+          "requests": 16
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-hmr4-m2h5-33qx",
+        "package": "django",
+        "located": {
+          "repo": "django/django",
+          "commit": "505826b469b16ab36693360da9e11fd13213421b",
+          "reason": "ranked match",
+          "base": "3.0.2",
+          "head": "3.0.3",
+          "compared": 41,
+          "requests": 10
+        },
+        "outcome": "exact",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-fqvv-jvhr-g5jc",
+        "package": "firefighter-incident",
+        "located": {
+          "repo": "manomanotech/firefighter-incident",
+          "commit": "2586679e6f32c12d223668b73e98f4c4de7b771f",
+          "reason": "ranked match",
+          "base": "v0.0.53",
+          "head": "v0.0.54",
+          "compared": 6,
+          "requests": 5
+        },
+        "outcome": "exact",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-4h72-34j6-j8x7",
+        "package": "malojaserver",
+        "located": {
+          "repo": "krateng/maloja",
+          "commit": "febaff97228b37a192f2630aa331cac5e5c3e98e",
+          "reason": "ranked match",
+          "base": "v3.2.1",
+          "head": "v3.2.2",
+          "compared": 14,
+          "requests": 6
+        },
+        "outcome": "exact",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-wh2w-39f4-rpv2",
+        "package": "indy-node",
+        "located": {
+          "repo": "hyperledger-indy/indy-node",
+          "commit": null,
+          "reason": "no matching commit touches Python source",
+          "base": null,
+          "head": null,
+          "compared": 0,
+          "requests": 5
+        },
+        "outcome": "abstained",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-9rp8-h4g8-8766",
+        "package": "wlc",
+        "located": {
+          "repo": "weblateorg/wlc",
+          "commit": "aafdb507a9e66574ade1f68c50c4fe75dbe80797",
+          "reason": "ranked match",
+          "base": "1.16.1",
+          "head": "1.17.0",
+          "compared": 153,
+          "requests": 5
+        },
+        "outcome": "exact",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-pcfx-g2j2-f6f6",
+        "package": "docassemble-webapp",
+        "located": {
+          "repo": "jhpyle/docassemble",
+          "commit": "4801ac7ff7c90df00ac09523077930cdb6dea2aa",
+          "reason": "ranked match",
+          "base": "v1.4.96",
+          "head": "v1.4.97",
+          "compared": 3,
+          "requests": 14
+        },
+        "outcome": "exact",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-824w-x939-6cmc",
+        "package": "tensorzero",
+        "located": {
+          "repo": "tensorzero/tensorzero",
+          "commit": null,
+          "reason": "no commit message matches",
+          "base": null,
+          "head": null,
+          "compared": 0,
+          "requests": 5
+        },
+        "outcome": "abstained",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-xg9w-vg3g-6m68",
+        "package": "guarddog",
+        "located": {
+          "repo": "datadog/guarddog",
+          "commit": "4d078653ece84c3bf2101f88ed1994cbf0673fa3",
+          "reason": "ranked match",
+          "base": "v2.7.0",
+          "head": "v2.7.1",
+          "compared": 38,
+          "requests": 5
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-vjjp-9r83-22rc",
+        "package": "django",
+        "located": {
+          "repo": "django/django",
+          "commit": "988b61c550d798f9a66d17ee0511fb7a9a7f33ca",
+          "reason": "ranked match",
+          "base": "1.5.2",
+          "head": "1.5.3",
+          "compared": 30,
+          "requests": 10
+        },
+        "outcome": "exact",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-39ph-wr67-j4xq",
+        "package": "loguru",
+        "located": {
+          "repo": "delgan/loguru",
+          "commit": "296635c33cbc735c3367728f24f07545dbfe19c5",
+          "reason": "ranked match",
+          "base": "0.5.2",
+          "head": "0.5.3",
+          "compared": 5,
+          "requests": 5
+        },
+        "outcome": "wrong",
+        "linked_in_range": false,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-49g7-2ww7-3vf5",
+        "package": "glances",
+        "located": {
+          "repo": "nicolargo/glances",
+          "commit": "f3e94930e3d8a2ddf14d725701a1f47d0e6936e3",
+          "reason": "ranked match",
+          "base": "v4.5.1",
+          "head": "v4.5.2",
+          "compared": 27,
+          "requests": 6
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": true
+      },
+      {
+        "vulnerability": "GHSA-j7x9-7j54-2v3h",
+        "package": "text-generation",
+        "located": {
+          "repo": "huggingface/text-generation-inference",
+          "commit": null,
+          "reason": "no matching commit touches Python source",
+          "base": null,
+          "head": null,
+          "compared": 0,
+          "requests": 7
+        },
+        "outcome": "abstained",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-rfhw-fm4m-52j6",
+        "package": "modoboa",
+        "located": {
+          "repo": "modoboa/modoboa",
+          "commit": "23b036c2efe87c9eb2876b49fa9d112ed7a3e4c9",
+          "reason": "ranked match",
+          "base": "2.0.3",
+          "head": "2.0.4",
+          "compared": 95,
+          "requests": 8
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-8wwf-2644-f8x4",
+        "package": "thefuck",
+        "located": {
+          "repo": "nvbn/thefuck",
+          "commit": "3c542a5b8cde085126fd9197b1ca6967c7adab1e",
+          "reason": "ranked match",
+          "base": "3.30",
+          "head": "3.31",
+          "compared": 28,
+          "requests": 5
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-gmj9-h825-chq2",
+        "package": "restrictedpython",
+        "located": {
+          "repo": "zopefoundation/restrictedpython",
+          "commit": null,
+          "reason": "no matching commit touches Python source",
+          "base": null,
+          "head": null,
+          "compared": 0,
+          "requests": 5
+        },
+        "outcome": "abstained",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-3vcg-8p79-jpcv",
+        "package": "svglib",
+        "located": {
+          "repo": "deeplook/svglib",
+          "commit": "d6d08c4323a3656ee5ebe9a072a6e6237efde800",
+          "reason": "ranked match",
+          "base": "v0.9.3",
+          "head": "v0.9.4",
+          "compared": 2,
+          "requests": 5
+        },
+        "outcome": "wrong",
+        "linked_in_range": false,
+        "same_change": true
+      },
+      {
+        "vulnerability": "GHSA-qwm4-qh6w-59xr",
+        "package": "pip",
+        "located": {
+          "repo": "pypa/pip",
+          "commit": null,
+          "reason": "no matching commit touches Python source",
+          "base": null,
+          "head": null,
+          "compared": 0,
+          "requests": 10
+        },
+        "outcome": "abstained",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-p5xh-vx83-mxcj",
+        "package": "twisted",
+        "located": {
+          "repo": "twisted/twisted",
+          "commit": "20c787a14a09e7cbd5dfd8df08ceff00d1fcc081",
+          "reason": "ranked match",
+          "base": "twisted-19.10.0",
+          "head": "twisted-20.3.0",
+          "compared": 175,
+          "requests": 5
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": true
+      },
+      {
+        "vulnerability": "GHSA-33p9-3p43-82vq",
+        "package": "jupyter-core",
+        "located": {
+          "repo": "jupyter/jupyter_core",
+          "commit": null,
+          "reason": "no commit message matches",
+          "base": null,
+          "head": null,
+          "compared": 0,
+          "requests": 4
+        },
+        "outcome": "abstained",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-cjjf-27cc-pvmv",
+        "package": "pyload-ng",
+        "located": {
+          "repo": "pyload/pyload",
+          "commit": null,
+          "reason": "no tag for a fixed version",
+          "base": null,
+          "head": null,
+          "compared": 0,
+          "requests": 3
+        },
+        "outcome": "abstained",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-3qwc-47jf-5rf7",
+        "package": "eth-abi",
+        "located": {
+          "repo": "apeworx/eth-abi",
+          "commit": "2367eef95b5b28945bf912ae56640682e67ff1da",
+          "reason": "ranked match",
+          "base": "v5.0.0",
+          "head": "v5.0.1",
+          "compared": 7,
+          "requests": 5
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-g842-9rc4-69pw",
+        "package": "pillow",
+        "located": {
+          "repo": "python-pillow/pillow",
+          "commit": "4990482cc25901aa76bdb30f1ae5a9af28e12483",
+          "reason": "ranked match",
+          "base": "12.3.0",
+          "head": "13.0.0",
+          "compared": 609,
+          "requests": 13
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-2h84-3crq-vgfj",
+        "package": "apache-airflow",
+        "located": {
+          "repo": "apache/airflow",
+          "commit": null,
+          "reason": "no tag for a fixed version",
+          "base": null,
+          "head": null,
+          "compared": 0,
+          "requests": 12
+        },
+        "outcome": "abstained",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-fm9c-5rcf-2q5p",
+        "package": "pyasn1",
+        "located": {
+          "repo": "pyasn1/pyasn1",
+          "commit": "a36e3a3d067148d26197a6b7221fd0e2cde9cc86",
+          "reason": "ranked match",
+          "base": "v0.6.4",
+          "head": "v0.6.5",
+          "compared": 5,
+          "requests": 5
+        },
+        "outcome": "exact",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-hrmj-7rvj-4hg8",
+        "package": "lightrag-hku",
+        "located": {
+          "repo": "hkuds/lightrag",
+          "commit": "4d90a0eb35d40b45f3a9045e308ec126897a3364",
+          "reason": "ranked match",
+          "base": "v1.5.4",
+          "head": "v1.5.5",
+          "compared": 677,
+          "requests": 13
+        },
+        "outcome": "exact",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-8mpw-7fpc-4gqj",
+        "package": "nltk",
+        "located": {
+          "repo": "nltk/nltk",
+          "commit": "e91789c9a043296ad04912ce171c22776d45963b",
+          "reason": "ranked match",
+          "base": "v3.10.2",
+          "head": "v3.10.3",
+          "compared": 58,
+          "requests": 5
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-pqxq-w44r-73xw",
+        "package": "aiohttp",
+        "located": {
+          "repo": "aio-libs/aiohttp",
+          "commit": "752600382a328f1a63f10bbe04aaeccc6805be97",
+          "reason": "ranked match",
+          "base": "v3.14.3",
+          "head": "v3.14.4",
+          "compared": 91,
+          "requests": 10
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-wpjr-j57x-wxfw",
+        "package": "django",
+        "located": {
+          "repo": "django/django",
+          "commit": "84b2da5552e100ae3294f564f6c862fef8d0e693",
+          "reason": "ranked match",
+          "base": "3.0.6",
+          "head": "3.0.7",
+          "compared": 36,
+          "requests": 10
+        },
+        "outcome": "exact",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-8c7q-86fq-vvmh",
+        "package": "mlflow",
+        "located": {
+          "repo": "mlflow/mlflow",
+          "commit": "64aa0ab7207f9c649b59ba1a5f40d82196817389",
+          "reason": "ranked match",
+          "base": "v3.10.1",
+          "head": "v3.11.0rc0",
+          "compared": 622,
+          "requests": 14
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-wv28-7fpw-fj49",
+        "package": "lektor",
+        "located": {
+          "repo": "lektor/lektor",
+          "commit": "6d27adcfcc3d6c33339b05fd4509b4a7938438b1",
+          "reason": "ranked match",
+          "base": "v3.3.14",
+          "head": "v3.4.0b11",
+          "compared": 293,
+          "requests": 8
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-r48c-4vfj-h426",
+        "package": "collective-dms-basecontent",
+        "located": {
+          "repo": "collective/collective.dms.basecontent",
+          "commit": null,
+          "reason": "no commit message matches",
+          "base": null,
+          "head": null,
+          "compared": 0,
+          "requests": 4
+        },
+        "outcome": "abstained",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-fq34-xw6c-fphf",
+        "package": "ethyca-fides",
+        "located": {
+          "repo": "ethyca/fides",
+          "commit": "64ce86a15ced6f3aa563573ed5ac954f6a178c80",
+          "reason": "ranked match",
+          "base": "2.69.0",
+          "head": "2.69.1",
+          "compared": 9,
+          "requests": 14
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-vf2x-4v53-pm7v",
+        "package": "streamlink",
+        "located": {
+          "repo": "streamlink/streamlink",
+          "commit": "674e60321b1bc8a531458a7a710ec827a5648a73",
+          "reason": "ranked match",
+          "base": "8.5.0",
+          "head": "8.6.0",
+          "compared": 84,
+          "requests": 6
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-p6h9-gw49-rqm4",
+        "package": "markdown2",
+        "located": {
+          "repo": "trentm/python-markdown2",
+          "commit": "9fc2a371d174b4f253c6b8985eedd41ce90e42f0",
+          "reason": "ranked match",
+          "base": "2.3.5",
+          "head": "2.3.6",
+          "compared": 38,
+          "requests": 5
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": true
+      },
+      {
+        "vulnerability": "GHSA-pxvw-4w88-6x95",
+        "package": "copyparty",
+        "located": {
+          "repo": "9001/copyparty",
+          "commit": "e6755aa8a1fe85daf81ac5ba462f96c26ff505ba",
+          "reason": "ranked match",
+          "base": "v1.19.7",
+          "head": "v1.19.8",
+          "compared": 33,
+          "requests": 8
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-pr7f-p5mw-fc87",
+        "package": "vllm",
+        "located": {
+          "repo": "vllm-project/vllm",
+          "commit": "8e61b646e2d157f9b93451fa048f9c8530c8a67b",
+          "reason": "ranked match",
+          "base": "v0.25.1",
+          "head": "v0.26.0",
+          "compared": 429,
+          "requests": 12
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-jq4v-f5q6-mjqq",
+        "package": "lxml",
+        "located": {
+          "repo": "lxml/lxml",
+          "commit": "2d01a1ba8984e0483ce6619b972832377f208a0d",
+          "reason": "ranked match",
+          "base": "lxml-4.6.2",
+          "head": "lxml-4.6.3",
+          "compared": 3,
+          "requests": 6
+        },
+        "outcome": "exact",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-jg8w-wgx2-g7q4",
+        "package": "calibreweb",
+        "located": {
+          "repo": "janeczku/calibre-web",
+          "commit": "ed22209e6cf36c71d26e8b864d232cda99ffe0c8",
+          "reason": "ranked match",
+          "base": "0.6.19",
+          "head": "0.6.20",
+          "compared": 238,
+          "requests": 5
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-w832-gg5g-x44m",
+        "package": "datasette",
+        "located": {
+          "repo": "simonw/datasette",
+          "commit": "01e0558825b8f7ec17d3b691aa072daf122fcc74",
+          "reason": "ranked match",
+          "base": "0.65.6",
+          "head": "1.0a21",
+          "compared": 745,
+          "requests": 14
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-5xh2-23cc-5jc6",
+        "package": "strawberry-graphql",
+        "located": {
+          "repo": "strawberry-graphql/strawberry",
+          "commit": "526eb82b70451c0e59d5a71ae9b7396f59974bd8",
+          "reason": "ranked match",
+          "base": "0.256.1",
+          "head": "0.257.0",
+          "compared": 11,
+          "requests": 14
+        },
+        "outcome": "exact",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-hmx6-r76c-85g9",
+        "package": "gradio",
+        "located": {
+          "repo": "gradio-app/gradio",
+          "commit": null,
+          "reason": "no matching commit touches Python source",
+          "base": null,
+          "head": null,
+          "compared": 0,
+          "requests": 18
+        },
+        "outcome": "abstained",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-h4rm-mm56-xf63",
+        "package": "fickling",
+        "located": {
+          "repo": "trailofbits/fickling",
+          "commit": "9f309ab834797f280cb5143a2f6f987579fa7cdf",
+          "reason": "ranked match",
+          "base": "v0.1.6",
+          "head": "v0.1.7",
+          "compared": 18,
+          "requests": 5
+        },
+        "outcome": "exact",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-763v-5pjm-fx36",
+        "package": "strands-agents",
+        "located": {
+          "repo": "strands-agents/harness-sdk",
+          "commit": null,
+          "reason": "no tag for a fixed version",
+          "base": null,
+          "head": null,
+          "compared": 0,
+          "requests": 5
+        },
+        "outcome": "abstained",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-f4r5-q63f-gcww",
+        "package": "keylime",
+        "located": {
+          "repo": "keylime/keylime",
+          "commit": "9e5ac9f25cd400b16d5969f531cee28290543f2a",
+          "reason": "ranked match",
+          "base": "v7.4.0",
+          "head": "v7.5.0",
+          "compared": 14,
+          "requests": 5
+        },
+        "outcome": "exact",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-354v-3q48-cv69",
+        "package": "jupyter-server",
+        "located": {
+          "repo": "jupyter-server/jupyter_server",
+          "commit": "60d7ccaccd2a891b6c97bffd37d50f25194a6c81",
+          "reason": "ranked match",
+          "base": "v2.5.0",
+          "head": "v2.6.0",
+          "compared": 27,
+          "requests": 8
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-wvqv-fj8w-qmhm",
+        "package": "django",
+        "located": {
+          "repo": "django/django",
+          "commit": "208f80cb682868b584ed0a78f23e4ba6304212aa",
+          "reason": "ranked match",
+          "base": "6.0.7",
+          "head": "6.0.8",
+          "compared": 28,
+          "requests": 10
+        },
+        "outcome": "exact",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-47c3-hpmg-7j6p",
+        "package": "shiny",
+        "located": {
+          "repo": "posit-dev/py-shiny",
+          "commit": "1d8ecb46cbc9621b7dc8812111d26692e086b376",
+          "reason": "ranked match",
+          "base": "v1.6.3",
+          "head": "v1.6.4",
+          "compared": 7,
+          "requests": 5
+        },
+        "outcome": "exact",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-xmc3-9m9j-w9x4",
+        "package": "srp",
+        "located": {
+          "repo": "cocagne/pysrp",
+          "commit": "485561aa9a4e951f6e9bbfaefe38724724c9a3db",
+          "reason": "ranked match",
+          "base": "1.0.16",
+          "head": "1.0.17",
+          "compared": 3,
+          "requests": 5
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": true
+      },
+      {
+        "vulnerability": "GHSA-6rq9-53c3-f7vj",
+        "package": "onnx",
+        "located": {
+          "repo": "onnx/onnx",
+          "commit": "84051888d0943883a0edbf683f68c05ca3b28c40",
+          "reason": "ranked match",
+          "base": "v1.16.1",
+          "head": "v1.16.2",
+          "compared": 4,
+          "requests": 6
+        },
+        "outcome": "wrong",
+        "linked_in_range": false,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-qrpw-gjvh-x5gm",
+        "package": "nautobot",
+        "located": {
+          "repo": "nautobot/nautobot",
+          "commit": "04d8c14ffb6c5401d96710471c85eebc8e99931b",
+          "reason": "ranked match",
+          "base": "v3.1.1",
+          "head": "v3.1.2",
+          "compared": 20,
+          "requests": 9
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-v8gr-m533-ghj9",
+        "package": "cryptography",
+        "located": {
+          "repo": "pyca/cryptography",
+          "commit": null,
+          "reason": "no commit message matches",
+          "base": null,
+          "head": null,
+          "compared": 0,
+          "requests": 5
+        },
+        "outcome": "abstained",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-8vcg-cfxj-p5m3",
+        "package": "weblate",
+        "located": {
+          "repo": "weblateorg/weblate",
+          "commit": "4837a4154390f7c1d03c0e398aa6439dcfa361b4",
+          "reason": "ranked match",
+          "base": "weblate-5.15",
+          "head": "weblate-5.15.1",
+          "compared": 123,
+          "requests": 9
+        },
+        "outcome": "exact",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-fgjj-5jmr-gh83",
+        "package": "ethyca-fides",
+        "located": {
+          "repo": "ethyca/fides",
+          "commit": null,
+          "reason": "no tag for a fixed version",
+          "base": null,
+          "head": null,
+          "compared": 0,
+          "requests": 12
+        },
+        "outcome": "abstained",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-5639-2j2p-m4mx",
+        "package": "mako",
+        "located": {
+          "repo": "sqlalchemy/mako",
+          "commit": null,
+          "reason": "no tag for a fixed version",
+          "base": null,
+          "head": null,
+          "compared": 0,
+          "requests": 3
+        },
+        "outcome": "abstained",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-vx6w-vv9f-6gvg",
+        "package": "pillow",
+        "located": {
+          "repo": "python-pillow/pillow",
+          "commit": "4990482cc25901aa76bdb30f1ae5a9af28e12483",
+          "reason": "ranked match",
+          "base": "12.3.0",
+          "head": "13.0.0",
+          "compared": 609,
+          "requests": 13
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-7hp6-4w63-5g45",
+        "package": "litellm",
+        "located": {
+          "repo": "berriai/litellm",
+          "commit": "ec59078ad99d14e9c4b596f89b83c88d607586b8",
+          "reason": "ranked match",
+          "base": "v1.103.11",
+          "head": "v1.104.0-rc.2",
+          "compared": 1465,
+          "requests": 30
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-h2fp-xgx6-xh6f",
+        "package": "werkzeug",
+        "located": {
+          "repo": "pallets/werkzeug",
+          "commit": "a8fe6af27d97eaf9592a177b4757ee771eb6e36e",
+          "reason": "ranked match",
+          "base": "0.11.10",
+          "head": "0.11.11",
+          "compared": 19,
+          "requests": 6
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-73cv-556c-w3g6",
+        "package": "mcp-pinot-server",
+        "located": {
+          "repo": "startreedata/mcp-pinot",
+          "commit": "fb06f20a99f61e83e7a2d01ca9e8a6c1b8b4f773",
+          "reason": "ranked match",
+          "base": "v3.0.1",
+          "head": "v3.1.0",
+          "compared": 24,
+          "requests": 5
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-mmwx-79f6-67jg",
+        "package": "wlc",
+        "located": {
+          "repo": "weblateorg/wlc",
+          "commit": "216e691c6e50abae97fe2e4e4f21501bf49a585f",
+          "reason": "ranked match",
+          "base": "1.17.1",
+          "head": "1.17.2",
+          "compared": 9,
+          "requests": 5
+        },
+        "outcome": "exact",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-rprw-h62v-c2w7",
+        "package": "pyyaml",
+        "located": {
+          "repo": "yaml/pyyaml",
+          "commit": "0cedb2a0697b2bc49e4f3841b8d4590b6b15657e",
+          "reason": "ranked match",
+          "base": "4.1",
+          "head": "5.1",
+          "compared": 16,
+          "requests": 5
+        },
+        "outcome": "wrong",
+        "linked_in_range": false,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-8c25-4j27-2rv3",
+        "package": "mistune",
+        "located": {
+          "repo": "lepture/mistune",
+          "commit": "5afeaf6bf43649c575ebf016316fb46096993ece",
+          "reason": "ranked match",
+          "base": "v3.2.1",
+          "head": "v3.3.0",
+          "compared": 39,
+          "requests": 5
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-qpxx-2cwh-r5vh",
+        "package": "pypickle",
+        "located": {
+          "repo": "erdogant/pypickle",
+          "commit": "8d6d00b08cc040bea563ec8bc3ecef98de486094",
+          "reason": "ranked match",
+          "base": "1.1.5",
+          "head": "2.0.0",
+          "compared": 48,
+          "requests": 5
+        },
+        "outcome": "wrong",
+        "linked_in_range": true,
+        "same_change": false
+      },
+      {
+        "vulnerability": "GHSA-2h4p-vjrc-8xpq",
+        "package": "mako",
+        "located": {
+          "repo": "sqlalchemy/mako",
+          "commit": null,
+          "reason": "no tag for a fixed version",
+          "base": null,
+          "head": null,
+          "compared": 0,
+          "requests": 3
+        },
+        "outcome": "abstained",
+        "linked_in_range": null,
+        "same_change": null
+      },
+      {
+        "vulnerability": "GHSA-p28m-34f6-967q",
+        "package": "pyopenssl",
+        "located": {
+          "repo": "pyca/pyopenssl",
+          "commit": "e73818600065821d588af475b024f4eb518c3509",
+          "reason": "ranked match",
+          "base": "17.4.0",
+          "head": "17.5.0",
+          "compared": 7,
+          "requests": 6
+        },
+        "outcome": "exact",
+        "linked_in_range": null,
+        "same_change": null
+      }
+    ]
+  },
+  "scored_by_change": true
+}

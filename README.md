@@ -148,7 +148,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: professor3333/PatchSight@v0.9.0
+      - uses: professor3333/PatchSight@v0.10.0
         with:
           fail-on: called   # fail the job if any alert is CALLED
           comment: "true"   # keep one pull-request comment up to date
@@ -166,11 +166,13 @@ jobs:
 
 Outputs: `sarif-file`, `report-file` (the markdown report), `alerts`, `called` and `unknown`.
 
+The Action keeps the symbol database between runs with `actions/cache`, under a key that changes once a day (UTC), so a repository's workflows download it at most once a day.
+
 ## Reading the verdicts
 
 | | Verdict | Meaning |
 |:---:|:---|:---|
-| 🔴 | **CALLED** | A reference in your code resolves to a vulnerable function, its class, or an entry point that reaches it. **Fix these first.** |
+| 🔴 | **CALLED** | A reference in your code resolves to a vulnerable function, its class, or an entry point that reaches it, or to one of the package's own functions that calls the vulnerable code: then the alert shows the call path. **Fix these first.** |
 | 🟢 | **IMPORTED, NOT CALLED** | The package is imported, but no vulnerable symbol is referenced. Given only for high-confidence data, which is [withheld for now](docs/adr/0008-withhold-high-confidence.md). |
 | ⚪ | **NOT IMPORTED** | Your code never imports the package directly, and no file that starts processes names it (a Dockerfile, Procfile, start script or CI workflow). It may still be used through other dependencies. |
 | 🟡 | **UNKNOWN** | No symbol data (the alert says why, for example "the fix changes no Python code"), only low-confidence data, or code the scanner can't follow: dynamic imports, a vulnerable method called on an object of unknown type, a template filter, a package whose import name isn't known, or a package your project runs as a command (`exec gunicorn app.wsgi`). |
@@ -182,7 +184,8 @@ Outputs: `sarif-file`, `report-file` (the markdown report), `alerts`, `called` a
 > - dynamic code (`getattr` with a computed name, `importlib`, star imports, modules passed as values) gives **unknown**;
 > - so does a vulnerable symbol's name used where the scanner can't tell what it belongs to: a method of an untyped object, or a filter in a template;
 > - a package whose import name isn't known is never **not imported**;
-> - low-confidence data can raise an alert to **called**, but never lower it.
+> - low-confidence data can raise an alert to **called**, but never lower it;
+> - a call into the package that reaches the vulnerable code only ever raises an alert, and naming a class in a type hint or an `isinstance` test is not a call.
 >
 > PatchSight supports triage. It doesn't judge whether your deployment is vulnerable.
 
@@ -197,8 +200,10 @@ flowchart LR
     B --> C["tree-sitter: diff hunks to functions"]
     C --> D["LLM extractor + second opinion<br/>schema-checked, validated"]
     C --> E["Fallback: every changed function<br/>low confidence"]
+    C --> K["Callers: the package's functions that reach them,<br/>from the source of an affected release"]
     D --> F[("Symbol database")]
     E --> F
+    K --> F
   end
   subgraph SCAN["patchsight scan: no LLM, no server"]
     G["Lockfile: requirements.txt,<br/>uv.lock or poetry.lock"] --> H["OSV batch query"]
@@ -212,7 +217,8 @@ flowchart LR
 2. **Map the change.** tree-sitter maps every diff hunk to the function it changes, on both sides of the fix.
 3. **Ask the model, then check it.** The model sees the advisory and the numbered candidate functions, and answers in a strict JSON schema with candidate IDs only. Code then rejects invented IDs, requires one verdict per candidate, and requires every "vulnerable" verdict to cite a change shown under that function.
 4. **Decide confidence.** A second model from another family must agree, and the agreed answer must include a public symbol. Anything else falls back to every changed function ([ADR 0004](docs/adr/0004-fall-back-to-the-baseline.md)).
-5. **Scan locally.** Your lockfile is matched against OSV, joined with the database, and checked against your code's syntax tree.
+5. **Find the callers.** A static call graph of a release the advisory affects finds the package's own functions that reach each vulnerable one, so a call to `yaml.full_load` counts for a bug in `FullConstructor` ([ADR 0017](docs/adr/0017-stored-callers-mark-an-alert-called.md)). No model is involved.
+6. **Scan locally.** Your lockfile is matched against OSV, joined with the database, and checked against your code's syntax tree.
 
 Every stage and table is described in the [architecture doc](docs/architecture.md). The [model card](docs/model_card.md) covers the extractor and its measured accuracy, and the [dataset card](docs/dataset_card.md) covers the database. The [labelling guideline](docs/labelling-guideline.md) says how the Python gold set is labelled.
 
@@ -258,6 +264,7 @@ The offline pipeline is `python -m patchsight.pipeline <command>`.
 - [x] Reachability fixtures: 58 programs, 0 false suppressions ([report](docs/reports/reachability-fixtures-labelled.md))
 - [x] Prompt-injection suite on cached answers ([report](docs/reports/injection-dunlap-dev-extract-v1-qwen3.8-27b-vs-extract-v1-gpt-oss-120b.md)): an advisory that names a decoy makes both model families agree on it, 8 of 15 times. One more reason high confidence stays withheld
 - [x] A panel of 20 real projects: 75.6% of alerts with symbol data, and scan time within target ([report](docs/reports/panel-db-2026.11.24.md))
+- [x] **Callers:** the package's own functions that reach each vulnerable one, from a static call graph of a release the advisory affects. A call through the package's API, such as `yaml.full_load`, marks an alert CALLED with the call path ([ADR 0017](docs/adr/0017-stored-callers-mark-an-alert-called.md)). On the panel, CALLED rises from 163 to 460 of 3,545 alerts, with still no false suppression on the fixtures
 - [x] Retrieval at the prompt budget: on the 32 benchmark prompts cut to fit, BM25 keeps 42% of the true functions and no ranking keeps 69% ([E9](docs/experiments.md#e9-ordering-candidates-to-fit-the-prompt-budget)). A replacement, keeping the smallest candidates first, was chosen on dev and passed a declared evaluation on the Go holdout ([E10](docs/experiments.md#e10-a-replacement-for-bm25-at-the-prompt-budget-declared-before-measuring)); switched on in a shadow database, its picks were no better, so it is not used ([E12](docs/experiments.md#e12-the-switch-on-batch-before-and-after))
 - [x] Regression suite: 50 PyPI vulnerabilities whose recorded answers are replayed through the live code in CI, with the output pinned ([set](benchmarks/pypi-regression-v1/README.md))
 - [x] Robustness suite: CI checks how the pipeline handles huge, squashed, add-only and renamed fixes. The extractor is measured on real fixes of each kind, and is weakest on large ones: with 15 or more candidates it misses 10 of 21 reports ([report](docs/reports/robustness-dunlap-v1-extract-v1-qwen3.8-27b-q4km.md))
@@ -265,7 +272,7 @@ The offline pipeline is `python -m patchsight.pipeline <command>`.
 - [x] Every success target from the proposal, set against what was measured, with each miss explained ([evaluation page](docs/evaluation.md))
 - [x] Tracing of every model run, and an operations dashboard: Kaggle sessions, quota against each daily cap, and what the database holds ([report](docs/reports/operations.md))
 - [x] **On PyPI:** [`pip install patchsight`](https://pypi.org/project/patchsight/), published from CI with Trusted Publishing and a required approval
-- [x] **SARIF output and a GitHub Action, with a pull-request comment** (`professor3333/PatchSight@v0.9.0`), with a [smoke test](.github/workflows/action-smoke.yml) on every change
+- [x] **SARIF output and a GitHub Action, with a pull-request comment** (`professor3333/PatchSight@v0.10.0`), with a [smoke test](.github/workflows/action-smoke.yml) on every change
 - [ ] Python gold set: 60 advisories, frozen and labelled once; it is scored after the second, blind round ([guideline](docs/labelling-guideline.md))
 - [ ] Fix-commit locator agent: built, bounded and evaluated ([ADR 0011](docs/adr/0011-fix-commit-locator-agent.md#result-2026-11-30)): 40.0% exact and 11.5% wrong against targets of 70% and 5%. A second evaluation on a fresh sample ([ADR 0020](docs/adr/0020-locator-agent-v2-declared.md#result-2026-12-01)) found 54.0% and was wrong on 9.0%, counting a commit that makes the linked fix's change. Both missed, so it builds no records
 - [ ] OpenVEX output, written only for alerts a person has reviewed and approved

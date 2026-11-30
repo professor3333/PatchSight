@@ -35,7 +35,7 @@ patchsight scan .         # scan the lockfile and the code under .
 In GitHub Actions, the [PatchSight action](https://github.com/professor3333/PatchSight#in-ci-the-github-action) scans, uploads the SARIF report to code scanning, writes the full report to the job summary and, with `comment: "true"` (and `pull-requests: write`), keeps one pull-request comment up to date:
 
 ```yaml
-- uses: professor3333/PatchSight@v0.9.0
+- uses: professor3333/PatchSight@v0.10.0
   with:
     fail-on: called
     comment: "true"
@@ -45,12 +45,12 @@ In GitHub Actions, the [PatchSight action](https://github.com/professor3333/Patc
 
 | | Verdict | Meaning |
 |:---:|:---|:---|
-| 🔴 | **CALLED** | A reference in your code resolves to a vulnerable function, its class, or an entry point that reaches it. **Fix these first.** |
+| 🔴 | **CALLED** | A reference in your code resolves to a vulnerable function, its class, or an entry point that reaches it, or to one of the package's own functions that calls the vulnerable code: then the alert shows the call path. **Fix these first.** |
 | 🟢 | **IMPORTED, NOT CALLED** | The package is imported, but no vulnerable symbol is referenced. Given only for high-confidence data, which is [withheld for now](https://github.com/professor3333/PatchSight/blob/main/docs/adr/0008-withhold-high-confidence.md). |
 | ⚪ | **NOT IMPORTED** | Your code never imports the package directly, and no file that starts processes names it (a Dockerfile, Procfile, start script or CI workflow). It may still be used through other dependencies. |
 | 🟡 | **UNKNOWN** | No symbol data (the alert says why, for example "the fix changes no Python code"), only low-confidence data, or code the scanner can't follow: dynamic imports, a vulnerable method called on an object of unknown type, a template filter, a package whose import name isn't known, or a package your project runs as a command (`exec gunicorn app.wsgi`). |
 
-**Fail towards noise, never towards silence.** Every alert is shown. Low-confidence data can raise an alert to CALLED but never lower it, and "not called" covers only direct use that can be resolved statically. PatchSight supports triage; it doesn't judge whether your deployment is vulnerable.
+**Fail towards noise, never towards silence.** Every alert is shown. Low-confidence data, and a call into the package that reaches the vulnerable code, can raise an alert to CALLED but never lower it, and "not called" covers only direct use that can be resolved statically. PatchSight supports triage; it doesn't judge whether your deployment is vulnerable.
 
 ## Results
 

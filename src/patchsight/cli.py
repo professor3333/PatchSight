@@ -232,3 +232,99 @@ def report(
     typer.echo(f"Draft issue for {canonical} (review it before submitting):\n{url}")
     if open_browser:
         webbrowser.open(url)
+
+
+@app.command()
+def vex(
+    path: Annotated[Path, typer.Argument(help="Project directory to scan.")] = Path(),
+    approvals_file: Annotated[
+        Path,
+        typer.Option(
+            "--approvals",
+            help="TOML file of the statements a person approved (ADR 0019). Required: nothing "
+            "is written without it.",
+        ),
+    ] = Path("patchsight-vex.toml"),
+    lockfile_option: Annotated[
+        Path | None,
+        typer.Option("--lockfile", help="requirements.txt, uv.lock or poetry.lock."),
+    ] = None,
+    database: Annotated[
+        Path | None,
+        typer.Option("--db", help="Symbol database (default: the one 'db update' downloaded)."),
+    ] = None,
+    out: Annotated[
+        Path | None, typer.Option(help="Write the document here instead of to stdout.")
+    ] = None,
+    timestamp: Annotated[
+        str | None,
+        typer.Option(
+            help="The document's issue time, ISO 8601 (default: now). Fix it to get "
+            "the same document twice."
+        ),
+    ] = None,
+) -> None:
+    """Write OpenVEX for the statements a person approved, after checking each against a scan.
+
+    Every statement must match an alert of the scan (vulnerability, package and version), and
+    "not_affected" is refused for an alert the scan marks CALLED. Any problem, and nothing is
+    written."""
+    from datetime import UTC, datetime
+
+    from patchsight import vex as vexing
+    from patchsight.db import DatabaseError
+    from patchsight.scan.dbcache import default_db_path
+    from patchsight.scan.lockfiles import DISCOVERY_ORDER, find
+    from patchsight.scan.osv_client import OsvError
+    from patchsight.scan.run import run_scan
+
+    try:
+        approvals = vexing.load_approvals(approvals_file)
+        issued = datetime.fromisoformat(timestamp) if timestamp else datetime.now(UTC)
+    except (vexing.ApprovalsError, ValueError) as error:
+        typer.echo(f"error: {error}", err=True)
+        raise typer.Exit(code=2) from None
+    if issued.tzinfo is None:
+        issued = issued.replace(tzinfo=UTC)
+    lockfile = lockfile_option or find(path)
+    if lockfile is None or not lockfile.is_file():
+        looked = lockfile if lockfile is not None else f"{path} ({', '.join(DISCOVERY_ORDER)})"
+        typer.echo(f"error: no lockfile at {looked}; pass --lockfile", err=True)
+        raise typer.Exit(code=2)
+    try:
+        alerts, _, meta = run_scan(path, lockfile, database or default_db_path())
+    except DatabaseError as error:
+        typer.echo(f"error: {error}; run 'patchsight db update' or pass --db", err=True)
+        raise typer.Exit(code=2) from None
+    except (OsvError, ValueError) as error:
+        typer.echo(f"error: {error}", err=True)
+        raise typer.Exit(code=2) from None
+    from patchsight.db import SymbolDatabase
+
+    # The database knows every ID of a vulnerability, its CVE included; the scan's alert has
+    # only the ones OSV returned for the lockfile.
+    try:
+        opened = SymbolDatabase(database or default_db_path())
+    except DatabaseError as error:
+        typer.echo(f"error: {error}; run 'patchsight db update' or pass --db", err=True)
+        raise typer.Exit(code=2) from None
+
+    def aliases_of(advisory: str) -> list[str]:
+        vulnerability = opened.vulnerability_for(advisory)
+        return opened.identifiers_for(vulnerability) if vulnerability else []
+
+    try:
+        document = vexing.build(
+            approvals, alerts, meta.get("db_version", "?"), __version__, issued, aliases_of
+        )
+    except vexing.ApprovalsError as error:
+        typer.echo(f"error: no document written:\n{error}", err=True)
+        raise typer.Exit(code=2) from None
+    finally:
+        opened.close()
+    text = vexing.render(document)
+    if out is None:
+        typer.echo(text, nl=False)
+    else:
+        out.write_text(text, encoding="utf-8")
+        typer.echo(f"{out}: {len(approvals.statement)} approved statements")

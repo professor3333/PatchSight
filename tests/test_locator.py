@@ -194,3 +194,74 @@ def test_the_committed_report_renders_from_its_json() -> None:
     assert {c.vulnerability for c in frozen.cases} == {
         r.vulnerability for r in report.results["baseline"]
     }
+
+
+def _change(*files: tuple[str, str]) -> Any:
+    from patchsight.pipeline.diffs.github import ChangedFile, ChangeSet
+
+    return ChangeSet(repo="example/some-pkg", commits=("x",), truncated=False,
+                     files=tuple(ChangedFile(filename=f, status="modified", patch=p)
+                                 for f, p in files))  # fmt: skip
+
+
+def test_the_same_change_is_the_lines_not_the_commit() -> None:
+    from patchsight.pipeline.locator import changes
+
+    fix = _change(("src/pkg/loader.py", "@@ -1,3 +1,3 @@\n-x = load(p)\n+x = load(safe(p))\n \n+"),
+                  ("tests/test_loader.py", "@@ -1 +1 @@\n-old\n+new"))  # fmt: skip
+    lines = changes.python_lines(fix)
+    # Test files and blank lines don't count; the file is named by its last part.
+    assert lines == {("loader.py", "-", "x = load(p)"), ("loader.py", "+", "x = load(safe(p))")}
+    moved = _change(("lib/pkg/loader.py", "@@ -7 +7 @@\n-    x = load(p)\n+    x = load(safe(p))"))
+    assert changes.covers(changes.python_lines(moved), lines)  # a cherry-pick, moved and indented
+    half = _change(("src/pkg/loader.py", "@@ -1 +1 @@\n+x = load(safe(p))"))
+    assert not changes.covers(changes.python_lines(half), lines)  # 1 of 2 lines: under 90%
+    assert not changes.covers(lines, frozenset())  # nothing to match: never the same change
+
+
+def test_a_second_sample_leaves_out_the_first_ones_vulnerabilities(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from types import SimpleNamespace
+
+    advisory = SimpleNamespace(fix_candidates=[SimpleNamespace(kind="github_commit")])
+    groups = [SimpleNamespace(key=f"GHSA-{i}", advisory_ids=(f"GHSA-{i}",)) for i in range(6)]
+    by_id = {g.advisory_ids[0]: advisory for g in groups}
+
+    def eligible(group: Any, *args: Any) -> masked.MaskedCase:
+        return masked.MaskedCase(vulnerability=group.key, advisory_ids=group.advisory_ids,
+                                 package="p", repo="o/p", fixed=("1.0",),
+                                 truth=("a" * 40,))  # fmt: skip
+
+    monkeypatch.setattr(masked, "eligible_case", eligible)
+    first = masked.draw(groups, by_id, None, None, "s", size=3, seed=1)  # type: ignore[arg-type]
+    second = masked.draw(groups, by_id, None, None, "s", size=3, seed=2, name="masked-v2",  # type: ignore[arg-type]
+                         exclude=frozenset(c.vulnerability for c in first.cases))  # fmt: skip
+    assert second.name == "masked-v2"
+    assert not {c.vulnerability for c in first.cases} & {c.vulnerability for c in second.cases}
+    assert len(second.cases) == 3
+
+
+def test_scored_by_change_a_wrong_commit_that_makes_the_fix_is_found() -> None:
+    from types import SimpleNamespace
+
+    from patchsight.pipeline.locator.baseline import Located
+
+    fix = _change(("src/pkg/loader.py", "@@ -1 +1 @@\n-x = load(p)\n+x = load(safe(p))"))
+    other = _change(("src/pkg/other.py", "@@ -1 +1 @@\n-y = 1\n+y = 2"))
+    commits = {FIX: fix, "b" * 40: fix, OTHER: other}
+    github = SimpleNamespace(commit=lambda repo, sha: commits[sha])
+    case = masked.MaskedCase(vulnerability="GHSA-0", advisory_ids=("GHSA-0",), package="p",
+                             repo="example/some-pkg", fixed=("1.2",), truth=(FIX,))  # fmt: skip
+    results = []
+    for sha in ("b" * 40, OTHER, FIX, None):  # a cherry-pick, a different change, exact, none
+        located = Located(repo="example/some-pkg", commit=sha, reason="r")
+        results.append(masked.score_change(case, masked.score(case, located), github))  # type: ignore[arg-type]
+    assert [(r.outcome, r.same_change) for r in results] == [
+        ("wrong", True), ("wrong", False), ("exact", None), ("abstained", None),
+    ]  # fmt: skip
+    scores = masked.summarise("agent", results)
+    assert (scores.exact, scores.wrong, scores.same_change) == (1, 2, 1)
+    table = "\n".join(masked.by_change([scores]))
+    assert "| `agent` | 50.0% (2;" in table  # found: exact or the same change, 2 of 4
+    assert "| 1 | 25.0% (1;" in table  # 1 the same change; wrong: a different change, 1 of 4

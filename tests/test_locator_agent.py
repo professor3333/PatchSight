@@ -22,18 +22,25 @@ MODEL = ModelConfig(provider="fake", model="fake-model", max_output_tokens=300, 
 FIX = "f" * 40
 OTHER = "a" * 40  # in the range, tests only
 OUTSIDE = "c" * 40  # exists, but not between the tags
+COPY = "d" * 40  # with compare="carried": a cherry-pick of OUTSIDE between the tags
+PATCH = "@@ -1,2 +1,2 @@\n-x = load(path)\n+x = load(safe(path))\n context"
 
 
 def _github(
     tmp_path: Path, message: str = "Fix path traversal", compare: str = "listed"
 ) -> tuple[GitHubClient, PyPIClient]:
     """``compare``: how GitHub answers the release comparison: ``listed`` in one answer,
-    ``long`` with the fix only on an older page, ``refused`` with HTTP 422."""
+    ``long`` with the fix only on an older page, ``refused`` with HTTP 422, ``carried`` with a
+    cherry-pick of OUTSIDE in it, ``carried-other`` with one that changes something else."""
     commits = {
         FIX: (message, [{"filename": "src/some_pkg/loader.py", "status": "modified",
                          "additions": 2, "deletions": 1, "patch": "@@ -1 +1 @@\n-a\n+b"}]),
         OTHER: ("Add tests", [{"filename": "tests/test_loader.py", "status": "modified"}]),
-        OUTSIDE: ("Fix it later", [{"filename": "src/some_pkg/loader.py", "status": "modified"}]),
+        OUTSIDE: ("Fix it later (#12)", [{"filename": "src/some_pkg/loader.py",
+                                          "status": "modified", "patch": PATCH}]),
+        COPY: (f"[1.2.x] Fix it later\n\n(cherry picked from commit {OUTSIDE})",
+               [{"filename": "src/some_pkg/loader.py", "status": "modified",
+                 "patch": PATCH if compare == "carried" else "@@ -9 +9 @@\n-y = 1\n+y = 2"}]),
     }  # fmt: skip
 
     def handler(request: httpx.Request) -> httpx.Response:
@@ -53,7 +60,8 @@ def _github(
                         "message": "Server Error: Sorry, this diff is taking too long to generate."
                     },
                 )
-            listed = {"listed": (OTHER, FIX), "long": (OTHER,)}[compare]
+            listed = {"listed": (OTHER, FIX), "long": (OTHER,), "carried": (OTHER, COPY),
+                      "carried-other": (OTHER, COPY)}[compare]  # fmt: skip
             if compare == "long" and "page" in request.url.params:
                 # 251 commits; the plain answer holds the newest 250, pages start oldest.
                 page = int(request.url.params["page"])
@@ -185,6 +193,38 @@ def test_a_range_github_cannot_list_discards_the_answer_and_the_run_goes_on(
     assert "error:" in messages[3]["content"]  # the tool told the model, as before
     assert (run.outcome, run.commit) == ("discarded", None)
     assert "cannot list every commit in v1.1...v1.2" in run.reason
+
+
+@pytest.mark.parametrize(
+    ("compare", "carried", "outcome", "why"),
+    [
+        ("carried", True, "found", f"verified: the release carries its change as {COPY[:12]}"),
+        ("carried", False, "discarded", "not between the last vulnerable"),  # v1's verifier
+        ("carried-other", True, "discarded", "not between the last vulnerable"),
+    ],
+)
+def test_a_commit_the_release_carries_stands_with_adr_0020s_verifier(
+    tmp_path: Path,
+    make_advisory: AdvisoryFactory,
+    compare: str,
+    carried: bool,
+    outcome: str,
+    why: str,
+) -> None:
+    # OUTSIDE is not between the tags; COPY is, names it, and (with "carried") makes its change.
+    task, github = _task(tmp_path, make_advisory, compare=compare)
+    llm, _ = _model(tmp_path, [_act("answer", repo="example/some-pkg", sha=OUTSIDE)])
+    run, _ = agent.locate(task, llm, MODEL, TEMPLATE, github, carried=carried)
+    assert run.outcome == outcome
+    assert why in run.reason
+    assert run.commit == (OUTSIDE if outcome == "found" else None)
+
+
+def test_a_cherry_picks_title_drops_the_branch_tag_and_the_pull_request() -> None:
+    assert agent._title("[4.2.x] Fixed CVE-2024-1 -- escape it (#123)\n\nbody") == (
+        "fixed cve-2024-1 -- escape it"
+    )
+    assert agent._title("Fixed CVE-2024-1 -- escape it") == "fixed cve-2024-1 -- escape it"
 
 
 def test_other_repositories_are_refused(tmp_path: Path, make_advisory: AdvisoryFactory) -> None:

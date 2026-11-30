@@ -10,7 +10,10 @@
   schema for every provider, no tool outside the list, and every step cached by its request.
 * **Verifier:** an answer stands only if the commit exists, sits between the last vulnerable
   and the first fixed tag, and touches non-test Python source. Otherwise it is discarded,
-  and so is an answer whose range GitHub cannot list in full: it cannot be checked.
+  and so is an answer whose range GitHub cannot list in full: it cannot be checked. With
+  ``carried`` (ADR 0020), a commit outside the range also stands when a commit inside it
+  carries its change: one that names it or has its first line, and makes 90% of its
+  changed lines in non-test Python source.
 * **State** is the plain list of messages. Responses are cached, so a run replays exactly.
 
 Everything the tools return is untrusted (advisory text, commit messages, code) and goes
@@ -25,7 +28,7 @@ from typing import Any, Literal
 from packaging.version import Version
 from pydantic import BaseModel, ConfigDict, ValidationError
 
-from patchsight.pipeline.diffs.github import GitHubClient
+from patchsight.pipeline.diffs.github import ChangeSet, GitHubClient
 from patchsight.pipeline.diffs.paths import classify_path
 from patchsight.pipeline.extract.prompt import PromptTemplate, neutralise
 from patchsight.pipeline.extract.schema import _inline
@@ -33,7 +36,14 @@ from patchsight.pipeline.http import AuthError, HttpError, NotFoundError
 from patchsight.pipeline.llm.client import LLMClient, LLMRequest, ProviderRejectedError
 from patchsight.pipeline.llm.config import ModelConfig
 from patchsight.pipeline.llm.tokens import MESSAGE_OVERHEAD
-from patchsight.pipeline.locator.baseline import bracket, fixed_versions, tag_version, tags
+from patchsight.pipeline.locator import changes
+from patchsight.pipeline.locator.baseline import (
+    bracket,
+    fixed_versions,
+    range_commits,
+    tag_version,
+    tags,
+)
 from patchsight.pipeline.pypi import PyPIClient
 
 SCHEMA_NAME = "patchsight_locator_step"
@@ -140,6 +150,15 @@ def build_task(
     )  # fmt: skip
 
 
+def _title(message: str) -> str:
+    """A commit message's first line, as a cherry-pick keeps it: without a leading branch
+    tag such as "[4.2.x]" and a trailing pull-request number such as "(#123)"."""
+    line = _first_line(message)
+    line = re.sub(r"^(\[[^\]]*\]\s*)+", "", line)
+    line = re.sub(r"\s*\(#\d+\)$", "", line)
+    return line.strip().lower()
+
+
 def _first_line(message: str) -> str:
     return message.strip().splitlines()[0][:120] if message.strip() else ""
 
@@ -147,10 +166,11 @@ def _first_line(message: str) -> str:
 class Tools:
     """The four read-only tools, and the verifier."""
 
-    def __init__(self, task: Task, github: GitHubClient) -> None:
+    def __init__(self, task: Task, github: GitHubClient, carried: bool = False) -> None:
         self.task = task
         self.github = github
         self.calls = 0
+        self.carried = carried  # ADR 0020: accept a commit whose change the release carries
 
     def _allowed(self, repo: str | None) -> str:
         if not repo or repo.lower() not in self.task.repos:
@@ -232,6 +252,9 @@ class Tools:
             return None, "discarded: the commit does not exist"
         full = change.commits[0]
         between, unread = self._between(name, full)
+        copy = None if between or not self.carried else self._carried(name, full, change)
+        if copy is not None:  # it changes non-test Python source, or no copy could match
+            return full, f"verified: the release carries its change as {copy[:12]}"
         if not between and unread:
             return None, (
                 f"discarded: GitHub cannot list every commit in {unread}, so whether it is "
@@ -242,6 +265,48 @@ class Tools:
         if not any(classify_path(f.filename) == "python" for f in change.files):
             return None, "discarded: touches no non-test Python source"
         return full, "verified"
+
+    def _carried(self, repo: str, full: str, change: ChangeSet) -> str | None:
+        """A commit between the release tags that carries this commit's change (ADR 0020):
+        its message names the commit, as a cherry-pick's does, or has the same first line,
+        and it makes 90% of the commit's changed lines in non-test Python source. At most
+        three such commits are read."""
+        wanted = changes.python_lines(change)
+        if not wanted:
+            return None
+        try:
+            message = str(
+                self.github.http.get_json(f"/repos/{repo}/commits/{full}", {"page": 1})["commit"][
+                    "message"
+                ]
+            )
+        except HttpError:
+            return None
+        title = _title(message)
+        named = []
+        for compared_repo, base, head in self.task.comparisons:
+            if compared_repo != repo:
+                continue
+            try:
+                commits = range_commits(self.github, repo, base, head)
+            except AuthError:
+                raise
+            except HttpError:
+                continue
+            for c in commits:
+                text = str(c["commit"]["message"])
+                if str(c["sha"]) != full and (full[:10] in text or _title(text) == title):
+                    named.append(str(c["sha"]))
+        for sha in list(dict.fromkeys(named))[:3]:
+            try:
+                copy = self.github.commit(repo, sha)
+            except AuthError:
+                raise
+            except (NotFoundError, HttpError):
+                continue
+            if changes.covers(changes.python_lines(copy), wanted):
+                return sha
+        return None
 
     def _between(self, repo: str, full: str) -> tuple[bool, str | None]:
         """Whether the commit is in one of the task's ranges for the repository; if not, the
@@ -347,10 +412,11 @@ def fit(messages: list[dict[str, str]], budget: int, count: Callable[[str], int]
 def locate(
     task: Task, llm: LLMClient, model: ModelConfig, template: PromptTemplate,
     github: GitHubClient, max_steps: int = MAX_STEPS, budget: int | None = None,
+    carried: bool = False,
 ) -> tuple[AgentRun, list[dict[str, str]]]:  # fmt: skip
     """Run the agent on one task: the result, and the full message list. ``budget``: the
     role's prompt budget in tokens, which every request is kept within."""
-    tools = Tools(task, github)
+    tools = Tools(task, github, carried)
     messages: list[dict[str, str]] = [
         {"role": "system", "content": template.system},
         {"role": "user", "content": render_task(template, task, max_steps)},

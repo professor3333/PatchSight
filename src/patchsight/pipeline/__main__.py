@@ -1993,26 +1993,51 @@ def panel_report_command(
 
 
 LOCATOR_SAMPLE = Path("benchmarks/locator/masked-v1.json")
+# The agent's declared evaluations: (sample, verifier accepts a commit whose change the release
+# carries, scored by the change too, prompt budget or None for the role's own). v2: ADR 0020.
+LOCATOR_VARIANTS: dict[str, tuple[Path, bool, bool, int | None]] = {
+    "v1": (LOCATOR_SAMPLE, False, False, None),
+    "v2": (Path("benchmarks/locator/masked-v2.json"), True, True, 10_000),
+}
 
 
 @app.command("locator-sample")
 def locator_sample_command(
     root: Root = Path(),
     cache: Annotated[Path, typer.Option(help="HTTP response cache.")] = Path(".cache/http"),
+    name: Annotated[str, typer.Option(help="Sample name; written to benchmarks/locator/.")] = (
+        "masked-v1"
+    ),
+    seed: Annotated[int | None, typer.Option(help="Shuffle seed (default: masked-v1's).")] = None,
+    exclude: Annotated[
+        list[Path] | None,
+        typer.Option(help="An earlier sample whose vulnerabilities are left out; repeatable."),
+    ] = None,
 ) -> None:
-    """Draw and freeze the masked sample for the fix-commit locator (needs GITHUB_TOKEN)."""
+    """Draw and freeze a masked sample for the fix-commit locator (needs GITHUB_TOKEN). Refuses
+    to overwrite a frozen sample."""
     from patchsight.pipeline.locator import masked
 
+    target = root / "benchmarks" / "locator" / f"{name}.json"
+    if target.exists():
+        raise typer.BadParameter(f"{target} is frozen; draw a new name instead")
+    left_out = frozenset(
+        c.vulnerability
+        for path in exclude or ()
+        for c in masked.MaskedSample.model_validate_json((root / path).read_text()).cases
+    )
     manifest, dump = _load_verified(root)
     by_id, groups, _ = _fix_groups(dump)
     github = GitHubClient(root / cache / "github", token=_github_token(), wait_for_rate_limit=3900)
     pypi = PyPIClient(root / cache / "pypi")
     try:
-        sample = masked.draw(groups, by_id, github, pypi, manifest.file(DUMP).sha256)
+        sample = masked.draw(
+            groups, by_id, github, pypi, manifest.file(DUMP).sha256,
+            seed=masked.SEED if seed is None else seed, name=name, exclude=left_out,
+        )  # fmt: skip
     finally:
         github.close()
         pypi.close()
-    target = root / LOCATOR_SAMPLE
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(sample.model_dump_json(indent=2) + "\n", "utf-8")
     typer.echo(f"{len(sample.cases)} cases from {sample.eligible:,} eligible -> {target}")
@@ -2022,12 +2047,19 @@ def locator_sample_command(
 def locator_eval_command(
     root: Root = Path(),
     cache: Annotated[Path, typer.Option(help="HTTP response cache.")] = Path(".cache/http"),
+    sample_path: Annotated[
+        Path, typer.Option("--sample", help="The frozen masked sample.")
+    ] = LOCATOR_SAMPLE,
+    by_change: Annotated[
+        bool,
+        typer.Option(help="Also score a wrong commit that makes a linked fix's change (ADR 0020)."),
+    ] = False,
 ) -> None:
-    """Score the fix-commit locator's variants on the frozen masked sample (needs
+    """Score the fix-commit locator's variants on a frozen masked sample (needs
     GITHUB_TOKEN unless every response is cached)."""
     from patchsight.pipeline.locator import baseline, masked
 
-    sample = masked.MaskedSample.model_validate_json((root / LOCATOR_SAMPLE).read_text("utf-8"))
+    sample = masked.MaskedSample.model_validate_json((root / sample_path).read_text("utf-8"))
     manifest, dump = _load_verified(root)
     if manifest.file(DUMP).sha256 != sample.snapshot_sha256:
         raise typer.BadParameter(
@@ -2039,7 +2071,10 @@ def locator_eval_command(
     )
     pypi = PyPIClient(root / cache / "pypi")
     try:
-        results = {v: tuple(masked.run(sample, by_id, github, pypi, v)) for v in baseline.VARIANTS}
+        results = {
+            v: tuple(masked.run(sample, by_id, github, pypi, v, by_change))
+            for v in baseline.VARIANTS
+        }
     finally:
         github.close()
         pypi.close()
@@ -2047,7 +2082,7 @@ def locator_eval_command(
         sample=sample.name, seed=sample.seed, snapshot_sha256=sample.snapshot_sha256,
         eligible=sample.eligible,
         scores=tuple(masked.summarise(v, r) for v, r in results.items()),
-        results=results,
+        results=results, scored_by_change=by_change,
     )  # fmt: skip
     target = root / "docs" / "reports" / f"locator-{sample.name}"
     target.with_name(target.name + ".md").write_text(masked.render_markdown(report), "utf-8")
@@ -2077,15 +2112,22 @@ def locator_agent_eval_command(
         float | None,
         typer.Option(help="Start no new case after this many minutes; resume by running again."),
     ] = None,
+    variant: Annotated[
+        str,
+        typer.Option(help="The declared evaluation: v1 (ADR 0011) or v2 (ADR 0020)."),
+    ] = "v1",
 ) -> None:
-    """Score the fix-commit locator agent on the frozen masked sample (needs GITHUB_TOKEN unless
+    """Score the fix-commit locator agent on a frozen masked sample (needs GITHUB_TOKEN unless
     every GitHub response is cached, and the model's key unless --cache-only). A run stopped by
     --max-minutes writes no report: every answer is cached, and the same command resumes."""
     started = time.monotonic()
     from patchsight.pipeline.llm.client import cache_only_client
     from patchsight.pipeline.locator import masked
 
-    sample = masked.MaskedSample.model_validate_json((root / LOCATOR_SAMPLE).read_text("utf-8"))
+    if variant not in LOCATOR_VARIANTS:
+        raise typer.BadParameter(f"--variant is one of {', '.join(LOCATOR_VARIANTS)}")
+    sample_path, carried, by_change, budget = LOCATOR_VARIANTS[variant]
+    sample = masked.MaskedSample.model_validate_json((root / sample_path).read_text("utf-8"))
     manifest, dump = _load_verified(root)
     if manifest.file(DUMP).sha256 != sample.snapshot_sha256:
         raise typer.BadParameter("the pinned snapshot is not the one the sample was drawn from")
@@ -2119,9 +2161,10 @@ def locator_agent_eval_command(
     try:
         results, runs = masked.run_agent(
             sample, by_id, github, pypi, llm, llm_config.models[role], template,
-            transcripts=root / "data" / "interim" / "locator" / tag, limit=limit,
-            budget=llm_config.prompt_budget(role),
+            transcripts=root / "data" / "interim" / "locator" / sample.name / tag, limit=limit,
+            budget=budget or llm_config.prompt_budget(role),
             deadline=None if max_minutes is None else started + max_minutes * 60,
+            carried=carried, scored_by_change=by_change,
         )  # fmt: skip
     except (QuotaExhaustedError, RateLimitedError) as stopped:
         typer.echo(f"stopped: {stopped}; every answer so far is cached, re-run to resume", err=True)
@@ -2145,6 +2188,7 @@ def locator_agent_eval_command(
     report = masked.LocatorReport(
         sample=sample.name, seed=sample.seed, snapshot_sha256=sample.snapshot_sha256,
         eligible=sample.eligible, scores=(scores,), results={"agent": tuple(results)},
+        scored_by_change=by_change,
     )  # fmt: skip
     summary = masked.summarise_agent(runs, model_id, template.version)
     committed = root / "docs" / "reports" / f"locator-{sample.name}.json"

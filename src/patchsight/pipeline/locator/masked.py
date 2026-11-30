@@ -27,6 +27,7 @@ from pydantic import BaseModel, ConfigDict
 from patchsight.pipeline.diffs.github import GitHubClient
 from patchsight.pipeline.http import HttpError, NotFoundError
 from patchsight.pipeline.ingest.aliases import AliasGroup
+from patchsight.pipeline.locator import changes
 from patchsight.pipeline.locator.baseline import (
     Located,
     Variant,
@@ -110,9 +111,12 @@ def draw(
     snapshot_sha256: str,
     size: int = SAMPLE_SIZE,
     seed: int = SEED,
+    name: str = "masked-v1",
+    exclude: frozenset[str] = frozenset(),
 ) -> MaskedSample:
     """Shuffle every vulnerability with a linked commit, then keep the first ``size``
-    that are eligible. Deterministic for a snapshot and a seed."""
+    that are eligible. Deterministic for a snapshot and a seed. ``exclude``: vulnerabilities
+    an earlier sample holds, so a new one is drawn from data not read yet."""
     with_commits = sorted(
         (
             g
@@ -126,12 +130,14 @@ def draw(
     random.Random(seed).shuffle(with_commits)  # noqa: S311 - a reproducible sample, not a secret
     cases: list[MaskedCase] = []
     for group in with_commits:
+        if group.key in exclude:
+            continue
         if (case := eligible_case(group, by_id, github, pypi)) is not None:
             cases.append(case)
             if len(cases) == size:
                 break
     return MaskedSample(
-        name="masked-v1", seed=seed, snapshot_sha256=snapshot_sha256,
+        name=name, seed=seed, snapshot_sha256=snapshot_sha256,
         eligible=len(with_commits), cases=tuple(cases),
     )  # fmt: skip
 
@@ -151,6 +157,33 @@ class CaseResult(BaseModel):
     outcome: str  # exact, wrong, abstained
     # For a wrong commit: whether a linked one was between the same two tags.
     linked_in_range: bool | None = None
+    # For a wrong commit, when scored (ADR 0020): whether it makes a linked fix's change.
+    same_change: bool | None = None
+
+
+def makes_linked_change(case: MaskedCase, commit: str, github: GitHubClient) -> bool:
+    """ADR 0020: the commit makes at least 90% of a linked fix's changed lines in non-test
+    Python source. A commit or linked fix GitHub cannot give makes no match."""
+    try:
+        mine = changes.python_lines(github.commit(case.repo, commit))
+    except HttpError:
+        return False
+    for linked in case.truth:
+        try:
+            theirs = changes.python_lines(github.commit(case.repo, linked))
+        except HttpError:
+            continue
+        if changes.covers(mine, theirs):
+            return True
+    return False
+
+
+def score_change(case: MaskedCase, result: CaseResult, github: GitHubClient) -> CaseResult:
+    """A wrong result, with whether it makes a linked fix's change; others as they are."""
+    if result.outcome != "wrong" or result.located.commit is None:
+        return result
+    same = makes_linked_change(case, result.located.commit, github)
+    return result.model_copy(update={"same_change": same})
 
 
 def score(case: MaskedCase, located: Located) -> CaseResult:
@@ -171,6 +204,7 @@ def run(
     github: GitHubClient,
     pypi: PyPIClient,
     variant: Variant,
+    scored_by_change: bool = False,
 ) -> list[CaseResult]:
     results = []
     for case in sample.cases:
@@ -184,6 +218,8 @@ def run(
             compared = [str(c["sha"]) for c in commits]
             inside = any(same_commit(c, t) for c in compared for t in case.truth)
             result = result.model_copy(update={"linked_in_range": inside})
+        if scored_by_change:
+            result = score_change(case, result, github)
         results.append(result)
     return results
 
@@ -199,6 +235,7 @@ class VariantScores(BaseModel):
     abstain_reasons: dict[str, int]
     wrong_linked_in_range: int  # wrong, though a linked commit was between the same tags
     median_requests: float
+    same_change: int = 0  # wrong by SHA, but making a linked fix's change (ADR 0020)
 
     def rate(self, n: int) -> tuple[float, float, float]:
         share = wilson(n, self.cases)
@@ -218,6 +255,7 @@ def summarise(variant: str, results: Sequence[CaseResult]) -> VariantScores:
         ),
         wrong_linked_in_range=sum(1 for r in results if r.linked_in_range),
         median_requests=statistics.median(r.located.requests for r in results) if results else 0,
+        same_change=sum(1 for r in results if r.same_change),
     )
 
 
@@ -230,6 +268,7 @@ class LocatorReport(BaseModel):
     eligible: int
     scores: tuple[VariantScores, ...]
     results: dict[str, tuple[CaseResult, ...]]
+    scored_by_change: bool = False  # ADR 0020's scoring, beside the SHA
 
 
 def render_markdown(report: LocatorReport) -> str:
@@ -294,7 +333,37 @@ def render_markdown(report: LocatorReport) -> str:
         for r in reasons
     ]
     lines.append("")
+    if report.scored_by_change:
+        lines += by_change(list(report.scores))
     return "\n".join(lines)
+
+
+def by_change(scores: Sequence[tuple[str, VariantScores]] | Sequence[VariantScores]) -> list[str]:
+    """ADR 0020's reading: a wrong commit that makes a linked fix's change is found."""
+    labelled = [s if isinstance(s, tuple) else (f"`{s.variant}`", s) for s in scores]
+
+    def pct(scores: VariantScores, n: int) -> str:
+        rate, low, high = scores.rate(n)
+        return f"{rate:.1%} ({n}; {low:.1%} to {high:.1%})"
+
+    return [
+        "## Scored by the change (ADR 0020)",
+        "",
+        "A located commit is **found** when it is a linked one, or when it makes at least 90% of "
+        "a linked fix's changed lines in non-test Python source: the same fix committed again, "
+        "such as a cherry-pick to a release branch. A record built from it names the same "
+        "definitions. **Wrong** is then a commit that makes a different change.",
+        "",
+        "| Locator | Found | of which the same change | Wrong: a different change |",
+        "|---|---:|---:|---:|",
+        *(
+            f"| {label} | {pct(s, s.exact + s.same_change)} | {s.same_change} | "
+            f"{pct(s, s.wrong - s.same_change)} |"
+            for label, s in labelled
+        ),
+        "| **Target** | 70% or more | | 5% or less |",
+        "",
+    ]
 
 
 class AgentSummary(BaseModel):
@@ -326,11 +395,14 @@ def run_agent(
     budget: int | None = None,
     deadline: float | None = None,
     clock: Any = None,
+    carried: bool = False,
+    scored_by_change: bool = False,
 ) -> tuple[list[CaseResult], list[Any]]:
     """The agent on the masked sample: scored results, and each run's summary. With
     ``transcripts`` (a directory), each case's message list is saved there. With a
     ``deadline`` (a ``clock`` value, ``time.monotonic`` by default), no new case starts after
-    it, so a run in a time-limited session can stop and resume from the cache."""
+    it, so a run in a time-limited session can stop and resume from the cache. ``carried``
+    and ``scored_by_change``: the verifier and the scoring of ADR 0020."""
     import time
 
     now = clock or time.monotonic
@@ -343,11 +415,14 @@ def run_agent(
             break
         advisories = [by_id[i] for i in case.advisory_ids if i in by_id]
         task = agent.build_task(case.vulnerability, advisories, case.package, github, pypi)
-        run, messages = agent.locate(task, llm, model, template, github, budget=budget)
+        run, messages = agent.locate(
+            task, llm, model, template, github, budget=budget, carried=carried
+        )
         runs.append(run)
         located = Located(repo=case.repo, commit=run.commit, reason=run.reason,
                           requests=run.tool_calls)  # fmt: skip
-        results.append(score(case, located))
+        result = score(case, located)
+        results.append(score_change(case, result, github) if scored_by_change else result)
         if transcripts is not None:
             transcripts.mkdir(parents=True, exist_ok=True)
             path = transcripts / f"{case.vulnerability}.json"
@@ -389,7 +464,9 @@ def render_agent_markdown(
         f"[baseline report](locator-{report.sample}.md), fix links hidden.",
         f"- **Agent:** `{agent.model}`, prompt `{agent.prompt_version}`, at most 8 steps, four "
         "read-only tools, the package's own repositories only (rule 8). Answers are kept only if "
-        "the commit exists, sits between the release tags and touches non-test Python source.",
+        "the commit exists, sits between the release tags"
+        + (" or the release carries its change (ADR 0020)" if report.scored_by_change else "")
+        + " and touches non-test Python source.",
         "",
         "| Locator | Exact SHA | Wrong commit | Abstained |",
         "|---|---:|---:|---:|",
@@ -417,4 +494,8 @@ def render_agent_markdown(
         "found commits.",
         "",
     ]
+    if report.scored_by_change:
+        lines += by_change([
+            *((f"`{b.variant}` (heuristic)", b) for b in baselines), ("**agent**", mine)
+        ])  # fmt: skip
     return "\n".join(lines)

@@ -3416,8 +3416,7 @@ def regression_freeze_command(
     from patchsight.pipeline.benchmarks import pypi_regression as regression
     from patchsight.pipeline.benchmarks.extraction import candidate_inputs
     from patchsight.pipeline.benchmarks.replay import _Recorder
-    from patchsight.pipeline.extract.extractor import extract_prompt
-    from patchsight.pipeline.extract.prompt import render
+    from patchsight.pipeline.extract.extractor import extract_attempts
 
     outcomes = {k: v for source in sources for k, v in llm_records.load(root / source).items()}
     if keep_cases:
@@ -3432,6 +3431,7 @@ def regression_freeze_command(
     by_key = {g.key: g for g in groups}
     llm_config = load_config(root / config)
     model = llm_config.models[role]
+    retry_limit = llm_config.retry_candidate_limit(role)
     template = load_template(root / prompt)
     counter = HfTokenizer(llm_config.tokenizer, root / cache / "tokenizer")
     github = GitHubClient(root / cache / "http" / "github", offline=True)
@@ -3443,26 +3443,29 @@ def regression_freeze_command(
             group, run = by_key[key], outcomes[key]
             fixes = build_db.fix_mappings(group, by_id, github, pypi)
             inputs, known = candidate_inputs(fixes.mappings, pypi_extract.PYTHON_KINDS)
-            rendered = render(
-                template, pypi_extract.advisory_text(group, by_id), inputs,
-                llm_config.prompt_budget(role), counter, llm_config.budget.max_hunk_lines,
-                llm_config.candidate_limit(role), llm_config.budget.candidate_order,
-                llm_config.input_bounds(role),
-            )  # fmt: skip
             recorder = _Recorder(root / cache / "llm", counter)
-            extract_prompt(recorder, model, key, rendered, known,
-                           llm_config.validation.dotted_entry_points)  # fmt: skip
+            # The attempts the live loop makes, answered from the cache: the prompt, and the
+            # second one with fewer candidates when the first got no valid answer.
+            attempts = extract_attempts(
+                recorder, model, template, pypi_extract.advisory_text(group, by_id), inputs,
+                known, llm_config.prompt_budget(role), counter,
+                llm_config.budget.max_hunk_lines, llm_config.candidate_limit(role),
+                llm_config.validation.dotted_entry_points, llm_config.budget.candidate_order,
+                retry_limit, llm_config.input_bounds(role),
+            )  # fmt: skip
+            rendered = attempts[0][0]
+            retried = attempts[1][0] if len(attempts) > 1 else None
             proposed: set[str] = set()
             for answer in recorder.answers:
                 with contextlib.suppress(json.JSONDecodeError, AttributeError, TypeError):
                     proposed |= set(json.loads(answer or "{}").get("public_entry_points") or ())
             paths = pypi_extract.defining_paths(fixes.mappings)
-            in_prompt = {(c.path, c.name) for c in rendered.candidates}
+            in_prompt = {(c.path, c.name) for p, _ in attempts for c in p.candidates}
             # Only names a proposal can resolve to matter: those it matches exactly or, with
             # dotted entry points on, on a dotted boundary. Keeping every such name keeps the
             # "exactly one match" rule exact in both modes.
             relevant = {k for k in known if any(lenient_match(p, k) for p in proposed)}
-            resolvable = relevant | {c.name for c in rendered.candidates}
+            resolvable = relevant | {name for _, name in in_prompt}
             fallback, _ = build_db.fallback_records(group, by_id, github, pypi, frozen_at)
             draft = regression.Case(
                 vulnerability=key, stratum=stratum, packages=run.packages,
@@ -3475,9 +3478,10 @@ def regression_freeze_command(
                 answers=tuple(recorder.answers), fallback=tuple(fallback),
                 expected=regression.Expected(status="", calls=0, vulnerable_symbols=(),
                                              entry_points=(), evidence=(), merge="", records=()),
+                retry_prompt=retried.model_copy(update={"messages": ()}) if retried else None,
             )  # fmt: skip
             expected = regression.replay(
-                draft, model.model, llm_config.validation.dotted_entry_points
+                draft, model.model, llm_config.validation.dotted_entry_points, retry_limit
             )
             ran = (
                 run.outcome.status,

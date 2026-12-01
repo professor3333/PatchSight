@@ -8,11 +8,14 @@ after the model has answered, and nothing more:
   messages are emptied, so no advisory text and no third-party code is stored (rule 13);
 * the names the changed files define that a proposed entry point can resolve to (exactly,
   or on a dotted boundary), and the files that define each name an entry point can become;
-* the **recorded answers**, in call order (``None`` where the provider rejected one);
+* the **recorded answers**, in call order (``None`` where the provider rejected one),
+  across both prompts when the run made the second try with fewer candidates
+  (``budget.output_cap = "retry"``); that prompt's metadata is kept too;
 * the vulnerability's fallback records: names, paths and commit SHAs.
 
 The replay goes through the live code: the extraction loop (validation, one repair,
-dead letter), evidence, symbol naming, entry-point qualification and the record merge.
+dead letter), the decision to retry with fewer candidates, evidence, symbol naming,
+entry-point qualification and the record merge.
 A change that moves any pinned field fails the check, which then lists every difference.
 Re-pinning on purpose is a new commit that says why.
 
@@ -27,7 +30,7 @@ from pydantic import BaseModel, ConfigDict
 
 from patchsight.db import FixCommitRef, Record, SymbolEvidence
 from patchsight.pipeline import build_db, llm_records
-from patchsight.pipeline.extract.extractor import extract_prompt
+from patchsight.pipeline.extract.extractor import combined, extract_prompt, retries
 from patchsight.pipeline.extract.prompt import RenderedPrompt
 from patchsight.pipeline.llm.client import (
     LLMClient,
@@ -81,9 +84,11 @@ class Case(BaseModel):
     known_names: tuple[str, ...]  # definitions a proposed entry point can resolve to
     definitions: dict[str, tuple[str, ...]]  # resolvable name -> changed files defining it
     kinds: tuple[tuple[str, str, str], ...]  # (path, name, kind) per candidate
-    answers: tuple[str | None, ...]
+    answers: tuple[str | None, ...]  # every prompt's, in call order
     fallback: tuple[Record, ...]
     expected: Expected
+    # The second prompt, cut to fewer candidates, when the run retried (messages emptied).
+    retry_prompt: RenderedPrompt | None = None
 
 
 class RegressionSet(BaseModel):
@@ -134,13 +139,38 @@ def _expected_records(records: Sequence[Record]) -> tuple[ExpectedRecord, ...]:
     )
 
 
-def replay(case: Case, model: str, dotted_entry_points: bool) -> Expected:
-    """The case's output, recomputed by the live code from its recorded answers."""
+class RetryMismatchError(Exception):
+    """The live code and the recorded run disagree on the second try."""
+
+
+def replay(
+    case: Case, model: str, dotted_entry_points: bool, retry_candidates: int | None = None
+) -> Expected:
+    """The case's output, recomputed by the live code from its recorded answers.
+
+    Raises ``RetryMismatchError`` when the code would make a second try the run did not
+    record, or with more candidates than ``retry_candidates`` allows."""
     config = ModelConfig(provider="replay", model=model, max_output_tokens=1, seed=0)
-    outcome = extract_prompt(
-        _Recorded(case.answers), config, case.vulnerability, case.prompt,
-        set(case.known_names), dotted_entry_points,
-    )  # fmt: skip
+    client = _Recorded(case.answers)
+    known = set(case.known_names)
+    first = extract_prompt(
+        client, config, case.vulnerability, case.prompt, known, dotted_entry_points
+    )
+    attempts = [(case.prompt, first)]
+    if retries(first, case.prompt, retry_candidates):
+        retry = case.retry_prompt
+        if retry is None:
+            raise RetryMismatchError("the code retries with fewer candidates; the run did not")
+        if retry_candidates is not None and len(retry.candidates) > retry_candidates:
+            raise RetryMismatchError(
+                f"the recorded retry holds {len(retry.candidates)} candidates; "
+                f"the limit is {retry_candidates}"
+            )
+        again = extract_prompt(
+            client, config, case.vulnerability, retry, known, dotted_entry_points
+        )
+        attempts.append((retry, again))
+    outcome = combined(attempts)
     kinds = {(path, name): kind for path, name, kind in case.kinds}
     paths = {name: set(files) for name, files in case.definitions.items()}
     extraction = PyPIExtraction(
@@ -171,10 +201,20 @@ class Difference(BaseModel):
     actual: str
 
 
-def check(regression: RegressionSet, dotted_entry_points: bool) -> list[Difference]:
+def check(
+    regression: RegressionSet, dotted_entry_points: bool, retry_candidates: int | None = None
+) -> list[Difference]:
     differences = []
     for case in regression.cases:
-        actual = replay(case, regression.model, dotted_entry_points)
+        try:
+            actual = replay(case, regression.model, dotted_entry_points, retry_candidates)
+        except RetryMismatchError as error:
+            recorded = "a second try" if case.retry_prompt else "no second try"
+            differences.append(Difference(
+                vulnerability=case.vulnerability, field="retry", expected=recorded,
+                actual=str(error),
+            ))  # fmt: skip
+            continue
         pinned, now = case.expected.model_dump(mode="json"), actual.model_dump(mode="json")
         for field in pinned:
             if pinned[field] != now[field]:

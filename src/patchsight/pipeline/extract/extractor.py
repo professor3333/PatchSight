@@ -170,11 +170,7 @@ def extract_attempts(
     )  # fmt: skip
     first = extract_prompt(llm, model, advisory.id, prompt, known_names, dotted_entry_points)
     attempts = [(prompt, first)]
-    if (
-        first.status == "dead_letter"
-        and retry_candidates is not None
-        and len(prompt.candidates) > retry_candidates
-    ):
+    if retries(first, prompt, retry_candidates):
         capped = render(
             template, advisory, inputs, budget_tokens, counter, max_hunk_lines,
             retry_candidates, candidate_order, input_limit,
@@ -182,6 +178,17 @@ def extract_attempts(
         again = extract_prompt(llm, model, advisory.id, capped, known_names, dotted_entry_points)
         attempts.append((capped, again))
     return attempts
+
+
+def retries(first: ExtractionOutcome, prompt: RenderedPrompt, retry_candidates: int | None) -> bool:
+    """Whether a prompt's outcome earns the second try with at most ``retry_candidates``
+    candidates: no valid answer, and more candidates than that. The regression replay asks
+    the same question of a recorded run."""
+    return (
+        first.status == "dead_letter"
+        and retry_candidates is not None
+        and len(prompt.candidates) > retry_candidates
+    )
 
 
 def combined(attempts: Sequence[tuple[RenderedPrompt, ExtractionOutcome]]) -> ExtractionOutcome:

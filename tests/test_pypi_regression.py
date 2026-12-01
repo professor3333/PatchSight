@@ -104,6 +104,65 @@ def test_check_lists_every_pinned_field_that_moved() -> None:
     }  # fmt: skip
 
 
+# The second try after a dead letter: the same advisory cut to fewer candidates
+# (budget.output_cap = "retry"), renumbered from F1.
+RETRY_PROMPT = PROMPT.model_copy(
+    update={"candidates": PROMPT.candidates[:1], "hunk_ids": ("H1",), "hunks": PROMPT.hunks[:1],
+            "truncated": True, "dropped": ("Loader.read",)}
+)  # fmt: skip
+
+
+def _retry_answer() -> str:
+    return json.dumps({
+        "items": [{"candidate_id": "F1", "is_vulnerable": True, "rationale": "F1 reason",
+                   "evidence_hunk_ids": ["H1"]}],
+        "public_entry_points": ["full_load"],
+    })  # fmt: skip
+
+
+def _retried() -> regression.Case:
+    # Answer and repair both fail on the full prompt; the cut prompt is answered.
+    case = _case(("{bad", "{still bad", _retry_answer()))
+    return case.model_copy(update={"retry_prompt": RETRY_PROMPT})
+
+
+def test_a_recorded_second_try_is_replayed_as_the_live_loop_makes_it() -> None:
+    out = regression.replay(_retried(), "m", False, retry_candidates=1)
+    assert (out.status, out.calls) == ("ok", 3)
+    assert out.vulnerable_symbols == ("pkg.core.load",)
+    assert out.entry_points == ("pkg.full_load",)
+    # Without the retry option the loop stops at the dead letter, as it did before it.
+    before = regression.replay(_retried(), "m", False, retry_candidates=None)
+    assert (before.status, before.calls) == ("dead_letter", 2)
+
+
+def test_a_second_try_the_run_did_not_record_is_a_difference() -> None:
+    pinned = _retried().model_copy(
+        update={"expected": regression.replay(_retried(), "m", False, retry_candidates=1)}
+    )
+    regression_set = regression.RegressionSet(
+        name="t", model="m", prompt_version="extract-v1", source="s", seed=1,
+        strata={"dead_letter": 1}, cases=(pinned,),
+    )  # fmt: skip
+    assert regression.check(regression_set, False, retry_candidates=1) == []
+    # A set frozen before the retry existed: the live code would send a prompt it never saw.
+    unrecorded = regression_set.model_copy(
+        update={"cases": (pinned.model_copy(update={"retry_prompt": None}),)}
+    )
+    (difference,) = regression.check(unrecorded, False, retry_candidates=1)
+    assert (difference.field, difference.expected) == ("retry", "no second try")
+    # A smaller limit than the run's: the recorded second prompt is no longer what is sent.
+    wider = pinned.model_copy(update={"retry_prompt": PROMPT})
+    (difference,) = regression.check(
+        regression_set.model_copy(update={"cases": (wider,)}), False, retry_candidates=1
+    )
+    assert difference.field == "retry"
+    assert "holds 2 candidates; the limit is 1" in difference.actual
+    # Without the retry option, a case pinned with its second try moves.
+    moved = regression.check(regression_set, False, retry_candidates=None)
+    assert {d.field for d in moved} >= {"status", "calls"}
+
+
 def test_the_selection_takes_rare_outcomes_first_and_is_seeded() -> None:
     from patchsight.pipeline.extract.extractor import ExtractionOutcome
     from patchsight.pipeline.pypi_extract import PyPIExtraction

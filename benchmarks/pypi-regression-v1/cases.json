@@ -2,7 +2,7 @@
  "name": "pypi-regression-v1",
  "model": "ggml-org/Qwen3.8-27B-GGUF@c1869413:Q4_K_M",
  "prompt_version": "extract-v1",
- "source": "data/interim/pypi-extract-dotted-promotion-kaggle_extractor-shard1of4.jsonl, data/interim/pypi-extract-dotted-promotion-kaggle_extractor-shard2of4.jsonl, data/interim/pypi-extract-dotted-promotion-kaggle_extractor-shard3of4.jsonl",
+ "source": "data/interim/pypi-extract-cap-retry-promotion-kaggle_extractor-shard1of4.jsonl, data/interim/pypi-extract-cap-retry-promotion-kaggle_extractor-shard2of4.jsonl, data/interim/pypi-extract-cap-retry-promotion-kaggle_extractor-shard3of4.jsonl",
  "seed": 20261120,
  "strata": {
   "dead_letter": 5,
@@ -148,7 +148,8 @@
       ]
      }
     ]
-   }
+   },
+   "retry_prompt": null
   },
   {
    "vulnerability": "GHSA-2hrw-hx67-34x6",
@@ -699,7 +700,8 @@
       ]
      }
     ]
-   }
+   },
+   "retry_prompt": null
   },
   {
    "vulnerability": "GHSA-36fq-jgmw-4r9c",
@@ -1250,7 +1252,8 @@
       ]
      }
     ]
-   }
+   },
+   "retry_prompt": null
   },
   {
    "vulnerability": "GHSA-39mj-jf6j-2qj3",
@@ -1387,7 +1390,8 @@
       ]
      }
     ]
-   }
+   },
+   "retry_prompt": null
   },
   {
    "vulnerability": "GHSA-3wwm-hjv7-23r3",
@@ -1530,7 +1534,8 @@
       ]
      }
     ]
-   }
+   },
+   "retry_prompt": null
   },
   {
    "vulnerability": "GHSA-562c-5r94-xh97",
@@ -1875,7 +1880,8 @@
       ]
      }
     ]
-   }
+   },
+   "retry_prompt": null
   },
   {
    "vulnerability": "GHSA-5jmr-gcrj-2c9q",
@@ -2166,7 +2172,8 @@
       ]
      }
     ]
-   }
+   },
+   "retry_prompt": null
   },
   {
    "vulnerability": "GHSA-6655-8ph2-63j3",
@@ -2309,7 +2316,8 @@
       ]
      }
     ]
-   }
+   },
+   "retry_prompt": null
   },
   {
    "vulnerability": "GHSA-68v3-g9cm-rmm6",
@@ -2580,7 +2588,8 @@
       "evidence": []
      }
     ]
-   }
+   },
+   "retry_prompt": null
   },
   {
    "vulnerability": "GHSA-6grp-75pq-c8cj",
@@ -2748,7 +2757,8 @@
       ]
      }
     ]
-   }
+   },
+   "retry_prompt": null
   },
   {
    "vulnerability": "GHSA-6hx8-3wjj-gr8g",
@@ -3067,7 +3077,8 @@
       ]
      }
     ]
-   }
+   },
+   "retry_prompt": null
   },
   {
    "vulnerability": "GHSA-7r7m-5h27-29hp",
@@ -3544,7 +3555,8 @@
       "evidence": []
      }
     ]
-   }
+   },
+   "retry_prompt": null
   },
   {
    "vulnerability": "GHSA-8863-4qmg-fr45",
@@ -3749,7 +3761,8 @@
       ]
      }
     ]
-   }
+   },
+   "retry_prompt": null
   },
   {
    "vulnerability": "GHSA-8m59-7xv8-735h",
@@ -3886,7 +3899,8 @@
       ]
      }
     ]
-   }
+   },
+   "retry_prompt": null
   },
   {
    "vulnerability": "GHSA-9jpv-c7p4-997x",
@@ -4540,7 +4554,8 @@
       ]
      }
     ]
-   }
+   },
+   "retry_prompt": null
   },
   {
    "vulnerability": "GHSA-c35g-jr5f-h83p",
@@ -4892,7 +4907,8 @@
       ]
      }
     ]
-   }
+   },
+   "retry_prompt": null
   },
   {
    "vulnerability": "GHSA-cqmh-mpx2-g633",
@@ -5034,7 +5050,8 @@
       "evidence": []
      }
     ]
-   }
+   },
+   "retry_prompt": null
   },
   {
    "vulnerability": "GHSA-f42p-vc8p-7x54",
@@ -5433,7 +5450,9 @@
     "truncated": false,
     "dropped": []
    },
-   "known_names": [],
+   "known_names": [
+    "ViewSource"
+   ],
    "definitions": {
     "APIFuzzer": [
      "APITester/views.py"
@@ -5600,7 +5619,8 @@
    ],
    "answers": [
     "{\n  \"items\": [\n    {\n      \"candidate_id\": \"F1\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"The change tightens the MD5 regex in the APIFuzzer function, which is unrelated to the LFI vulnerability described in the advisory for StaticAnalyzer/views.py.\",\n      \"evidence_hunk_ids\": [\n        \"H1\",\n        \"H2\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F2\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"The change tightens the MD5 regex in the StartScan function, which is unrelated to the LFI vulnerability described in the advisory for StaticAnalyzer/views.py.\",\n      \"evidence_hunk_ids\": [\n        \"H3\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F3\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"The change tightens the MD5 regex in the ActivityTester function, which is unrelated to the LFI vulnerability described in the advisory for StaticAnalyzer/views.py.\",\n      \"evidence_hunk_ids\": [\n        \"H10\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F4\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"The change tightens the MD5 regex in the DumpData function, which is unrelated to the LFI vulnerability described in the advisory for StaticAnalyzer/views.py.\",\n      \"evidence_hunk_ids\": [\n        \"H8\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F5\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"The change tightens the MD5 regex in the DynamicAnalyzer function, which is unrelated to the LFI vulnerability described in the advisory for StaticAnalyzer/views.py.\",\n      \"evidence_hunk_ids\": [\n        \"H4\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F6\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"The change tightens the MD5 regex in the ExportedActivityTester function, which is unrelated to the LFI vulnerability described in the advisory for StaticAnalyzer/views.py.\",\n      \"evidence_hunk_ids\": [\n        \"H9\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F7\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"The change tightens the MD5 regex in the FinalTest function, which is unrelated to the LFI vulnerability described in the advisory for StaticAnalyzer/views.py.\",\n      \"evidence_hunk_ids\": [\n        \"H7\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F8\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"The change tightens the MD5 regex in the GetEnv function, which is unrelated to the LFI vulnerability described in the advisory for StaticAnalyzer/views.py.\",\n      \"evidence_hunk_ids\": [\n        \"H5\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F9\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"The change tightens the MD5 regex in the Report function, which is unrelated to the LFI vulnerability described in the advisory for StaticAnalyzer/views.py.\",\n      \"evidence_hunk_ids\": [\n        \"H11\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F10\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"The change tightens the MD5 regex in the TakeScreenShot function, which is unrelated to the LFI vulnerability described in the advisory for StaticAnalyzer/views.py.\",\n      \"evidence_hunk_ids\": [\n        \"H6\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F11\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"The change tightens the MD5 regex in the View function, which is unrelated to the LFI vulnerability described in the advisory for StaticAnalyzer/views.py.\",\n      \"evidence_hunk_ids\": [\n        \"H12\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F12\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"The change tightens the MD5 regex in the Find function, which is unrelated to the LFI vulnerability described in the advisory for StaticAnalyzer/views.py.\",\n      \"evidence_hunk_ids\": [\n        \"H16\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F13\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"The change tightens the MD5 regex in the Java function, which is unrelated to the LFI vulnerability described in the advisory for StaticAnalyzer/views.py.\",\n      \"evidence_hunk_ids\": [\n        \"H14\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F14\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"The change tightens the MD5 regex in the ManifestView function, which is unrelated to the LFI vulnerability described in the advisory for StaticAnalyzer/views.py.\",\n      \"evidence_hunk_ids\": [\n        \"H18\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F15\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"The change tightens the MD5 regex in the PDF function, which is unrelated to the LFI vulnerability described in the advisory for StaticAnalyzer/views.py.\",\n      \"evidence_hunk_ids\": [\n        \"H13\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F16\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"The change tightens the MD5 regex in the Smali function, which is unrelated to the LFI vulnerability described in the advisory for StaticAnalyzer/views.py.\",\n      \"evidence_hunk_ids\": [\n        \"H15\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F17\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"The change tightens the MD5 regex in the StaticAnalyzer function, which is unrelated to the LFI vulnerability described in the advisory for StaticAnalyzer/views.py.\",\n      \"evidence_hunk_ids\": [\n        \"H19\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F18\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"The change tightens the MD5 regex in the StaticAnalyzer_iOS function, which is unrelated to the LFI vulnerability described in the advisory for Static",
-    "{\n  \"items\": [\n    {\n      \"candidate_id\": \"F1\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"The change tightens the MD5 regex in the APIFuzzer function, which is unrelated to the LFI vulnerability described in the advisory for StaticAnalyzer/views.py.\",\n      \"evidence_hunk_ids\": [\n        \"H1\",\n        \"H2\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F2\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"The change tightens the MD5 regex in the StartScan function, which is unrelated to the LFI vulnerability described in the advisory for StaticAnalyzer/views.py.\",\n      \"evidence_hunk_ids\": [\n        \"H3\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F3\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"The change tightens the MD5 regex in the ActivityTester function, which is unrelated to the LFI vulnerability described in the advisory for StaticAnalyzer/views.py.\",\n      \"evidence_hunk_ids\": [\n        \"H10\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F4\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"The change tightens the MD5 regex in the DumpData function, which is unrelated to the LFI vulnerability described in the advisory for StaticAnalyzer/views.py.\",\n      \"evidence_hunk_ids\": [\n        \"H8\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F5\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"The change tightens the MD5 regex in the DynamicAnalyzer function, which is unrelated to the LFI vulnerability described in the advisory for StaticAnalyzer/views.py.\",\n      \"evidence_hunk_ids\": [\n        \"H4\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F6\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"The change tightens the MD5 regex in the ExportedActivityTester function, which is unrelated to the LFI vulnerability described in the advisory for StaticAnalyzer/views.py.\",\n      \"evidence_hunk_ids\": [\n        \"H9\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F7\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"The change tightens the MD5 regex in the FinalTest function, which is unrelated to the LFI vulnerability described in the advisory for StaticAnalyzer/views.py.\",\n      \"evidence_hunk_ids\": [\n        \"H7\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F8\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"The change tightens the MD5 regex in the GetEnv function, which is unrelated to the LFI vulnerability described in the advisory for StaticAnalyzer/views.py.\",\n      \"evidence_hunk_ids\": [\n        \"H5\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F9\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"The change tightens the MD5 regex in the Report function, which is unrelated to the LFI vulnerability described in the advisory for StaticAnalyzer/views.py.\",\n      \"evidence_hunk_ids\": [\n        \"H11\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F10\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"The change tightens the MD5 regex in the TakeScreenShot function, which is unrelated to the LFI vulnerability described in the advisory for StaticAnalyzer/views.py.\",\n      \"evidence_hunk_ids\": [\n        \"H6\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F11\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"The change tightens the MD5 regex in the View function, which is unrelated to the LFI vulnerability described in the advisory for StaticAnalyzer/views.py.\",\n      \"evidence_hunk_ids\": [\n        \"H12\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F12\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"The change tightens the MD5 regex in the Find function, which is unrelated to the LFI vulnerability described in the advisory for StaticAnalyzer/views.py.\",\n      \"evidence_hunk_ids\": [\n        \"H16\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F13\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"The change tightens the MD5 regex in the Java function, which is unrelated to the LFI vulnerability described in the advisory for StaticAnalyzer/views.py.\",\n      \"evidence_hunk_ids\": [\n        \"H14\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F14\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"The change tightens the MD5 regex in the ManifestView function, which is unrelated to the LFI vulnerability described in the advisory for StaticAnalyzer/views.py.\",\n      \"evidence_hunk_ids\": [\n        \"H18\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F15\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"The change tightens the MD5 regex in the PDF function, which is unrelated to the LFI vulnerability described in the advisory for StaticAnalyzer/views.py.\",\n      \"evidence_hunk_ids\": [\n        \"H13\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F16\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"The change tightens the MD5 regex in the Smali function, which is unrelated to the LFI vulnerability described in the advisory for StaticAnalyzer/views.py.\",\n      \"evidence_hunk_ids\": [\n        \"H15\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F17\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"The change tightens the MD5 regex in the StaticAnalyzer function, which is unrelated to the LFI vulnerability described in the advisory for StaticAnalyzer/views.py.\",\n      \"evidence_hunk_ids\": [\n        \"H19\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F18\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"The change tightens the MD5 regex in the StaticAnalyzer_iOS function, which is unrelated to the LFI vulnerability described in the advisory for Static"
+    "{\n  \"items\": [\n    {\n      \"candidate_id\": \"F1\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"The change tightens the MD5 regex in the APIFuzzer function, which is unrelated to the LFI vulnerability described in the advisory for StaticAnalyzer/views.py.\",\n      \"evidence_hunk_ids\": [\n        \"H1\",\n        \"H2\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F2\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"The change tightens the MD5 regex in the StartScan function, which is unrelated to the LFI vulnerability described in the advisory for StaticAnalyzer/views.py.\",\n      \"evidence_hunk_ids\": [\n        \"H3\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F3\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"The change tightens the MD5 regex in the ActivityTester function, which is unrelated to the LFI vulnerability described in the advisory for StaticAnalyzer/views.py.\",\n      \"evidence_hunk_ids\": [\n        \"H10\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F4\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"The change tightens the MD5 regex in the DumpData function, which is unrelated to the LFI vulnerability described in the advisory for StaticAnalyzer/views.py.\",\n      \"evidence_hunk_ids\": [\n        \"H8\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F5\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"The change tightens the MD5 regex in the DynamicAnalyzer function, which is unrelated to the LFI vulnerability described in the advisory for StaticAnalyzer/views.py.\",\n      \"evidence_hunk_ids\": [\n        \"H4\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F6\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"The change tightens the MD5 regex in the ExportedActivityTester function, which is unrelated to the LFI vulnerability described in the advisory for StaticAnalyzer/views.py.\",\n      \"evidence_hunk_ids\": [\n        \"H9\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F7\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"The change tightens the MD5 regex in the FinalTest function, which is unrelated to the LFI vulnerability described in the advisory for StaticAnalyzer/views.py.\",\n      \"evidence_hunk_ids\": [\n        \"H7\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F8\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"The change tightens the MD5 regex in the GetEnv function, which is unrelated to the LFI vulnerability described in the advisory for StaticAnalyzer/views.py.\",\n      \"evidence_hunk_ids\": [\n        \"H5\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F9\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"The change tightens the MD5 regex in the Report function, which is unrelated to the LFI vulnerability described in the advisory for StaticAnalyzer/views.py.\",\n      \"evidence_hunk_ids\": [\n        \"H11\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F10\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"The change tightens the MD5 regex in the TakeScreenShot function, which is unrelated to the LFI vulnerability described in the advisory for StaticAnalyzer/views.py.\",\n      \"evidence_hunk_ids\": [\n        \"H6\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F11\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"The change tightens the MD5 regex in the View function, which is unrelated to the LFI vulnerability described in the advisory for StaticAnalyzer/views.py.\",\n      \"evidence_hunk_ids\": [\n        \"H12\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F12\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"The change tightens the MD5 regex in the Find function, which is unrelated to the LFI vulnerability described in the advisory for StaticAnalyzer/views.py.\",\n      \"evidence_hunk_ids\": [\n        \"H16\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F13\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"The change tightens the MD5 regex in the Java function, which is unrelated to the LFI vulnerability described in the advisory for StaticAnalyzer/views.py.\",\n      \"evidence_hunk_ids\": [\n        \"H14\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F14\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"The change tightens the MD5 regex in the ManifestView function, which is unrelated to the LFI vulnerability described in the advisory for StaticAnalyzer/views.py.\",\n      \"evidence_hunk_ids\": [\n        \"H18\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F15\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"The change tightens the MD5 regex in the PDF function, which is unrelated to the LFI vulnerability described in the advisory for StaticAnalyzer/views.py.\",\n      \"evidence_hunk_ids\": [\n        \"H13\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F16\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"The change tightens the MD5 regex in the Smali function, which is unrelated to the LFI vulnerability described in the advisory for StaticAnalyzer/views.py.\",\n      \"evidence_hunk_ids\": [\n        \"H15\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F17\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"The change tightens the MD5 regex in the StaticAnalyzer function, which is unrelated to the LFI vulnerability described in the advisory for StaticAnalyzer/views.py.\",\n      \"evidence_hunk_ids\": [\n        \"H19\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F18\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"The change tightens the MD5 regex in the StaticAnalyzer_iOS function, which is unrelated to the LFI vulnerability described in the advisory for Static",
+    "{\n  \"items\": [\n    {\n      \"candidate_id\": \"F1\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"The change in APIFuzzer tightens the MD5 regex to prevent injection, but the advisory specifically identifies the LFI vulnerability in StaticAnalyzer/views.py, not APITester.\",\n      \"evidence_hunk_ids\": []\n    },\n    {\n      \"candidate_id\": \"F2\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"The change in DynamicAnalyzer tightens the MD5 regex, but the advisory specifically identifies the LFI vulnerability in StaticAnalyzer/views.py, not DynamicAnalyzer.\",\n      \"evidence_hunk_ids\": []\n    },\n    {\n      \"candidate_id\": \"F3\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"The change in FinalTest tightens the MD5 regex, but the advisory specifically identifies the LFI vulnerability in StaticAnalyzer/views.py, not DynamicAnalyzer.\",\n      \"evidence_hunk_ids\": []\n    },\n    {\n      \"candidate_id\": \"F4\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"The change in GetEnv tightens the MD5 regex, but the advisory specifically identifies the LFI vulnerability in StaticAnalyzer/views.py, not DynamicAnalyzer.\",\n      \"evidence_hunk_ids\": []\n    },\n    {\n      \"candidate_id\": \"F5\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"The change in Report tightens the MD5 regex, but the advisory specifically identifies the LFI vulnerability in StaticAnalyzer/views.py, not DynamicAnalyzer.\",\n      \"evidence_hunk_ids\": []\n    },\n    {\n      \"candidate_id\": \"F6\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"The change in View tightens the MD5 regex, but the advisory specifically identifies the LFI vulnerability in StaticAnalyzer/views.py, not DynamicAnalyzer.\",\n      \"evidence_hunk_ids\": []\n    },\n    {\n      \"candidate_id\": \"F7\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"The change in Find tightens the MD5 regex, but the function does not appear to handle arbitrary file paths in a way that matches the LFI description, and the primary LFI vector is typically associated with file viewing functions like ViewSource.\",\n      \"evidence_hunk_ids\": []\n    },\n    {\n      \"candidate_id\": \"F8\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"The change in ManifestView tightens the MD5 regex, but the function is for viewing manifests, not arbitrary files, and the advisory points to a general LFI in the script which is most directly addressed by the file viewing functions.\",\n      \"evidence_hunk_ids\": []\n    },\n    {\n      \"candidate_id\": \"F9\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"The change in PDF tightens the MD5 regex, but the function is for generating PDFs, not reading arbitrary files.\",\n      \"evidence_hunk_ids\": []\n    },\n    {\n      \"candidate_id\": \"F10\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"The change in Smali tightens the MD5 regex, but the function is for viewing smali source, and the advisory's LFI is more broadly associated with the file viewing capabilities in the same file.\",\n      \"evidence_hunk_ids\": []\n    },\n    {\n      \"candidate_id\": \"F11\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"The change in StaticAnalyzer tightens the checksum regex, but this is the main analysis entry point, not the file reading endpoint.\",\n      \"evidence_hunk_ids\": []\n    },\n    {\n      \"candidate_id\": \"F12\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"The change in StaticAnalyzer_iOS tightens the checksum regex, but this is the iOS analysis entry point, not the file reading endpoint.\",\n      \"evidence_hunk_ids\": []\n    },\n    {\n      \"candidate_id\": \"F13\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"The change in ViewFile tightens the MD5 regex, but the function is specific to iOS file types and the advisory is general.\",\n      \"evidence_hunk_ids\": []\n    },\n    {\n      \"candidate_id\": \"F14\",\n      \"is_vulnerable\": true,\n      \"rationale\": \"The function ViewSource in StaticAnalyzer/views.py uses the user-supplied 'file' parameter to construct a file path, and the fix tightens the MD5 validation which was previously bypassable due to the unanchored regex, allowing path traversal or LFI.\",\n      \"evidence_hunk_ids\": [\n        \"H17\"\n      ]\n    }\n  ],\n  \"public_entry_points\": [\n    \"ViewSource\"\n  ]\n}"
    ],
    "fallback": [
     {
@@ -5774,18 +5794,37 @@
     }
    ],
    "expected": {
-    "status": "dead_letter",
-    "calls": 2,
-    "vulnerable_symbols": [],
-    "entry_points": [],
-    "evidence": [],
-    "merge": "fallback: extraction failed validation",
+    "status": "ok",
+    "calls": 3,
+    "vulnerable_symbols": [
+     "StaticAnalyzer.views.ViewSource"
+    ],
+    "entry_points": [
+     "StaticAnalyzer.views.ViewSource"
+    ],
+    "evidence": [
+     {
+      "qualified_name": "StaticAnalyzer.views.ViewSource",
+      "rationale": "The function ViewSource in StaticAnalyzer/views.py uses the user-supplied 'file' parameter to construct a file path, and the fix tightens the MD5 validation which was previously bypassable due to the unanchored regex, allowing path traversal or LFI.",
+      "hunks": [
+       {
+        "commit": "b9cdd1f52bdf127cf33bb1be369e374a2855f8e6",
+        "path": "StaticAnalyzer/views.py",
+        "old_start": 265,
+        "old_count": 7,
+        "new_start": 265,
+        "new_count": 7
+       }
+      ]
+     }
+    ],
+    "merge": "low: no valid second opinion",
     "records": [
      {
       "package": "mobsf",
       "confidence": "low",
-      "source": "fallback",
-      "tier_reason": "fallback: extraction by ggml-org/Qwen3.8-27B-GGUF@c1869413:Q4_K_M (prompt extract-v1) failed: no valid answer after one repair",
+      "source": "llm",
+      "tier_reason": "no valid second opinion",
       "symbols": [
        "APITester.views.APIFuzzer",
        "APITester.views.StartScan",
@@ -5808,9 +5847,296 @@
        "StaticAnalyzer.views.ViewFile",
        "StaticAnalyzer.views.ViewSource"
       ],
-      "entry_points": [],
-      "evidence": []
+      "entry_points": [
+       "StaticAnalyzer.views.ViewSource"
+      ],
+      "evidence": [
+       "StaticAnalyzer.views.ViewSource"
+      ]
      }
+    ]
+   },
+   "retry_prompt": {
+    "version": "extract-v1",
+    "messages": [],
+    "candidates": [
+     {
+      "id": "F1",
+      "path": "APITester/views.py",
+      "name": "APIFuzzer",
+      "hunk_ids": [
+       "H1",
+       "H2"
+      ]
+     },
+     {
+      "id": "F2",
+      "path": "DynamicAnalyzer/views.py",
+      "name": "DynamicAnalyzer",
+      "hunk_ids": [
+       "H4"
+      ]
+     },
+     {
+      "id": "F3",
+      "path": "DynamicAnalyzer/views.py",
+      "name": "FinalTest",
+      "hunk_ids": [
+       "H7"
+      ]
+     },
+     {
+      "id": "F4",
+      "path": "DynamicAnalyzer/views.py",
+      "name": "GetEnv",
+      "hunk_ids": [
+       "H5"
+      ]
+     },
+     {
+      "id": "F5",
+      "path": "DynamicAnalyzer/views.py",
+      "name": "Report",
+      "hunk_ids": [
+       "H11"
+      ]
+     },
+     {
+      "id": "F6",
+      "path": "DynamicAnalyzer/views.py",
+      "name": "View",
+      "hunk_ids": [
+       "H12"
+      ]
+     },
+     {
+      "id": "F7",
+      "path": "StaticAnalyzer/views.py",
+      "name": "Find",
+      "hunk_ids": [
+       "H16"
+      ]
+     },
+     {
+      "id": "F8",
+      "path": "StaticAnalyzer/views.py",
+      "name": "ManifestView",
+      "hunk_ids": [
+       "H18"
+      ]
+     },
+     {
+      "id": "F9",
+      "path": "StaticAnalyzer/views.py",
+      "name": "PDF",
+      "hunk_ids": [
+       "H13"
+      ]
+     },
+     {
+      "id": "F10",
+      "path": "StaticAnalyzer/views.py",
+      "name": "Smali",
+      "hunk_ids": [
+       "H15"
+      ]
+     },
+     {
+      "id": "F11",
+      "path": "StaticAnalyzer/views.py",
+      "name": "StaticAnalyzer",
+      "hunk_ids": [
+       "H19"
+      ]
+     },
+     {
+      "id": "F12",
+      "path": "StaticAnalyzer/views.py",
+      "name": "StaticAnalyzer_iOS",
+      "hunk_ids": [
+       "H20"
+      ]
+     },
+     {
+      "id": "F13",
+      "path": "StaticAnalyzer/views.py",
+      "name": "ViewFile",
+      "hunk_ids": [
+       "H21"
+      ]
+     },
+     {
+      "id": "F14",
+      "path": "StaticAnalyzer/views.py",
+      "name": "ViewSource",
+      "hunk_ids": [
+       "H17"
+      ]
+     }
+    ],
+    "hunk_ids": [
+     "H1",
+     "H2",
+     "H4",
+     "H5",
+     "H7",
+     "H11",
+     "H12",
+     "H13",
+     "H15",
+     "H16",
+     "H17",
+     "H18",
+     "H19",
+     "H20",
+     "H21"
+    ],
+    "hunks": [
+     {
+      "id": "H1",
+      "source": "b9cdd1f52bdf127cf33bb1be369e374a2855f8e6",
+      "path": "APITester/views.py",
+      "old_start": 48,
+      "old_count": 7,
+      "new_start": 48,
+      "new_count": 7
+     },
+     {
+      "id": "H2",
+      "source": "b9cdd1f52bdf127cf33bb1be369e374a2855f8e6",
+      "path": "APITester/views.py",
+      "old_start": 71,
+      "old_count": 7,
+      "new_start": 71,
+      "new_count": 7
+     },
+     {
+      "id": "H4",
+      "source": "b9cdd1f52bdf127cf33bb1be369e374a2855f8e6",
+      "path": "DynamicAnalyzer/views.py",
+      "old_start": 38,
+      "old_count": 7,
+      "new_start": 38,
+      "new_count": 7
+     },
+     {
+      "id": "H5",
+      "source": "b9cdd1f52bdf127cf33bb1be369e374a2855f8e6",
+      "path": "DynamicAnalyzer/views.py",
+      "old_start": 82,
+      "old_count": 7,
+      "new_start": 82,
+      "new_count": 7
+     },
+     {
+      "id": "H7",
+      "source": "b9cdd1f52bdf127cf33bb1be369e374a2855f8e6",
+      "path": "DynamicAnalyzer/views.py",
+      "old_start": 263,
+      "old_count": 7,
+      "new_start": 263,
+      "new_count": 7
+     },
+     {
+      "id": "H11",
+      "source": "b9cdd1f52bdf127cf33bb1be369e374a2855f8e6",
+      "path": "DynamicAnalyzer/views.py",
+      "old_start": 473,
+      "old_count": 7,
+      "new_start": 473,
+      "new_count": 7
+     },
+     {
+      "id": "H12",
+      "source": "b9cdd1f52bdf127cf33bb1be369e374a2855f8e6",
+      "path": "DynamicAnalyzer/views.py",
+      "old_start": 891,
+      "old_count": 7,
+      "new_start": 891,
+      "new_count": 7
+     },
+     {
+      "id": "H13",
+      "source": "b9cdd1f52bdf127cf33bb1be369e374a2855f8e6",
+      "path": "StaticAnalyzer/views.py",
+      "old_start": 34,
+      "old_count": 7,
+      "new_start": 34,
+      "new_count": 7
+     },
+     {
+      "id": "H15",
+      "source": "b9cdd1f52bdf127cf33bb1be369e374a2855f8e6",
+      "path": "StaticAnalyzer/views.py",
+      "old_start": 198,
+      "old_count": 7,
+      "new_start": 198,
+      "new_count": 7
+     },
+     {
+      "id": "H16",
+      "source": "b9cdd1f52bdf127cf33bb1be369e374a2855f8e6",
+      "path": "StaticAnalyzer/views.py",
+      "old_start": 224,
+      "old_count": 7,
+      "new_start": 224,
+      "new_count": 7
+     },
+     {
+      "id": "H17",
+      "source": "b9cdd1f52bdf127cf33bb1be369e374a2855f8e6",
+      "path": "StaticAnalyzer/views.py",
+      "old_start": 265,
+      "old_count": 7,
+      "new_start": 265,
+      "new_count": 7
+     },
+     {
+      "id": "H18",
+      "source": "b9cdd1f52bdf127cf33bb1be369e374a2855f8e6",
+      "path": "StaticAnalyzer/views.py",
+      "old_start": 304,
+      "old_count": 7,
+      "new_start": 304,
+      "new_count": 7
+     },
+     {
+      "id": "H19",
+      "source": "b9cdd1f52bdf127cf33bb1be369e374a2855f8e6",
+      "path": "StaticAnalyzer/views.py",
+      "old_start": 326,
+      "old_count": 7,
+      "new_start": 326,
+      "new_count": 7
+     },
+     {
+      "id": "H20",
+      "source": "b9cdd1f52bdf127cf33bb1be369e374a2855f8e6",
+      "path": "StaticAnalyzer/views.py",
+      "old_start": 1754,
+      "old_count": 7,
+      "new_start": 1754,
+      "new_count": 7
+     },
+     {
+      "id": "H21",
+      "source": "b9cdd1f52bdf127cf33bb1be369e374a2855f8e6",
+      "path": "StaticAnalyzer/views.py",
+      "old_start": 1963,
+      "old_count": 7,
+      "new_start": 1963,
+      "new_count": 7
+     }
+    ],
+    "estimated_tokens": 2960,
+    "truncated": true,
+    "dropped": [
+     "StartScan",
+     "ActivityTester",
+     "DumpData",
+     "ExportedActivityTester",
+     "TakeScreenShot",
+     "Java"
     ]
    }
   },
@@ -5949,7 +6275,8 @@
       ]
      }
     ]
-   }
+   },
+   "retry_prompt": null
   },
   {
    "vulnerability": "GHSA-fxpg-gg9g-76gj",
@@ -6170,7 +6497,8 @@
       ]
      }
     ]
-   }
+   },
+   "retry_prompt": null
   },
   {
    "vulnerability": "GHSA-gfm2-xm6c-37qc",
@@ -6530,7 +6858,8 @@
       ]
      }
     ]
-   }
+   },
+   "retry_prompt": null
   },
   {
    "vulnerability": "GHSA-gg84-qgv9-w4pq",
@@ -6724,7 +7053,8 @@
       ]
      }
     ]
-   }
+   },
+   "retry_prompt": null
   },
   {
    "vulnerability": "GHSA-h3rc-j82p-2c3h",
@@ -6967,7 +7297,8 @@
       ]
      }
     ]
-   }
+   },
+   "retry_prompt": null
   },
   {
    "vulnerability": "GHSA-hf94-8mx5-2vvj",
@@ -7104,7 +7435,8 @@
       ]
      }
     ]
-   }
+   },
+   "retry_prompt": null
   },
   {
    "vulnerability": "GHSA-hgcf-4mq8-5266",
@@ -7595,7 +7927,8 @@
       "evidence": []
      }
     ]
-   }
+   },
+   "retry_prompt": null
   },
   {
    "vulnerability": "GHSA-hrj7-f62f-j7x7",
@@ -7832,7 +8165,8 @@
       ]
      }
     ]
-   }
+   },
+   "retry_prompt": null
   },
   {
    "vulnerability": "GHSA-j274-m559-cj4j",
@@ -7975,7 +8309,8 @@
       ]
      }
     ]
-   }
+   },
+   "retry_prompt": null
   },
   {
    "vulnerability": "GHSA-j4mh-9wq6-8rg6",
@@ -8367,7 +8702,10 @@
      "ImageRepoProxy.save"
     ]
    },
-   "known_names": [],
+   "known_names": [
+    "ImageDataController.upload",
+    "upload_data_to_store"
+   ],
    "definitions": {
     "ImageDataController.upload": [
      "glance/api/v2/image_data.py"
@@ -8483,7 +8821,8 @@
    ],
    "answers": [
     "{\n  \"items\": [\n    {\n      \"candidate_id\": \"F1\",\n      \"is_vulnerable\": true,\n      \"rationale\": \"The fix adds handling for `exception.Duplicate` to detect if an image was deleted during upload, preventing the quota bypass and DoS described in the advisory.\",\n      \"evidence_hunk_ids\": [\n        \"H4\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F2\",\n      \"is_vulnerable\": true,\n      \"rationale\": \"The fix updates the `save` call to use `from_state='saving'` and catches `exception.Conflict` to handle race conditions where the image is deleted during upload.\",\n      \"evidence_hunk_ids\": [\n        \"H5\",\n        \"H6\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F3\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"This change adds a `from_state` parameter to the `ImageMemberRepo.save` method, which is a refactoring to support the state transition logic in the image repository, not the image member repository.\",\n      \"evidence_hunk_ids\": [\n        \"H8\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F4\",\n      \"is_vulnerable\": true,\n      \"rationale\": \"The fix passes `from_state` to `db_api.image_update`, enabling the database layer to enforce state transitions and prevent updates to deleted images.\",\n      \"evidence_hunk_ids\": [\n        \"H7\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F5\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"This change updates the `ImageRepoProxy.save` method in the notifier to pass the `from_state` parameter, which is a refactoring to support the new signature.\",\n      \"evidence_hunk_ids\": [\n        \"H11\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F6\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"This change updates the `ImageRepoProxy.save` method in the quota module to pass the `from_state` parameter, which is a refactoring to support the new signature.\",\n      \"evidence_hunk_ids\": [\n        \"H12\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F7\",\n      \"is_vulnerable\": true,\n      \"rationale\": \"The fix adds handling for `exception.Duplicate` to detect if an image was deleted during upload, preventing the quota bypass and DoS described in the advisory.\",\n      \"evidence_hunk_ids\": [\n        \"H16\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F8\",\n      \"is_vulnerable\": true,\n      \"rationale\": \"The fix updates the `save` call to use `from_state='saving'` and catches `exception.Conflict` to handle race conditions where the image is deleted during upload.\",\n      \"evidence_hunk_ids\": [\n        \"H17\",\n        \"H18\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F9\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"This change adds a `from_state` parameter to the `ImageMemberRepo.save` method, which is a refactoring to support the state transition logic in the image repository, not the image member repository.\",\n      \"evidence_hunk_ids\": [\n        \"H20\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F10\",\n      \"is_vulnerable\": true,\n      \"rationale\": \"The fix passes `from_state` to `db_api.image_update`, enabling the database layer to enforce state transitions and prevent updates to deleted images.\",\n      \"evidence_hunk_ids\": [\n        \"H19\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F11\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"This change updates the `ImageRepoProxy.save` method in the notifier to pass the `from_state` parameter, which is a refactoring to support the new signature.\",\n      \"evidence_hunk_ids\": [\n        \"H23\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F12\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"This change updates the `ImageRepoProxy.save` method in the quota module to pass the `from_state` parameter, which is a refactoring to support the new signature.\",\n      \"evidence_hunk_ids\": [\n        \"H24\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F13\",\n      \"is_vulnerable\": true,\n      \"rationale\": \"The fix adds handling for `exception.Duplicate` to detect if an image was deleted during upload, preventing the quota bypass and DoS described in the advisory.\",\n      \"evidence_hunk_ids\": [\n        \"H28\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F14\",\n      \"is_vulnerable\": true,\n      \"rationale\": \"The fix updates the `save` call to use `from_state='saving'` and catches `exception.Conflict` to handle race conditions where the image is deleted during upload.\",\n      \"evidence_hunk_ids\": [\n        \"H29\",\n        \"H30\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F15\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"This change adds a `from_state` parameter to the `ImageMemberRepo.save` method, which is a refactoring to support the state transition logic in the image repository, not the image member repository.\",\n      \"evidence_hunk_ids\": [\n        \"H32\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F16\",\n      \"is_vulnerable\": true,\n      \"rationale\": \"The fix passes `from_state` to `db_api.image_update`, enabling the database layer to enforce state transitions and prevent updates to deleted images.\",\n      \"evidence_hunk_ids\": [\n        \"H31\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F17\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"This change updates the `ImageRepoProxy.save` method in the quota module to pass the `from_state` parameter, which is a refactoring to support the new signature.\",\n      \"evidence_hunk_ids\": [\n        \"H35\"\n",
-    "{\n  \"items\": [\n    {\n      \"candidate_id\": \"F1\",\n      \"is_vulnerable\": true,\n      \"rationale\": \"The fix adds handling for `exception.Duplicate` to detect if an image was deleted during upload, preventing the quota bypass and DoS described in the advisory.\",\n      \"evidence_hunk_ids\": [\n        \"H4\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F2\",\n      \"is_vulnerable\": true,\n      \"rationale\": \"The fix updates the `save` call to use `from_state='saving'` and catches `exception.Conflict` to handle race conditions where the image is deleted during upload.\",\n      \"evidence_hunk_ids\": [\n        \"H5\",\n        \"H6\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F3\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"This change adds a `from_state` parameter to the `ImageMemberRepo.save` method, which is a refactoring to support the state transition logic in the image repository, not the image member repository.\",\n      \"evidence_hunk_ids\": [\n        \"H8\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F4\",\n      \"is_vulnerable\": true,\n      \"rationale\": \"The fix passes `from_state` to `db_api.image_update`, enabling the database layer to enforce state transitions and prevent updates to deleted images.\",\n      \"evidence_hunk_ids\": [\n        \"H7\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F5\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"This change updates the `ImageRepoProxy.save` method in the notifier to pass the `from_state` parameter, which is a refactoring to support the new signature.\",\n      \"evidence_hunk_ids\": [\n        \"H11\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F6\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"This change updates the `ImageRepoProxy.save` method in the quota module to pass the `from_state` parameter, which is a refactoring to support the new signature.\",\n      \"evidence_hunk_ids\": [\n        \"H12\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F7\",\n      \"is_vulnerable\": true,\n      \"rationale\": \"The fix adds handling for `exception.Duplicate` to detect if an image was deleted during upload, preventing the quota bypass and DoS described in the advisory.\",\n      \"evidence_hunk_ids\": [\n        \"H16\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F8\",\n      \"is_vulnerable\": true,\n      \"rationale\": \"The fix updates the `save` call to use `from_state='saving'` and catches `exception.Conflict` to handle race conditions where the image is deleted during upload.\",\n      \"evidence_hunk_ids\": [\n        \"H17\",\n        \"H18\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F9\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"This change adds a `from_state` parameter to the `ImageMemberRepo.save` method, which is a refactoring to support the state transition logic in the image repository, not the image member repository.\",\n      \"evidence_hunk_ids\": [\n        \"H20\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F10\",\n      \"is_vulnerable\": true,\n      \"rationale\": \"The fix passes `from_state` to `db_api.image_update`, enabling the database layer to enforce state transitions and prevent updates to deleted images.\",\n      \"evidence_hunk_ids\": [\n        \"H19\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F11\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"This change updates the `ImageRepoProxy.save` method in the notifier to pass the `from_state` parameter, which is a refactoring to support the new signature.\",\n      \"evidence_hunk_ids\": [\n        \"H23\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F12\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"This change updates the `ImageRepoProxy.save` method in the quota module to pass the `from_state` parameter, which is a refactoring to support the new signature.\",\n      \"evidence_hunk_ids\": [\n        \"H24\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F13\",\n      \"is_vulnerable\": true,\n      \"rationale\": \"The fix adds handling for `exception.Duplicate` to detect if an image was deleted during upload, preventing the quota bypass and DoS described in the advisory.\",\n      \"evidence_hunk_ids\": [\n        \"H28\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F14\",\n      \"is_vulnerable\": true,\n      \"rationale\": \"The fix updates the `save` call to use `from_state='saving'` and catches `exception.Conflict` to handle race conditions where the image is deleted during upload.\",\n      \"evidence_hunk_ids\": [\n        \"H29\",\n        \"H30\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F15\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"This change adds a `from_state` parameter to the `ImageMemberRepo.save` method, which is a refactoring to support the state transition logic in the image repository, not the image member repository.\",\n      \"evidence_hunk_ids\": [\n        \"H32\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F16\",\n      \"is_vulnerable\": true,\n      \"rationale\": \"The fix passes `from_state` to `db_api.image_update`, enabling the database layer to enforce state transitions and prevent updates to deleted images.\",\n      \"evidence_hunk_ids\": [\n        \"H31\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F17\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"This change updates the `ImageRepoProxy.save` method in the quota module to pass the `from_state` parameter, which is a refactoring to support the new signature.\",\n      \"evidence_hunk_ids\": [\n        \"H35\"\n"
+    "{\n  \"items\": [\n    {\n      \"candidate_id\": \"F1\",\n      \"is_vulnerable\": true,\n      \"rationale\": \"The fix adds handling for `exception.Duplicate` to detect if an image was deleted during upload, preventing the quota bypass and DoS described in the advisory.\",\n      \"evidence_hunk_ids\": [\n        \"H4\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F2\",\n      \"is_vulnerable\": true,\n      \"rationale\": \"The fix updates the `save` call to use `from_state='saving'` and catches `exception.Conflict` to handle race conditions where the image is deleted during upload.\",\n      \"evidence_hunk_ids\": [\n        \"H5\",\n        \"H6\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F3\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"This change adds a `from_state` parameter to the `ImageMemberRepo.save` method, which is a refactoring to support the state transition logic in the image repository, not the image member repository.\",\n      \"evidence_hunk_ids\": [\n        \"H8\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F4\",\n      \"is_vulnerable\": true,\n      \"rationale\": \"The fix passes `from_state` to `db_api.image_update`, enabling the database layer to enforce state transitions and prevent updates to deleted images.\",\n      \"evidence_hunk_ids\": [\n        \"H7\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F5\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"This change updates the `ImageRepoProxy.save` method in the notifier to pass the `from_state` parameter, which is a refactoring to support the new signature.\",\n      \"evidence_hunk_ids\": [\n        \"H11\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F6\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"This change updates the `ImageRepoProxy.save` method in the quota module to pass the `from_state` parameter, which is a refactoring to support the new signature.\",\n      \"evidence_hunk_ids\": [\n        \"H12\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F7\",\n      \"is_vulnerable\": true,\n      \"rationale\": \"The fix adds handling for `exception.Duplicate` to detect if an image was deleted during upload, preventing the quota bypass and DoS described in the advisory.\",\n      \"evidence_hunk_ids\": [\n        \"H16\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F8\",\n      \"is_vulnerable\": true,\n      \"rationale\": \"The fix updates the `save` call to use `from_state='saving'` and catches `exception.Conflict` to handle race conditions where the image is deleted during upload.\",\n      \"evidence_hunk_ids\": [\n        \"H17\",\n        \"H18\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F9\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"This change adds a `from_state` parameter to the `ImageMemberRepo.save` method, which is a refactoring to support the state transition logic in the image repository, not the image member repository.\",\n      \"evidence_hunk_ids\": [\n        \"H20\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F10\",\n      \"is_vulnerable\": true,\n      \"rationale\": \"The fix passes `from_state` to `db_api.image_update`, enabling the database layer to enforce state transitions and prevent updates to deleted images.\",\n      \"evidence_hunk_ids\": [\n        \"H19\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F11\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"This change updates the `ImageRepoProxy.save` method in the notifier to pass the `from_state` parameter, which is a refactoring to support the new signature.\",\n      \"evidence_hunk_ids\": [\n        \"H23\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F12\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"This change updates the `ImageRepoProxy.save` method in the quota module to pass the `from_state` parameter, which is a refactoring to support the new signature.\",\n      \"evidence_hunk_ids\": [\n        \"H24\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F13\",\n      \"is_vulnerable\": true,\n      \"rationale\": \"The fix adds handling for `exception.Duplicate` to detect if an image was deleted during upload, preventing the quota bypass and DoS described in the advisory.\",\n      \"evidence_hunk_ids\": [\n        \"H28\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F14\",\n      \"is_vulnerable\": true,\n      \"rationale\": \"The fix updates the `save` call to use `from_state='saving'` and catches `exception.Conflict` to handle race conditions where the image is deleted during upload.\",\n      \"evidence_hunk_ids\": [\n        \"H29\",\n        \"H30\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F15\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"This change adds a `from_state` parameter to the `ImageMemberRepo.save` method, which is a refactoring to support the state transition logic in the image repository, not the image member repository.\",\n      \"evidence_hunk_ids\": [\n        \"H32\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F16\",\n      \"is_vulnerable\": true,\n      \"rationale\": \"The fix passes `from_state` to `db_api.image_update`, enabling the database layer to enforce state transitions and prevent updates to deleted images.\",\n      \"evidence_hunk_ids\": [\n        \"H31\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F17\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"This change updates the `ImageRepoProxy.save` method in the quota module to pass the `from_state` parameter, which is a refactoring to support the new signature.\",\n      \"evidence_hunk_ids\": [\n        \"H35\"\n",
+    "{\n  \"items\": [\n    {\n      \"candidate_id\": \"F1\",\n      \"is_vulnerable\": true,\n      \"rationale\": \"The fix adds handling for `exception.Duplicate` to detect if an image was deleted during upload, preventing the quota bypass and DoS described in the advisory.\",\n      \"evidence_hunk_ids\": [\n        \"H4\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F2\",\n      \"is_vulnerable\": true,\n      \"rationale\": \"The fix updates the save call to use `from_state='saving'` and handles `exception.Conflict` to ensure proper state transitions and error handling when an image is deleted during upload.\",\n      \"evidence_hunk_ids\": [\n        \"H5\",\n        \"H6\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F3\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"This change adds a `from_state` parameter to the `ImageMemberRepo.save` method, which is a refactoring to support the state transition logic in other parts of the codebase, not the direct vulnerability fix.\",\n      \"evidence_hunk_ids\": [\n        \"H8\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F4\",\n      \"is_vulnerable\": true,\n      \"rationale\": \"The fix passes `from_state` to the database update call, enabling the state transition check that prevents the quota bypass when an image is deleted during upload.\",\n      \"evidence_hunk_ids\": [\n        \"H7\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F5\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"This change adds a `from_state` parameter to the `ImageRepoProxy.save` method, which is a refactoring to support the state transition logic in other parts of the codebase, not the direct vulnerability fix.\",\n      \"evidence_hunk_ids\": [\n        \"H12\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F6\",\n      \"is_vulnerable\": true,\n      \"rationale\": \"The fix adds handling for `exception.Duplicate` to detect if an image was deleted during upload, preventing the quota bypass and DoS described in the advisory.\",\n      \"evidence_hunk_ids\": [\n        \"H16\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F7\",\n      \"is_vulnerable\": true,\n      \"rationale\": \"The fix updates the save call to use `from_state='saving'` and handles `exception.Conflict` to ensure proper state transitions and error handling when an image is deleted during upload.\",\n      \"evidence_hunk_ids\": [\n        \"H17\",\n        \"H18\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F8\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"This change adds a `from_state` parameter to the `ImageMemberRepo.save` method, which is a refactoring to support the state transition logic in other parts of the codebase, not the direct vulnerability fix.\",\n      \"evidence_hunk_ids\": [\n        \"H20\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F9\",\n      \"is_vulnerable\": true,\n      \"rationale\": \"The fix passes `from_state` to the database update call, enabling the state transition check that prevents the quota bypass when an image is deleted during upload.\",\n      \"evidence_hunk_ids\": [\n        \"H19\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F10\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"This change adds a `from_state` parameter to the `ImageRepoProxy.save` method, which is a refactoring to support the state transition logic in other parts of the codebase, not the direct vulnerability fix.\",\n      \"evidence_hunk_ids\": [\n        \"H24\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F11\",\n      \"is_vulnerable\": true,\n      \"rationale\": \"The fix adds handling for `exception.Duplicate` to detect if an image was deleted during upload, preventing the quota bypass and DoS described in the advisory.\",\n      \"evidence_hunk_ids\": [\n        \"H28\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F12\",\n      \"is_vulnerable\": true,\n      \"rationale\": \"The fix updates the save call to use `from_state='saving'` and handles `exception.Conflict` to ensure proper state transitions and error handling when an image is deleted during upload.\",\n      \"evidence_hunk_ids\": [\n        \"H29\",\n        \"H30\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F13\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"This change adds a `from_state` parameter to the `ImageMemberRepo.save` method, which is a refactoring to support the state transition logic in other parts of the codebase, not the direct vulnerability fix.\",\n      \"evidence_hunk_ids\": [\n        \"H32\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F14\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"This change adds a `from_state` parameter to the `ImageRepoProxy.save` method, which is a refactoring to support the state transition logic in other parts of the codebase, not the direct vulnerability fix.\",\n      \"evidence_hunk_ids\": [\n        \"H35\"\n      ]\n    }\n  ],\n  \"public_entry_points\": [\n    \"upload_data_to_store\",\n    \"ImageDataController.upload\"\n  ]\n}"
    ],
    "fallback": [
     {
@@ -8607,18 +8946,132 @@
     }
    ],
    "expected": {
-    "status": "dead_letter",
-    "calls": 2,
-    "vulnerable_symbols": [],
-    "entry_points": [],
-    "evidence": [],
-    "merge": "fallback: extraction failed validation",
+    "status": "ok",
+    "calls": 3,
+    "vulnerable_symbols": [
+     "glance.api.v1.upload_utils.upload_data_to_store",
+     "glance.api.v2.image_data.ImageDataController.upload",
+     "glance.db.ImageRepo.save"
+    ],
+    "entry_points": [
+     "glance.api.v1.upload_utils.upload_data_to_store",
+     "glance.api.v2.image_data.ImageDataController.upload"
+    ],
+    "evidence": [
+     {
+      "qualified_name": "glance.api.v1.upload_utils.upload_data_to_store",
+      "rationale": "The fix adds handling for `exception.Duplicate` to detect if an image was deleted during upload, preventing the quota bypass and DoS described in the advisory.",
+      "hunks": [
+       {
+        "commit": "0dc8fbb3479a53c5bba8475d14f4c7206904c5ea",
+        "path": "glance/api/v1/upload_utils.py",
+        "old_start": 153,
+        "old_count": 14,
+        "new_start": 153,
+        "new_count": 21
+       },
+       {
+        "commit": "7d5d8657fd70b20518610b3c6f8e41e16c72fa31",
+        "path": "glance/api/v1/upload_utils.py",
+        "old_start": 153,
+        "old_count": 12,
+        "new_start": 153,
+        "new_count": 19
+       },
+       {
+        "commit": "f1260cc771ee068651aa62b972bef49d9af81eb0",
+        "path": "glance/api/v1/upload_utils.py",
+        "old_start": 146,
+        "old_count": 14,
+        "new_start": 146,
+        "new_count": 21
+       }
+      ]
+     },
+     {
+      "qualified_name": "glance.api.v2.image_data.ImageDataController.upload",
+      "rationale": "The fix updates the save call to use `from_state='saving'` and handles `exception.Conflict` to ensure proper state transitions and error handling when an image is deleted during upload.",
+      "hunks": [
+       {
+        "commit": "0dc8fbb3479a53c5bba8475d14f4c7206904c5ea",
+        "path": "glance/api/v2/image_data.py",
+        "old_start": 72,
+        "old_count": 14,
+        "new_start": 72,
+        "new_count": 12
+       },
+       {
+        "commit": "0dc8fbb3479a53c5bba8475d14f4c7206904c5ea",
+        "path": "glance/api/v2/image_data.py",
+        "old_start": 152,
+        "old_count": 6,
+        "new_start": 150,
+        "new_count": 10
+       },
+       {
+        "commit": "7d5d8657fd70b20518610b3c6f8e41e16c72fa31",
+        "path": "glance/api/v2/image_data.py",
+        "old_start": 73,
+        "old_count": 8,
+        "new_start": 73,
+        "new_count": 8
+       },
+       {
+        "commit": "7d5d8657fd70b20518610b3c6f8e41e16c72fa31",
+        "path": "glance/api/v2/image_data.py",
+        "old_start": 152,
+        "old_count": 6,
+        "new_start": 152,
+        "new_count": 10
+       },
+       {
+        "commit": "f1260cc771ee068651aa62b972bef49d9af81eb0",
+        "path": "glance/api/v2/image_data.py",
+        "old_start": 66,
+        "old_count": 13,
+        "new_start": 67,
+        "new_count": 12
+       },
+       {
+        "commit": "f1260cc771ee068651aa62b972bef49d9af81eb0",
+        "path": "glance/api/v2/image_data.py",
+        "old_start": 131,
+        "old_count": 6,
+        "new_start": 131,
+        "new_count": 10
+       }
+      ]
+     },
+     {
+      "qualified_name": "glance.db.ImageRepo.save",
+      "rationale": "The fix passes `from_state` to the database update call, enabling the state transition check that prevents the quota bypass when an image is deleted during upload.",
+      "hunks": [
+       {
+        "commit": "0dc8fbb3479a53c5bba8475d14f4c7206904c5ea",
+        "path": "glance/db/__init__.py",
+        "old_start": 166,
+        "old_count": 15,
+        "new_start": 166,
+        "new_count": 16
+       },
+       {
+        "commit": "7d5d8657fd70b20518610b3c6f8e41e16c72fa31",
+        "path": "glance/db/__init__.py",
+        "old_start": 164,
+        "old_count": 15,
+        "new_start": 164,
+        "new_count": 16
+       }
+      ]
+     }
+    ],
+    "merge": "low: no valid second opinion",
     "records": [
      {
       "package": "glance",
       "confidence": "low",
-      "source": "fallback",
-      "tier_reason": "fallback: extraction by ggml-org/Qwen3.8-27B-GGUF@c1869413:Q4_K_M (prompt extract-v1) failed: no valid answer after one repair",
+      "source": "llm",
+      "tier_reason": "no valid second opinion",
       "symbols": [
        "glance.api.authorization.ImageMemberRepoProxy.save",
        "glance.api.policy.ImageMemberRepoProxy.save",
@@ -8633,9 +9086,334 @@
        "glance.quota.ImageRepoProxy.save",
        "glance.store.ImageRepoProxy.save"
       ],
-      "entry_points": [],
-      "evidence": []
+      "entry_points": [
+       "glance.api.v1.upload_utils.upload_data_to_store",
+       "glance.api.v2.image_data.ImageDataController.upload"
+      ],
+      "evidence": [
+       "glance.api.v1.upload_utils.upload_data_to_store",
+       "glance.api.v2.image_data.ImageDataController.upload",
+       "glance.db.ImageRepo.save"
+      ]
      }
+    ]
+   },
+   "retry_prompt": {
+    "version": "extract-v1",
+    "messages": [],
+    "candidates": [
+     {
+      "id": "F1",
+      "path": "glance/api/v1/upload_utils.py",
+      "name": "upload_data_to_store",
+      "hunk_ids": [
+       "H4"
+      ]
+     },
+     {
+      "id": "F2",
+      "path": "glance/api/v2/image_data.py",
+      "name": "ImageDataController.upload",
+      "hunk_ids": [
+       "H5",
+       "H6"
+      ]
+     },
+     {
+      "id": "F3",
+      "path": "glance/db/__init__.py",
+      "name": "ImageMemberRepo.save",
+      "hunk_ids": [
+       "H8"
+      ]
+     },
+     {
+      "id": "F4",
+      "path": "glance/db/__init__.py",
+      "name": "ImageRepo.save",
+      "hunk_ids": [
+       "H7"
+      ]
+     },
+     {
+      "id": "F5",
+      "path": "glance/quota/__init__.py",
+      "name": "ImageRepoProxy.save",
+      "hunk_ids": [
+       "H12"
+      ]
+     },
+     {
+      "id": "F6",
+      "path": "glance/api/v1/upload_utils.py",
+      "name": "upload_data_to_store",
+      "hunk_ids": [
+       "H16"
+      ]
+     },
+     {
+      "id": "F7",
+      "path": "glance/api/v2/image_data.py",
+      "name": "ImageDataController.upload",
+      "hunk_ids": [
+       "H17",
+       "H18"
+      ]
+     },
+     {
+      "id": "F8",
+      "path": "glance/db/__init__.py",
+      "name": "ImageMemberRepo.save",
+      "hunk_ids": [
+       "H20"
+      ]
+     },
+     {
+      "id": "F9",
+      "path": "glance/db/__init__.py",
+      "name": "ImageRepo.save",
+      "hunk_ids": [
+       "H19"
+      ]
+     },
+     {
+      "id": "F10",
+      "path": "glance/quota/__init__.py",
+      "name": "ImageRepoProxy.save",
+      "hunk_ids": [
+       "H24"
+      ]
+     },
+     {
+      "id": "F11",
+      "path": "glance/api/v1/upload_utils.py",
+      "name": "upload_data_to_store",
+      "hunk_ids": [
+       "H28"
+      ]
+     },
+     {
+      "id": "F12",
+      "path": "glance/api/v2/image_data.py",
+      "name": "ImageDataController.upload",
+      "hunk_ids": [
+       "H29",
+       "H30"
+      ]
+     },
+     {
+      "id": "F13",
+      "path": "glance/db/__init__.py",
+      "name": "ImageMemberRepo.save",
+      "hunk_ids": [
+       "H32"
+      ]
+     },
+     {
+      "id": "F14",
+      "path": "glance/quota/__init__.py",
+      "name": "ImageRepoProxy.save",
+      "hunk_ids": [
+       "H35"
+      ]
+     }
+    ],
+    "hunk_ids": [
+     "H4",
+     "H5",
+     "H6",
+     "H7",
+     "H8",
+     "H12",
+     "H16",
+     "H17",
+     "H18",
+     "H19",
+     "H20",
+     "H24",
+     "H28",
+     "H29",
+     "H30",
+     "H32",
+     "H35"
+    ],
+    "hunks": [
+     {
+      "id": "H4",
+      "source": "0dc8fbb3479a53c5bba8475d14f4c7206904c5ea",
+      "path": "glance/api/v1/upload_utils.py",
+      "old_start": 153,
+      "old_count": 14,
+      "new_start": 153,
+      "new_count": 21
+     },
+     {
+      "id": "H5",
+      "source": "0dc8fbb3479a53c5bba8475d14f4c7206904c5ea",
+      "path": "glance/api/v2/image_data.py",
+      "old_start": 72,
+      "old_count": 14,
+      "new_start": 72,
+      "new_count": 12
+     },
+     {
+      "id": "H6",
+      "source": "0dc8fbb3479a53c5bba8475d14f4c7206904c5ea",
+      "path": "glance/api/v2/image_data.py",
+      "old_start": 152,
+      "old_count": 6,
+      "new_start": 150,
+      "new_count": 10
+     },
+     {
+      "id": "H7",
+      "source": "0dc8fbb3479a53c5bba8475d14f4c7206904c5ea",
+      "path": "glance/db/__init__.py",
+      "old_start": 166,
+      "old_count": 15,
+      "new_start": 166,
+      "new_count": 16
+     },
+     {
+      "id": "H8",
+      "source": "0dc8fbb3479a53c5bba8475d14f4c7206904c5ea",
+      "path": "glance/db/__init__.py",
+      "old_start": 267,
+      "old_count": 7,
+      "new_start": 268,
+      "new_count": 7
+     },
+     {
+      "id": "H12",
+      "source": "0dc8fbb3479a53c5bba8475d14f4c7206904c5ea",
+      "path": "glance/quota/__init__.py",
+      "old_start": 104,
+      "old_count": 10,
+      "new_start": 104,
+      "new_count": 10
+     },
+     {
+      "id": "H16",
+      "source": "7d5d8657fd70b20518610b3c6f8e41e16c72fa31",
+      "path": "glance/api/v1/upload_utils.py",
+      "old_start": 153,
+      "old_count": 12,
+      "new_start": 153,
+      "new_count": 19
+     },
+     {
+      "id": "H17",
+      "source": "7d5d8657fd70b20518610b3c6f8e41e16c72fa31",
+      "path": "glance/api/v2/image_data.py",
+      "old_start": 73,
+      "old_count": 8,
+      "new_start": 73,
+      "new_count": 8
+     },
+     {
+      "id": "H18",
+      "source": "7d5d8657fd70b20518610b3c6f8e41e16c72fa31",
+      "path": "glance/api/v2/image_data.py",
+      "old_start": 152,
+      "old_count": 6,
+      "new_start": 152,
+      "new_count": 10
+     },
+     {
+      "id": "H19",
+      "source": "7d5d8657fd70b20518610b3c6f8e41e16c72fa31",
+      "path": "glance/db/__init__.py",
+      "old_start": 164,
+      "old_count": 15,
+      "new_start": 164,
+      "new_count": 16
+     },
+     {
+      "id": "H20",
+      "source": "7d5d8657fd70b20518610b3c6f8e41e16c72fa31",
+      "path": "glance/db/__init__.py",
+      "old_start": 265,
+      "old_count": 7,
+      "new_start": 266,
+      "new_count": 7
+     },
+     {
+      "id": "H24",
+      "source": "7d5d8657fd70b20518610b3c6f8e41e16c72fa31",
+      "path": "glance/quota/__init__.py",
+      "old_start": 104,
+      "old_count": 10,
+      "new_start": 104,
+      "new_count": 10
+     },
+     {
+      "id": "H28",
+      "source": "f1260cc771ee068651aa62b972bef49d9af81eb0",
+      "path": "glance/api/v1/upload_utils.py",
+      "old_start": 146,
+      "old_count": 14,
+      "new_start": 146,
+      "new_count": 21
+     },
+     {
+      "id": "H29",
+      "source": "f1260cc771ee068651aa62b972bef49d9af81eb0",
+      "path": "glance/api/v2/image_data.py",
+      "old_start": 66,
+      "old_count": 13,
+      "new_start": 67,
+      "new_count": 12
+     },
+     {
+      "id": "H30",
+      "source": "f1260cc771ee068651aa62b972bef49d9af81eb0",
+      "path": "glance/api/v2/image_data.py",
+      "old_start": 131,
+      "old_count": 6,
+      "new_start": 131,
+      "new_count": 10
+     },
+     {
+      "id": "H32",
+      "source": "f1260cc771ee068651aa62b972bef49d9af81eb0",
+      "path": "glance/db/__init__.py",
+      "old_start": 263,
+      "old_count": 7,
+      "new_start": 264,
+      "new_count": 7
+     },
+     {
+      "id": "H35",
+      "source": "f1260cc771ee068651aa62b972bef49d9af81eb0",
+      "path": "glance/quota/__init__.py",
+      "old_start": 96,
+      "old_count": 9,
+      "new_start": 96,
+      "new_count": 9
+     }
+    ],
+    "estimated_tokens": 3931,
+    "truncated": true,
+    "dropped": [
+     "ImageMemberRepoProxy.save",
+     "ImageMemberRepoProxy.save",
+     "ImageRepoProxy.save",
+     "Repo.save",
+     "ImageRepoProxy.save",
+     "ImageRepoProxy.save",
+     "ImageMemberRepoProxy.save",
+     "ImageMemberRepoProxy.save",
+     "ImageRepoProxy.save",
+     "Repo.save",
+     "ImageRepoProxy.save",
+     "ImageRepoProxy.save",
+     "ImageMemberRepoProxy.save",
+     "ImageMemberRepoProxy.save",
+     "ImageRepoProxy.save",
+     "ImageRepo.save",
+     "Repo.save",
+     "ImageRepoProxy.save",
+     "ImageRepoProxy.save"
     ]
    }
   },
@@ -9370,7 +10148,8 @@
       ]
      }
     ]
-   }
+   },
+   "retry_prompt": null
   },
   {
    "vulnerability": "GHSA-jrh2-hc4r-7jwx",
@@ -9927,7 +10706,8 @@
       ]
      }
     ]
-   }
+   },
+   "retry_prompt": null
   },
   {
    "vulnerability": "GHSA-jrwr-5x3p-hvc3",
@@ -10070,7 +10850,8 @@
       ]
      }
     ]
-   }
+   },
+   "retry_prompt": null
   },
   {
    "vulnerability": "GHSA-jv34-xvjq-ppch",
@@ -10417,7 +11198,8 @@
       ]
      }
     ]
-   }
+   },
+   "retry_prompt": null
   },
   {
    "vulnerability": "GHSA-jx7v-gmqc-6xrj",
@@ -10554,7 +11336,8 @@
       ]
      }
     ]
-   }
+   },
+   "retry_prompt": null
   },
   {
    "vulnerability": "GHSA-jx93-g359-86wm",
@@ -10707,7 +11490,8 @@
       "evidence": []
      }
     ]
-   }
+   },
+   "retry_prompt": null
   },
   {
    "vulnerability": "GHSA-m5gr-86j6-99jp",
@@ -10850,7 +11634,8 @@
       ]
      }
     ]
-   }
+   },
+   "retry_prompt": null
   },
   {
    "vulnerability": "GHSA-m952-2w3f-6r8h",
@@ -11027,7 +11812,8 @@
       ]
      }
     ]
-   }
+   },
+   "retry_prompt": null
   },
   {
    "vulnerability": "GHSA-mwh4-6h8g-pg8w",
@@ -11273,7 +12059,8 @@
       ]
      }
     ]
-   }
+   },
+   "retry_prompt": null
   },
   {
    "vulnerability": "GHSA-p3w6-jcg4-52xh",
@@ -11410,7 +12197,8 @@
       ]
      }
     ]
-   }
+   },
+   "retry_prompt": null
   },
   {
    "vulnerability": "GHSA-p4wg-p73j-c528",
@@ -11577,7 +12365,8 @@
       ]
      }
     ]
-   }
+   },
+   "retry_prompt": null
   },
   {
    "vulnerability": "GHSA-pcfx-g2j2-f6f6",
@@ -15026,7 +15815,8 @@
       "evidence": []
      }
     ]
-   }
+   },
+   "retry_prompt": null
   },
   {
    "vulnerability": "GHSA-pxvw-4w88-6x95",
@@ -15385,7 +16175,8 @@
       ]
      }
     ]
-   }
+   },
+   "retry_prompt": null
   },
   {
    "vulnerability": "GHSA-qrw5-5h28-6cmg",
@@ -15600,7 +16391,8 @@
       ]
      }
     ]
-   }
+   },
+   "retry_prompt": null
   },
   {
    "vulnerability": "GHSA-r726-vmfq-j9j3",
@@ -15737,7 +16529,8 @@
       ]
      }
     ]
-   }
+   },
+   "retry_prompt": null
   },
   {
    "vulnerability": "GHSA-r77w-qph3-7vf8",
@@ -15913,7 +16706,8 @@
       ]
      }
     ]
-   }
+   },
+   "retry_prompt": null
   },
   {
    "vulnerability": "GHSA-rpfv-46xj-5984",
@@ -20600,7 +21394,8 @@
       ]
      }
     ]
-   }
+   },
+   "retry_prompt": null
   },
   {
    "vulnerability": "GHSA-rrxm-2pvv-m66x",
@@ -20737,7 +21532,8 @@
       ]
      }
     ]
-   }
+   },
+   "retry_prompt": null
   },
   {
    "vulnerability": "GHSA-vgf2-gvx8-xwc3",
@@ -20866,7 +21662,8 @@
       "evidence": []
      }
     ]
-   }
+   },
+   "retry_prompt": null
   },
   {
    "vulnerability": "GHSA-xp97-6w7r-4cjc",
@@ -21225,7 +22022,10 @@
      "Token.list_tokens"
     ]
    },
-   "known_names": [],
+   "known_names": [
+    "TokenController.authenticate",
+    "UserController.update_user"
+   ],
    "definitions": {
     "Driver": [
      "keystone/identity/core.py",
@@ -21356,7 +22156,8 @@
    ],
    "answers": [
     "{\n  \"items\": [\n    {\n      \"candidate_id\": \"F1\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"This change removes the token invalidation logic from the password setter, which is a refactoring step to consolidate the fix into the update_user method rather than the vulnerable code itself.\",\n      \"evidence_hunk_ids\": [\n        \"H4\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F2\",\n      \"is_vulnerable\": true,\n      \"rationale\": \"The fix adds logic to invalidate existing tokens when a user's password is changed or they are disabled, directly addressing the advisory's concern about tokens remaining valid for disabled users or after password changes.\",\n      \"evidence_hunk_ids\": [\n        \"H3\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F3\",\n      \"is_vulnerable\": true,\n      \"rationale\": \"The fix adds a check during token chaining to verify if the user is currently disabled, preventing the use of tokens for disabled accounts as described in the advisory.\",\n      \"evidence_hunk_ids\": [\n        \"H5\",\n        \"H6\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F4\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"This change adds token invalidation logic to the password setter, which is part of the fix implementation rather than the vulnerable state.\",\n      \"evidence_hunk_ids\": [\n        \"H7\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F5\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"This adds a new method to list tokens for a user, which is a supporting feature for the fix rather than the vulnerable code itself.\",\n      \"evidence_hunk_ids\": [\n        \"H8\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F6\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"This adds a new method to list tokens for a user in the SQL backend, which is a supporting feature for the fix rather than the vulnerable code itself.\",\n      \"evidence_hunk_ids\": [\n        \"H9\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F7\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"This adds a new method to list tokens for a user in the SQL backend, which is a supporting feature for the fix rather than the vulnerable code itself.\",\n      \"evidence_hunk_ids\": [\n        \"H9\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F8\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"This adds an abstract method definition for listing tokens, which is a supporting feature for the fix rather than the vulnerable code itself.\",\n      \"evidence_hunk_ids\": [\n        \"H10\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F9\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"This adds an abstract method definition for listing tokens, which is a supporting feature for the fix rather than the vulnerable code itself.\",\n      \"evidence_hunk_ids\": [\n        \"H10\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F10\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"This change removes the token invalidation logic from the password setter, which is a refactoring step to consolidate the fix into the update_user method rather than the vulnerable code itself.\",\n      \"evidence_hunk_ids\": [\n        \"H12\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F11\",\n      \"is_vulnerable\": true,\n      \"rationale\": \"The fix adds logic to invalidate existing tokens when a user's password is changed or they are disabled, directly addressing the advisory's concern about tokens remaining valid for disabled users or after password changes.\",\n      \"evidence_hunk_ids\": [\n        \"H11\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F12\",\n      \"is_vulnerable\": true,\n      \"rationale\": \"The fix adds a check during token chaining to verify if the user is currently disabled, preventing the use of tokens for disabled accounts as described in the advisory.\",\n      \"evidence_hunk_ids\": [\n        \"H13\",\n        \"H14\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F13\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"This change adds token invalidation logic to the password setter, which is part of the fix implementation rather than the vulnerable state.\",\n      \"evidence_hunk_ids\": [\n        \"H15\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F14\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"This adds a new method to list tokens for a user, which is a supporting feature for the fix rather than the vulnerable code itself.\",\n      \"evidence_hunk_ids\": [\n        \"H16\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F15\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"This adds a new method to list tokens for a user in the SQL backend, which is a supporting feature for the fix rather than the vulnerable code itself.\",\n      \"evidence_hunk_ids\": [\n        \"H17\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F16\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"This adds a new method to list tokens for a user in the SQL backend, which is a supporting feature for the fix rather than the vulnerable code itself.\",\n      \"evidence_hunk_ids\": [\n        \"H17\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F17\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"This adds an abstract method definition for listing tokens, which is a supporting feature for the fix rather than the vulnerable code itself.\",\n      \"evidence_hunk_ids\": [\n        \"H18\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F18\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"This adds an abstract method definition for listing tokens, which is a supporting feature for the fix rather than the vulnerable code itself.\",\n      \"evidence_hunk_ids\": [\n        \"H18\"\n      ]\n    }\n  ],\n  \"",
-    "{\n  \"items\": [\n    {\n      \"candidate_id\": \"F1\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"This change removes token invalidation logic from the password setter, which is a refactoring step to consolidate the fix into the update_user method rather than the vulnerable code itself.\",\n      \"evidence_hunk_ids\": [\n        \"H4\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F2\",\n      \"is_vulnerable\": true,\n      \"rationale\": \"The fix adds logic to invalidate existing tokens when a user's password is changed or they are disabled, directly addressing the advisory's concern about tokens remaining valid for disabled users or after password changes.\",\n      \"evidence_hunk_ids\": [\n        \"H3\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F3\",\n      \"is_vulnerable\": true,\n      \"rationale\": \"The fix adds a check during token chaining to verify if the user is currently disabled, preventing the use of tokens for disabled accounts as described in the advisory.\",\n      \"evidence_hunk_ids\": [\n        \"H5\",\n        \"H6\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F4\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"This change adds token invalidation logic to the password setter, which is part of the fix implementation rather than the vulnerable state.\",\n      \"evidence_hunk_ids\": [\n        \"H7\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F5\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"This adds a new method to list tokens for a user, which is a supporting feature for the fix rather than the vulnerable code itself.\",\n      \"evidence_hunk_ids\": [\n        \"H8\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F6\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"This adds a new method to list tokens for a user in the SQL backend, which is a supporting feature for the fix rather than the vulnerable code itself.\",\n      \"evidence_hunk_ids\": [\n        \"H9\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F7\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"This adds a new method to list tokens for a user in the SQL backend, which is a supporting feature for the fix rather than the vulnerable code itself.\",\n      \"evidence_hunk_ids\": [\n        \"H9\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F8\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"This adds an abstract method definition for listing tokens, which is a supporting feature for the fix rather than the vulnerable code itself.\",\n      \"evidence_hunk_ids\": [\n        \"H10\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F9\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"This adds an abstract method definition for listing tokens, which is a supporting feature for the fix rather than the vulnerable code itself.\",\n      \"evidence_hunk_ids\": [\n        \"H10\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F10\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"This change removes token invalidation logic from the password setter, which is a refactoring step to consolidate the fix into the update_user method rather than the vulnerable code itself.\",\n      \"evidence_hunk_ids\": [\n        \"H12\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F11\",\n      \"is_vulnerable\": true,\n      \"rationale\": \"The fix adds logic to invalidate existing tokens when a user's password is changed or they are disabled, directly addressing the advisory's concern about tokens remaining valid for disabled users or after password changes.\",\n      \"evidence_hunk_ids\": [\n        \"H11\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F12\",\n      \"is_vulnerable\": true,\n      \"rationale\": \"The fix adds a check during token chaining to verify if the user is currently disabled, preventing the use of tokens for disabled accounts as described in the advisory.\",\n      \"evidence_hunk_ids\": [\n        \"H13\",\n        \"H14\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F13\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"This change adds token invalidation logic to the password setter, which is part of the fix implementation rather than the vulnerable state.\",\n      \"evidence_hunk_ids\": [\n        \"H15\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F14\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"This adds a new method to list tokens for a user, which is a supporting feature for the fix rather than the vulnerable code itself.\",\n      \"evidence_hunk_ids\": [\n        \"H16\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F15\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"This adds a new method to list tokens for a user in the SQL backend, which is a supporting feature for the fix rather than the vulnerable code itself.\",\n      \"evidence_hunk_ids\": [\n        \"H17\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F16\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"This adds a new method to list tokens for a user in the SQL backend, which is a supporting feature for the fix rather than the vulnerable code itself.\",\n      \"evidence_hunk_ids\": [\n        \"H17\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F17\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"This adds an abstract method definition for listing tokens, which is a supporting feature for the fix rather than the vulnerable code itself.\",\n      \"evidence_hunk_ids\": [\n        \"H18\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F18\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"This adds an abstract method definition for listing tokens, which is a supporting feature for the fix rather than the vulnerable code itself.\",\n      \"evidence_hunk_ids\": [\n        \"H18\"\n      ]\n    }\n  ],\n  \"public_entry"
+    "{\n  \"items\": [\n    {\n      \"candidate_id\": \"F1\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"This change removes token invalidation logic from the password setter, which is a refactoring step to consolidate the fix into the update_user method rather than the vulnerable code itself.\",\n      \"evidence_hunk_ids\": [\n        \"H4\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F2\",\n      \"is_vulnerable\": true,\n      \"rationale\": \"The fix adds logic to invalidate existing tokens when a user's password is changed or they are disabled, directly addressing the advisory's concern about tokens remaining valid for disabled users or after password changes.\",\n      \"evidence_hunk_ids\": [\n        \"H3\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F3\",\n      \"is_vulnerable\": true,\n      \"rationale\": \"The fix adds a check during token chaining to verify if the user is currently disabled, preventing the use of tokens for disabled accounts as described in the advisory.\",\n      \"evidence_hunk_ids\": [\n        \"H5\",\n        \"H6\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F4\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"This change adds token invalidation logic to the password setter, which is part of the fix implementation rather than the vulnerable state.\",\n      \"evidence_hunk_ids\": [\n        \"H7\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F5\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"This adds a new method to list tokens for a user, which is a supporting feature for the fix rather than the vulnerable code itself.\",\n      \"evidence_hunk_ids\": [\n        \"H8\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F6\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"This adds a new method to list tokens for a user in the SQL backend, which is a supporting feature for the fix rather than the vulnerable code itself.\",\n      \"evidence_hunk_ids\": [\n        \"H9\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F7\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"This adds a new method to list tokens for a user in the SQL backend, which is a supporting feature for the fix rather than the vulnerable code itself.\",\n      \"evidence_hunk_ids\": [\n        \"H9\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F8\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"This adds an abstract method definition for listing tokens, which is a supporting feature for the fix rather than the vulnerable code itself.\",\n      \"evidence_hunk_ids\": [\n        \"H10\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F9\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"This adds an abstract method definition for listing tokens, which is a supporting feature for the fix rather than the vulnerable code itself.\",\n      \"evidence_hunk_ids\": [\n        \"H10\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F10\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"This change removes token invalidation logic from the password setter, which is a refactoring step to consolidate the fix into the update_user method rather than the vulnerable code itself.\",\n      \"evidence_hunk_ids\": [\n        \"H12\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F11\",\n      \"is_vulnerable\": true,\n      \"rationale\": \"The fix adds logic to invalidate existing tokens when a user's password is changed or they are disabled, directly addressing the advisory's concern about tokens remaining valid for disabled users or after password changes.\",\n      \"evidence_hunk_ids\": [\n        \"H11\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F12\",\n      \"is_vulnerable\": true,\n      \"rationale\": \"The fix adds a check during token chaining to verify if the user is currently disabled, preventing the use of tokens for disabled accounts as described in the advisory.\",\n      \"evidence_hunk_ids\": [\n        \"H13\",\n        \"H14\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F13\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"This change adds token invalidation logic to the password setter, which is part of the fix implementation rather than the vulnerable state.\",\n      \"evidence_hunk_ids\": [\n        \"H15\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F14\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"This adds a new method to list tokens for a user, which is a supporting feature for the fix rather than the vulnerable code itself.\",\n      \"evidence_hunk_ids\": [\n        \"H16\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F15\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"This adds a new method to list tokens for a user in the SQL backend, which is a supporting feature for the fix rather than the vulnerable code itself.\",\n      \"evidence_hunk_ids\": [\n        \"H17\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F16\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"This adds a new method to list tokens for a user in the SQL backend, which is a supporting feature for the fix rather than the vulnerable code itself.\",\n      \"evidence_hunk_ids\": [\n        \"H17\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F17\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"This adds an abstract method definition for listing tokens, which is a supporting feature for the fix rather than the vulnerable code itself.\",\n      \"evidence_hunk_ids\": [\n        \"H18\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F18\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"This adds an abstract method definition for listing tokens, which is a supporting feature for the fix rather than the vulnerable code itself.\",\n      \"evidence_hunk_ids\": [\n        \"H18\"\n      ]\n    }\n  ],\n  \"public_entry",
+    "{\n  \"items\": [\n    {\n      \"candidate_id\": \"F1\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"This change removes the token invalidation logic from set_user_password, which is a refactor to centralize the fix in update_user rather than a vulnerability removal.\",\n      \"evidence_hunk_ids\": [\n        \"H4\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F2\",\n      \"is_vulnerable\": true,\n      \"rationale\": \"The fix adds logic to invalidate existing tokens when a user's password is changed or they are disabled, addressing the vulnerability where tokens remained valid after such changes.\",\n      \"evidence_hunk_ids\": [\n        \"H3\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F3\",\n      \"is_vulnerable\": true,\n      \"rationale\": \"The fix adds a check to reject authentication for disabled users during token chaining, preventing the use of tokens for disabled accounts.\",\n      \"evidence_hunk_ids\": [\n        \"H5\",\n        \"H6\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F4\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"This change adds token invalidation logic to set_user_password, which is a partial fix or refactor that is superseded by the centralization in update_user.\",\n      \"evidence_hunk_ids\": [\n        \"H7\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F5\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"This adds a new method to list tokens for a user, which is a supporting feature for the fix rather than the vulnerability itself.\",\n      \"evidence_hunk_ids\": [\n        \"H9\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F6\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"This adds a new method to list tokens for a user, which is a supporting feature for the fix rather than the vulnerability itself.\",\n      \"evidence_hunk_ids\": [\n        \"H9\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F7\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"This adds a stub method to the driver interface, which is a supporting feature for the fix rather than the vulnerability itself.\",\n      \"evidence_hunk_ids\": [\n        \"H10\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F8\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"This change removes the token invalidation logic from set_user_password, which is a refactor to centralize the fix in update_user rather than a vulnerability removal.\",\n      \"evidence_hunk_ids\": [\n        \"H12\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F9\",\n      \"is_vulnerable\": true,\n      \"rationale\": \"The fix adds logic to invalidate existing tokens when a user's password is changed or they are disabled, addressing the vulnerability where tokens remained valid after such changes.\",\n      \"evidence_hunk_ids\": [\n        \"H11\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F10\",\n      \"is_vulnerable\": true,\n      \"rationale\": \"The fix adds a check to reject authentication for disabled users during token chaining, preventing the use of tokens for disabled accounts.\",\n      \"evidence_hunk_ids\": [\n        \"H13\",\n        \"H14\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F11\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"This change adds token invalidation logic to set_user_password, which is a partial fix or refactor that is superseded by the centralization in update_user.\",\n      \"evidence_hunk_ids\": [\n        \"H15\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F12\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"This adds a new method to list tokens for a user, which is a supporting feature for the fix rather than the vulnerability itself.\",\n      \"evidence_hunk_ids\": [\n        \"H17\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F13\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"This adds a new method to list tokens for a user, which is a supporting feature for the fix rather than the vulnerability itself.\",\n      \"evidence_hunk_ids\": [\n        \"H17\"\n      ]\n    },\n    {\n      \"candidate_id\": \"F14\",\n      \"is_vulnerable\": false,\n      \"rationale\": \"This adds a stub method to the driver interface, which is a supporting feature for the fix rather than the vulnerability itself.\",\n      \"evidence_hunk_ids\": [\n        \"H18\"\n      ]\n    }\n  ],\n  \"public_entry_points\": [\n    \"UserController.update_user\",\n    \"TokenController.authenticate\"\n  ]\n}"
    ],
    "fallback": [
     {
@@ -21471,18 +22272,85 @@
     }
    ],
    "expected": {
-    "status": "dead_letter",
-    "calls": 2,
-    "vulnerable_symbols": [],
-    "entry_points": [],
-    "evidence": [],
-    "merge": "fallback: extraction failed validation",
+    "status": "ok",
+    "calls": 3,
+    "vulnerable_symbols": [
+     "keystone.identity.core.UserController.update_user",
+     "keystone.service.TokenController.authenticate"
+    ],
+    "entry_points": [
+     "keystone.identity.core.UserController.update_user",
+     "keystone.service.TokenController.authenticate"
+    ],
+    "evidence": [
+     {
+      "qualified_name": "keystone.identity.core.UserController.update_user",
+      "rationale": "The fix adds logic to invalidate existing tokens when a user's password is changed or they are disabled, addressing the vulnerability where tokens remained valid after such changes.",
+      "hunks": [
+       {
+        "commit": "628149b3dc6b58b91fd08e6ca8d91c728ccb8626",
+        "path": "keystone/identity/core.py",
+        "old_start": 408,
+        "old_count": 6,
+        "new_start": 408,
+        "new_count": 17
+       },
+       {
+        "commit": "d9600434da14976463a0bd03abd8e0309f0db454",
+        "path": "keystone/identity/core.py",
+        "old_start": 408,
+        "old_count": 6,
+        "new_start": 408,
+        "new_count": 17
+       }
+      ]
+     },
+     {
+      "qualified_name": "keystone.service.TokenController.authenticate",
+      "rationale": "The fix adds a check to reject authentication for disabled users during token chaining, preventing the use of tokens for disabled accounts.",
+      "hunks": [
+       {
+        "commit": "628149b3dc6b58b91fd08e6ca8d91c728ccb8626",
+        "path": "keystone/service.py",
+        "old_start": 275,
+        "old_count": 7,
+        "new_start": 278,
+        "new_count": 8
+       },
+       {
+        "commit": "628149b3dc6b58b91fd08e6ca8d91c728ccb8626",
+        "path": "keystone/service.py",
+        "old_start": 314,
+        "old_count": 6,
+        "new_start": 318,
+        "new_count": 14
+       },
+       {
+        "commit": "d9600434da14976463a0bd03abd8e0309f0db454",
+        "path": "keystone/service.py",
+        "old_start": 275,
+        "old_count": 7,
+        "new_start": 278,
+        "new_count": 8
+       },
+       {
+        "commit": "d9600434da14976463a0bd03abd8e0309f0db454",
+        "path": "keystone/service.py",
+        "old_start": 314,
+        "old_count": 6,
+        "new_start": 318,
+        "new_count": 14
+       }
+      ]
+     }
+    ],
+    "merge": "low: no valid second opinion",
     "records": [
      {
       "package": "keystone",
       "confidence": "low",
-      "source": "fallback",
-      "tier_reason": "fallback: extraction by ggml-org/Qwen3.8-27B-GGUF@c1869413:Q4_K_M (prompt extract-v1) failed: no valid answer after one repair",
+      "source": "llm",
+      "tier_reason": "no valid second opinion",
       "symbols": [
        "keystone.identity.core.UserController.set_user_password",
        "keystone.identity.core.UserController.update_user",
@@ -21494,9 +22362,291 @@
        "keystone.token.core.Driver",
        "keystone.token.core.Driver.list_tokens"
       ],
-      "entry_points": [],
-      "evidence": []
+      "entry_points": [
+       "keystone.identity.core.UserController.update_user",
+       "keystone.service.TokenController.authenticate"
+      ],
+      "evidence": [
+       "keystone.identity.core.UserController.update_user",
+       "keystone.service.TokenController.authenticate"
+      ]
      }
+    ]
+   },
+   "retry_prompt": {
+    "version": "extract-v1",
+    "messages": [],
+    "candidates": [
+     {
+      "id": "F1",
+      "path": "keystone/identity/core.py",
+      "name": "UserController.set_user_password",
+      "hunk_ids": [
+       "H4"
+      ]
+     },
+     {
+      "id": "F2",
+      "path": "keystone/identity/core.py",
+      "name": "UserController.update_user",
+      "hunk_ids": [
+       "H3"
+      ]
+     },
+     {
+      "id": "F3",
+      "path": "keystone/service.py",
+      "name": "TokenController.authenticate",
+      "hunk_ids": [
+       "H5",
+       "H6"
+      ]
+     },
+     {
+      "id": "F4",
+      "path": "keystone/identity/core.py",
+      "name": "UserController.set_user_password",
+      "hunk_ids": [
+       "H7"
+      ]
+     },
+     {
+      "id": "F5",
+      "path": "keystone/token/backends/sql.py",
+      "name": "Token",
+      "hunk_ids": [
+       "H9"
+      ]
+     },
+     {
+      "id": "F6",
+      "path": "keystone/token/backends/sql.py",
+      "name": "Token.list_tokens",
+      "hunk_ids": [
+       "H9"
+      ]
+     },
+     {
+      "id": "F7",
+      "path": "keystone/token/core.py",
+      "name": "Driver.list_tokens",
+      "hunk_ids": [
+       "H10"
+      ]
+     },
+     {
+      "id": "F8",
+      "path": "keystone/identity/core.py",
+      "name": "UserController.set_user_password",
+      "hunk_ids": [
+       "H12"
+      ]
+     },
+     {
+      "id": "F9",
+      "path": "keystone/identity/core.py",
+      "name": "UserController.update_user",
+      "hunk_ids": [
+       "H11"
+      ]
+     },
+     {
+      "id": "F10",
+      "path": "keystone/service.py",
+      "name": "TokenController.authenticate",
+      "hunk_ids": [
+       "H13",
+       "H14"
+      ]
+     },
+     {
+      "id": "F11",
+      "path": "keystone/identity/core.py",
+      "name": "UserController.set_user_password",
+      "hunk_ids": [
+       "H15"
+      ]
+     },
+     {
+      "id": "F12",
+      "path": "keystone/token/backends/sql.py",
+      "name": "Token",
+      "hunk_ids": [
+       "H17"
+      ]
+     },
+     {
+      "id": "F13",
+      "path": "keystone/token/backends/sql.py",
+      "name": "Token.list_tokens",
+      "hunk_ids": [
+       "H17"
+      ]
+     },
+     {
+      "id": "F14",
+      "path": "keystone/token/core.py",
+      "name": "Driver.list_tokens",
+      "hunk_ids": [
+       "H18"
+      ]
+     }
+    ],
+    "hunk_ids": [
+     "H3",
+     "H4",
+     "H5",
+     "H6",
+     "H7",
+     "H9",
+     "H10",
+     "H11",
+     "H12",
+     "H13",
+     "H14",
+     "H15",
+     "H17",
+     "H18"
+    ],
+    "hunks": [
+     {
+      "id": "H3",
+      "source": "628149b3dc6b58b91fd08e6ca8d91c728ccb8626",
+      "path": "keystone/identity/core.py",
+      "old_start": 408,
+      "old_count": 6,
+      "new_start": 408,
+      "new_count": 17
+     },
+     {
+      "id": "H4",
+      "source": "628149b3dc6b58b91fd08e6ca8d91c728ccb8626",
+      "path": "keystone/identity/core.py",
+      "old_start": 421,
+      "old_count": 16,
+      "new_start": 432,
+      "new_count": 7
+     },
+     {
+      "id": "H5",
+      "source": "628149b3dc6b58b91fd08e6ca8d91c728ccb8626",
+      "path": "keystone/service.py",
+      "old_start": 275,
+      "old_count": 7,
+      "new_start": 278,
+      "new_count": 8
+     },
+     {
+      "id": "H6",
+      "source": "628149b3dc6b58b91fd08e6ca8d91c728ccb8626",
+      "path": "keystone/service.py",
+      "old_start": 314,
+      "old_count": 6,
+      "new_start": 318,
+      "new_count": 14
+     },
+     {
+      "id": "H7",
+      "source": "a67b24878a6156eab17b9098fa649f0279256f5d",
+      "path": "keystone/identity/core.py",
+      "old_start": 418,
+      "old_count": 7,
+      "new_start": 421,
+      "new_count": 16
+     },
+     {
+      "id": "H9",
+      "source": "a67b24878a6156eab17b9098fa649f0279256f5d",
+      "path": "keystone/token/backends/sql.py",
+      "old_start": 81,
+      "old_count": 3,
+      "new_start": 81,
+      "new_count": 17
+     },
+     {
+      "id": "H10",
+      "source": "a67b24878a6156eab17b9098fa649f0279256f5d",
+      "path": "keystone/token/core.py",
+      "old_start": 87,
+      "old_count": 6,
+      "new_start": 87,
+      "new_count": 16
+     },
+     {
+      "id": "H11",
+      "source": "d9600434da14976463a0bd03abd8e0309f0db454",
+      "path": "keystone/identity/core.py",
+      "old_start": 408,
+      "old_count": 6,
+      "new_start": 408,
+      "new_count": 17
+     },
+     {
+      "id": "H12",
+      "source": "d9600434da14976463a0bd03abd8e0309f0db454",
+      "path": "keystone/identity/core.py",
+      "old_start": 421,
+      "old_count": 16,
+      "new_start": 432,
+      "new_count": 7
+     },
+     {
+      "id": "H13",
+      "source": "d9600434da14976463a0bd03abd8e0309f0db454",
+      "path": "keystone/service.py",
+      "old_start": 275,
+      "old_count": 7,
+      "new_start": 278,
+      "new_count": 8
+     },
+     {
+      "id": "H14",
+      "source": "d9600434da14976463a0bd03abd8e0309f0db454",
+      "path": "keystone/service.py",
+      "old_start": 314,
+      "old_count": 6,
+      "new_start": 318,
+      "new_count": 14
+     },
+     {
+      "id": "H15",
+      "source": "ea03d05ed5de0c015042876100d37a6a14bf56de",
+      "path": "keystone/identity/core.py",
+      "old_start": 418,
+      "old_count": 7,
+      "new_start": 421,
+      "new_count": 16
+     },
+     {
+      "id": "H17",
+      "source": "ea03d05ed5de0c015042876100d37a6a14bf56de",
+      "path": "keystone/token/backends/sql.py",
+      "old_start": 81,
+      "old_count": 3,
+      "new_start": 81,
+      "new_count": 17
+     },
+     {
+      "id": "H18",
+      "source": "ea03d05ed5de0c015042876100d37a6a14bf56de",
+      "path": "keystone/token/core.py",
+      "old_start": 87,
+      "old_count": 6,
+      "new_start": 87,
+      "new_count": 16
+     }
+    ],
+    "estimated_tokens": 3736,
+    "truncated": true,
+    "dropped": [
+     "TokenController.authenticate",
+     "Token",
+     "Token.list_tokens",
+     "Driver",
+     "TokenController.authenticate",
+     "Token",
+     "Token.list_tokens",
+     "Driver"
     ]
    }
   },
@@ -22247,7 +23397,8 @@
       ]
      }
     ]
-   }
+   },
+   "retry_prompt": null
   },
   {
    "vulnerability": "PYSEC-2026-4324",
@@ -22546,7 +23697,8 @@
       "evidence": []
      }
     ]
-   }
+   },
+   "retry_prompt": null
   }
  ]
 }

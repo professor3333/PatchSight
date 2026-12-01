@@ -219,5 +219,7 @@ def test_the_committed_set_replays_with_no_difference() -> None:
     assert all(not c.prompt.messages for c in frozen.cases)  # no advisory text, no diffs
     # Under the configuration in force, as regression-check runs it: switching an option on
     # that moves a pinned output must fail here, and be re-pinned on purpose.
-    dotted = load_config(REPO / "configs" / "llm.toml").validation.dotted_entry_points
-    assert regression.check(frozen, dotted_entry_points=dotted) == []
+    config = load_config(REPO / "configs" / "llm.toml")
+    dotted = config.validation.dotted_entry_points
+    retry = config.retry_candidate_limit("kaggle_extractor")
+    assert regression.check(frozen, dotted_entry_points=dotted, retry_candidates=retry) == []

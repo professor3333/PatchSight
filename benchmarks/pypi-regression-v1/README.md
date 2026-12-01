@@ -1,10 +1,10 @@
 # PyPI regression set (v1)
 
 `cases.json` pins the output of PatchSight's Python extraction path for 50 PyPI
-vulnerabilities, so that a change to validation, evidence, symbol naming, entry-point
-qualification or the record merge cannot alter results unnoticed. CI replays it on every
-push and pull request, offline and with no model call (`python -m patchsight.pipeline
-regression-check`).
+vulnerabilities, so that a change to validation, the second try with fewer candidates,
+evidence, symbol naming, entry-point qualification or the record merge cannot alter results
+unnoticed. CI replays it on every push and pull request, offline and with no model call
+(`python -m patchsight.pipeline regression-check`).
 
 ## Contents
 
@@ -16,14 +16,23 @@ backfill shards 1 to 3:
   they contain the advisory text and the fix diffs;
 - the names defined in the changed files that a proposed entry point can resolve to, and the
   files that define them;
-- the model's **recorded answers**, in order (`null` where the provider rejected one);
+- the model's **recorded answers**, in order (`null` where the provider rejected one). When a
+  prompt got no valid answer and the run tried once more with fewer candidates
+  (`budget.output_cap = "retry"`), the answers to both prompts are kept, and so is the second
+  prompt's metadata (`retry_prompt`);
 - the vulnerability's fallback records: package, symbol names, paths and commit SHAs;
 - the **expected output**: status, calls, vulnerable symbols, entry points, evidence, the merge
   outcome and the resulting records.
 
 The cases are stratified so that every path of the extraction loop is covered: 5 dead letters,
 the one repaired answer, 8 truncated prompts, 10 answers with entry points, 6 fixes spanning
-several packages or commits, and 20 ordinary answers.
+several packages or commits, and 20 ordinary answers. A stratum says why a case was chosen,
+in the runs it was drawn from: under the retry, 3 of the 5 dead letters are answered by the
+second try and 2, with a single candidate each, stay dead letters.
+
+The replay asks the live code whether to make the second try. A set frozen before the retry,
+or a smaller candidate limit than the recorded second prompt holds, is reported as a `retry`
+difference rather than replayed differently.
 
 No source code is included. The file's SHA-256 is pinned in
 `src/patchsight/pipeline/benchmarks/pypi_regression.py` and in `manifests/eval-sets.json`:

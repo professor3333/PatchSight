@@ -3511,13 +3511,19 @@ def regression_freeze_command(
 def regression_check_command(
     root: Root = Path(),
     config: Annotated[Path, typer.Option(help="LLM config.")] = Path("configs/llm.toml"),
+    role: Annotated[str, typer.Option(help="Model role the set was frozen from.")] = (
+        "kaggle_extractor"
+    ),
 ) -> None:
     """Replay the PyPI regression set through the live code; exit 1 on any difference."""
     from patchsight.pipeline.benchmarks import pypi_regression as regression
 
     frozen = regression.load(root / regression.FROZEN)
-    dotted = load_config(root / config).validation.dotted_entry_points
-    differences = regression.check(frozen, dotted)
+    llm_config = load_config(root / config)
+    differences = regression.check(
+        frozen, llm_config.validation.dotted_entry_points,
+        llm_config.retry_candidate_limit(role),
+    )  # fmt: skip
     for d in differences:
         typer.echo(f"{d.vulnerability} {d.field}: expected {d.expected}, got {d.actual}")
     typer.echo(

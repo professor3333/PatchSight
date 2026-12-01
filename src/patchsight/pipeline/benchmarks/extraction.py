@@ -65,14 +65,20 @@ def load_advisories(path: Path) -> dict[str, AdvisoryText]:
 
 
 def candidate_inputs(
-    mappings: Sequence[CommitMapping], kinds: frozenset[str] = FUNCTION_KINDS
+    mappings: Sequence[CommitMapping],
+    kinds: frozenset[str] = FUNCTION_KINDS,
+    vulnerable_side: bool = False,
 ) -> tuple[list[CandidateInput], set[str]]:
-    """Candidates of the given kinds from mapped commits, and every known definition name."""
+    """Candidates of the given kinds from mapped commits, and the definition names an entry
+    point may resolve to: every definition in a changed file on either side of the fix, or,
+    with ``vulnerable_side``, only those that exist before it (each commit's parent, so a
+    name an earlier commit of a multi-commit fix added still counts)."""
     inputs: list[CandidateInput] = []
     known: set[str] = set()
     for mapping in mappings:
         for file in mapping.files:
-            known.update(file.mapping.known_names)
+            names = file.mapping.vulnerable_names if vulnerable_side else file.mapping.known_names
+            known.update(names)
             by_index = {h.index: h for h in file.hunks}
             for changed in file.mapping.changed:
                 if changed.kind not in kinds:
@@ -131,7 +137,9 @@ def run(
             map_commit(github, c.github_repo, c.sha, include=dunlap.paper_path_filter)
             for c in report.commits
         ]
-        inputs, known = candidate_inputs(mappings)
+        inputs, known = candidate_inputs(
+            mappings, vulnerable_side=config.validation.vulnerable_side_entry_points
+        )
         outcome = extract(
             llm,
             model,

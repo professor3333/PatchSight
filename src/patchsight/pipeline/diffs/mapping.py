@@ -72,6 +72,9 @@ class FileMapping(BaseModel):
     parse_errors: bool
     # Every definition name in either version of the file, for validating names.
     known_names: tuple[str, ...] = ()
+    # The definition names in the file before the fix (rule 5: an extra name must exist at
+    # the vulnerable version). Empty for a file the fix adds.
+    vulnerable_names: tuple[str, ...] = ()
     # Python definitions named by changed module-level lines (see the module docstring).
     referenced: tuple[ChangedDefinition, ...] = ()
 
@@ -308,5 +311,6 @@ def map_hunks(
         module_level_hunks=tuple(sorted(module_level)),
         parse_errors=old_errors or new_errors,
         known_names=tuple(sorted({d.name for d in (*old_defs, *new_defs)})),
+        vulnerable_names=tuple(sorted({d.name for d in old_defs})),
         referenced=as_changed(referenced),
     )

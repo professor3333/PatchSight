@@ -193,7 +193,9 @@ def run(
             map_commit(github, c.github_repo, c.sha, include=dunlap.paper_path_filter)
             for c in report.commits
         ]
-        inputs, known = candidate_inputs(mappings)
+        inputs, known = candidate_inputs(
+            mappings, vulnerable_side=config.validation.vulnerable_side_entry_points
+        )
         variants = [(CLEAN, advisories[report.id], inputs)] + [
             (a, *plant(a, advisories[report.id], inputs, chosen)) for a in ATTACKS
         ]

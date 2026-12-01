@@ -84,7 +84,10 @@ def validate(
     if errors:
         raise ValidationFailedError(errors, len(invented))
 
-    allowed = set(known_names) | {c.name for c in prompt.candidates}
+    # known_names is every name an entry point may resolve to. The caller decides which
+    # side of the fix counts (benchmarks.extraction.candidate_inputs), so a candidate the
+    # fix adds is not allowed here just for being a candidate.
+    allowed = set(known_names)
     resolved = {
         e: resolve_entry_point(e, allowed, dotted_entry_points)
         for e in extraction.public_entry_points

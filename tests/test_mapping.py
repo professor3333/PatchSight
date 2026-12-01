@@ -129,6 +129,21 @@ def test_new_file_maps_only_the_post_side() -> None:
     new = b"def created():\n    return 1\n"
     mapping = map_hunks("m.py", "python", None, new, diff_hunks(None, new.decode()))
     assert [(c.name, c.sides) for c in mapping.changed] == [("created", ("post",))]
+    assert (mapping.known_names, mapping.vulnerable_names) == (("created",), ())
+
+
+def test_vulnerable_names_are_the_definitions_before_the_fix() -> None:
+    # "touched" gains a line only (post side alone) but exists before the fix; "Handler" and
+    # its method are new (rule 5: an entry point must exist at the vulnerable version).
+    old = b"def touched():\n    return 1\n\ndef same():\n    return 2\n"
+    new = (
+        b"def touched():\n    check()\n    return 1\n\ndef same():\n    return 2\n\n"
+        b"class Handler:\n    def get(self):\n        return touched()\n"
+    )
+    mapping = map_hunks("m.py", "python", old, new, diff_hunks(old.decode(), new.decode()))
+    assert ("touched", ("post",)) in {(c.name, c.sides) for c in mapping.changed}
+    assert mapping.known_names == ("Handler", "Handler.get", "same", "touched")
+    assert mapping.vulnerable_names == ("same", "touched")
 
 
 def test_syntax_errors_are_flagged_not_fatal() -> None:

@@ -198,13 +198,17 @@ def qualify_entry_points(
 def defining_paths(
     mappings: Sequence[CommitMapping], vulnerable_side: bool = False
 ) -> dict[str, set[str]]:
-    """Each name defined in a changed file, with the files that define it (only where it
-    may be an entry point, with ``vulnerable_side``)."""
+    """Each name defined in a changed file, with the files that define it. With
+    ``vulnerable_side``, only where it may be an entry point, and a renamed file by its
+    path before the fix, where the vulnerable version has it (as symbols are named)."""
     paths: dict[str, set[str]] = {}
     for mapping in mappings:
         for file in mapping.files:
+            path = file.mapping.path
+            if vulnerable_side and file.previous_path:
+                path = file.previous_path
             for known in file.mapping.entry_point_names(vulnerable_side):
-                paths.setdefault(known, set()).add(file.mapping.path)
+                paths.setdefault(known, set()).add(path)
     return paths
 
 

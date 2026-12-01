@@ -1,5 +1,6 @@
 """The success-targets table in docs/evaluation.md, read from the committed reports only."""
 
+import json
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -7,6 +8,7 @@ import pytest
 
 from patchsight.eval import scorecard
 from patchsight.pipeline.llm.config import load_config
+from patchsight.pipeline.locator.masked import LocatorReport, VariantScores
 from patchsight.pipeline.nightly_runs import NightlyRun
 from patchsight.pipeline.operations import OperationsReport
 
@@ -61,3 +63,36 @@ def test_the_nightly_rate_counts_only_nights_that_extracted(tmp_path: Path) -> N
     assert (row.measured, row.status) == ("4.0% (2 of 50) over 2 nights", "missed")
     row = scorecard.nightly_dead_letters(_operations(tmp_path, [{"ok": 99, "dead_letter": 1}]))
     assert row.status == "met"  # 1.0%: under 2%
+
+
+def _locator(tmp_path: Path, sample: str, agent: bool, by_change: bool, **counts: int) -> None:
+    scores = VariantScores(variant="agent" if agent else "ranked", cases=100, abstain_reasons={},
+                           wrong_linked_in_range=0, median_requests=1, **counts)  # fmt: skip
+    report = LocatorReport(sample=sample, seed=1, snapshot_sha256="0" * 64, eligible=1,
+                           scores=(scores,), results={}, scored_by_change=by_change)  # fmt: skip
+    if agent:  # the agent's file carries its runs beside the report
+        path = tmp_path / f"locator-{sample}-{scorecard.LOCATOR_AGENT}.json"
+        path.write_text(json.dumps({"report": report.model_dump(mode="json"), "runs": []}))
+    else:
+        (tmp_path / f"locator-{sample}.json").write_text(report.model_dump_json())
+
+
+def test_the_locator_row_reads_the_newest_declared_evaluation(tmp_path: Path) -> None:
+    _locator(tmp_path, "masked-v1", False, False, exact=20, wrong=50, abstained=30)
+    _locator(tmp_path, "masked-v1", True, False, exact=40, wrong=12, abstained=48)
+    _locator(tmp_path, "masked-v2", False, True, exact=25, wrong=50, abstained=25, same_change=5)
+    row = scorecard.locator(tmp_path)  # v2's agent has not run: the v1 evaluation stands
+    assert row.measured.startswith("masked-v1, 100 cases: agent 40.0% exact, 12.0% wrong")
+    assert row.threshold == "exact SHA 70% or more, wrong 5% or less"
+
+    _locator(tmp_path, "masked-v2", True, True, exact=66, wrong=9, abstained=25, same_change=5)
+    row = scorecard.locator(tmp_path)
+    assert row.measured.startswith(
+        "masked-v2, 100 cases: agent 71.0% found, 4.0% wrong (66.0% and 9.0% by exact SHA); "
+        "ranked heuristic 30.0% found, 45.0% wrong"
+    )
+    assert row.status == "met"  # by the change: 71% found, 4% wrong
+    assert [Path(s).name for s in row.sources] == [
+        f"locator-masked-v2-{scorecard.LOCATOR_AGENT}.md",
+        "locator-masked-v2.md",
+    ]

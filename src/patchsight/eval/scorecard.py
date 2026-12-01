@@ -30,7 +30,7 @@ from patchsight.pipeline.benchmarks.extraction import BOOTSTRAP, ExtractionRun
 from patchsight.pipeline.benchmarks.keyword import Report as KeywordReport
 from patchsight.pipeline.benchmarks.python_gold import DECLARED, GoldScores
 from patchsight.pipeline.benchmarks.python_gold import NAME as GOLD
-from patchsight.pipeline.locator.masked import LocatorReport
+from patchsight.pipeline.locator.masked import LocatorReport, VariantScores
 from patchsight.pipeline.operations import OperationsReport
 from patchsight.pipeline.week1 import Share, wilson
 
@@ -45,6 +45,8 @@ DUNLAP_TEST_TIERS = f"confidence-dunlap-test-{EXTRACTOR}-vs-{SECOND}"
 HOLDOUT = f"holdout-go-holdout-v1-{EXTRACTOR}-vs-{SECOND}"
 KEYWORD = "keyword-baseline"
 LOCATOR_AGENT = "locate-v1-qwen3.8-27b-q4km"  # the fix-commit agent, Qwen3.8-27B 4-bit on Kaggle
+# The agent's declared evaluations, newest first: ADR 0020 (scored by the change too), ADR 0011.
+LOCATOR_SAMPLES = ("masked-v2", "masked-v1")
 
 Status = Literal[
     "met", "met at the point estimate", "met by construction", "missed", "not measured yet"
@@ -174,25 +176,47 @@ def python_gold(reports: Path) -> Row:
 
 
 def locator(reports: Path) -> Row:
-    """The agent's own evaluation once it has run, beside the heuristic baselines."""
-    path = reports / "locator-masked-v1.json"
-    scores = list(LocatorReport.model_validate_json(path.read_text()).scores)
+    """The agent's newest declared evaluation, beside the heuristic baselines on the same
+    sample. A sample scored by the change (ADR 0020) counts a commit making a linked fix's
+    change as found, and gives the exact-SHA rates beside it."""
+    sample = next(
+        (s for s in LOCATOR_SAMPLES if (reports / f"locator-{s}-{LOCATOR_AGENT}.json").exists()),
+        LOCATOR_SAMPLES[-1],
+    )
+    path = reports / f"locator-{sample}.json"
+    heuristics = LocatorReport.model_validate_json(path.read_text())
+    scores = list(heuristics.scores)
+    by_change = heuristics.scored_by_change
     sources = [path]
-    agent_path = reports / f"locator-masked-v1-{LOCATOR_AGENT}.json"
+    agent_path = reports / f"locator-{sample}-{LOCATOR_AGENT}.json"
     if agent_path.exists():
-        report = json.loads(agent_path.read_text())["report"]
-        scores = [*LocatorReport.model_validate(report).scores, *scores]
+        report = LocatorReport.model_validate(json.loads(agent_path.read_text())["report"])
+        scores = [*report.scores, *scores]
+        by_change = report.scored_by_change
         sources.insert(0, agent_path)
     names = {"agent": "agent", "baseline": "heuristic baseline", "ranked": "ranked heuristic"}
-    measured = "; ".join(
-        f"{names.get(s.variant, s.variant)} {s.exact / s.cases:.1%} exact, "
-        f"{s.wrong / s.cases:.1%} wrong"
-        for s in scores
-    )
-    met = any(s.exact / s.cases >= 0.70 and s.wrong / s.cases <= 0.05 for s in scores)
-    return Row(target="Fix-commit locator, masked set",
-               threshold="exact SHA 70% or more, wrong 5% or less",
-               measured=f"{measured} (of {scores[0].cases} cases)",
+
+    def rates(s: VariantScores) -> tuple[float, float]:
+        found = s.exact + (s.same_change if by_change else 0)
+        return found / s.cases, (s.wrong - (s.same_change if by_change else 0)) / s.cases
+
+    if by_change:
+        measured = "; ".join(
+            f"{names.get(s.variant, s.variant)} {rates(s)[0]:.1%} found, {rates(s)[1]:.1%} "
+            f"wrong ({s.exact / s.cases:.1%} and {s.wrong / s.cases:.1%} by exact SHA)"
+            for s in scores
+        )
+        threshold = "found 70% or more, wrong 5% or less (the same commit or the same change)"
+    else:
+        measured = "; ".join(
+            f"{names.get(s.variant, s.variant)} {s.exact / s.cases:.1%} exact, "
+            f"{s.wrong / s.cases:.1%} wrong"
+            for s in scores
+        )
+        threshold = "exact SHA 70% or more, wrong 5% or less"
+    met = any(rates(s)[0] >= 0.70 and rates(s)[1] <= 0.05 for s in scores)
+    return Row(target="Fix-commit locator, masked set", threshold=threshold,
+               measured=f"{sample}, {scores[0].cases} cases: {measured}",
                status="met" if met else "missed",
                sources=tuple(_source(p) for p in sources))  # fmt: skip
 

@@ -34,6 +34,7 @@ Every controlled experiment on the extraction system, including the ones that lo
 | E16 | Matching a symbol or entry point where the package's source was read | the re-export rule; the package's names with no re-export rule; the rule kept except for a name the package defines otherwise, stored for symbols and entry points, or for entry points only | Panel CALLED 474, 453, 467 and 468. Without the rule, 10 genuine uses of a function Werkzeug later moved were lost; the last two lose none. Their storage: +1.8 MB and +0.35 MB | Decided: entry points only ([ADR 0018](adr/0018-a-name-the-package-defines-is-not-a-re-export.md)) |
 | E17 | Stored callers and a reference that only names a type | counted; a type hint ignored; a hint or type test ignored for a method match, with or without the method's name used elsewhere; a hint or type test ignored | Panel alerts CALLED through callers 251, 249, 244, 245 and 243; the 8 lost are classes named in hints and `isinstance` tests, 7 of them on the name alone; fixtures: 1 noise CALLED to UNKNOWN | Decided: a hint or type test is ignored ([ADR 0017](adr/0017-stored-callers-mark-an-alert-called.md#amendment-2026-11-29-a-reference-that-only-names-a-type)) |
 | E18 | Entry points that exist before the fix (rule 5) | every definition on either side of the fix; only those before it; those before it plus methods the fix adds to an existing class | PyPI backfill, 1,989 outcomes with entry points: 36 change and 44 names go, or 26 and 30; the 14 the last variant keeps are methods added to existing classes, mostly overrides (GitPython `Git.ls_remote`, urllib3 `HTTPConnection.putrequest`); dev safety view unchanged (0 of 27 high-confidence misses) | Affected-release variant chosen after review (18 better, 1 same, 1 worse); promote no earlier than 2026-12-13 ([#193](https://github.com/professor3333/PatchSight/issues/193)) |
+| E19 | Picks of definitions the fix adds (rule 5), declared before measuring | kept (as now); dropped after validation | Dev, Qwen: F1 0.676 to 0.710 (precision 0.710 to 0.792, recall unchanged) | Declared 2026-12-01; evaluation once on the Dunlap test split pending |
 
 ## E1: 4-bit self-hosted against hosted serving
 
@@ -747,3 +748,25 @@ The 4 worse rows share one cause: **the fix commit's parent is not what the vuln
 - **Worse:** upsonic. The model named a bare `Agent`, and an entry point is module-qualified by every changed file that defines its name. Two of the three are client aliases that can register task tools; the third, `upsonic.server.level_two.agent.Agent`, is a server-side manager that only looks tools up. That extra name is noise, not silence: it can only add a match. The qualification rule predates this variant; the release's names only made the name resolvable.
 
 **Decision.** Promote the affected-release variant no earlier than 2026-12-13, a week after the review, with its shadow rebuilt on the release in force then. Promotion re-pins the regression set (`regression-freeze --keep-cases`, `FROZEN_SHA256`, `eval-sets --repin pypi-regression-v1`). Qualifying a bare name by only the modules where it reaches the vulnerable code is a separate change.
+
+**Decision.** Pending the owner's review of the 10 new rows; then a week, and promotion rebuilt on the then-current release.
+
+## E19: Picks of definitions the fix adds (declared before measuring)
+
+**Declared on 2026-12-01, before anything below was computed on the Dunlap test split.** The numbers here come from Dunlap dev and Go holdout v1, both already read ([#162 design data](https://github.com/professor3333/PatchSight/issues/162#issuecomment-7308105988)). On the test split, only the published extraction results are known (Qwen F1 0.681); which test candidates the fix adds has not been computed.
+
+**Question.** Rule 5 says a vulnerable symbol must exist at the vulnerable version. The validator accepts any candidate the model marks vulnerable, including a function or method the fix itself adds, which no vulnerable release has. Does dropping those picks improve extraction without losing a true symbol?
+
+**Factor.** After validation, a pick is dropped when its name is not defined in any changed file at its fix commit's parent: an **added pick**. Only the vulnerable set changes. Prompts, answers, validation errors and entry points are unchanged ([E18](#e18-entry-points-that-exist-before-the-fix) handles entry points), so every number is recomputed from cached answers with 0 model calls. Names are compared across the changed files, so a function the fix moves to another changed file still exists before the fix.
+
+**Choice, on dev only** (design data, read before this declaration). Kaggle Qwen: precision 0.710 to 0.792, recall 0.644 unchanged, F1 0.676 to 0.710, miss rate 21.7% unchanged. 19 of 200 picks by the two models are added picks, in 10 dev reports, and no dev label names an added definition. Go holdout v1 agrees (24 of 278 picks, no label), but its broad labels make F1 uninformative there.
+
+**Evaluating, once, on the Dunlap test split** (220 reports), from the committed Kaggle Qwen replay bundle (`extract-v1-qwen3.8-27b-q4km`, as published), with added names taken from a frozen bundle of each report's added candidates (names only, built offline from the cached commits).
+
+- **It passes** if no true symbol is lost (the same true positives, so recall and miss rate are unchanged), **and** the F1 difference, dropped minus kept, paired by report, has a 95% interval entirely above zero (bootstrap over reports, 5,000 draws, seed 20261201).
+- **It is inconclusive** if fewer than 10 test reports have an added pick. The picks are then kept.
+- **Otherwise it fails,** and the picks are kept.
+
+gpt-oss-120b on test is reported for completeness and decides nothing. The confidence tiers on test are not recomputed, because the declared tier evaluation ([#49](https://github.com/professor3333/PatchSight/issues/49)) has already used the test split for that question.
+
+**What passing changes.** Dropping added picks becomes a validation option, off by default. It is switched on through shadow-then-promote after the current stack (dotted entry points, the retry cap, vulnerable-side entry points), and the published benchmark numbers are re-reported when it is promoted.

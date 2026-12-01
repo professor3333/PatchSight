@@ -190,7 +190,7 @@ def qualify_entry_points(
 
     Entry points are validated against the definitions in the changed files, so each name
     has at least one; a file outside any importable module leaves the bare name. With
-    ``vulnerable_side``, only files that define it before the fix count.
+    ``vulnerable_side``, only files where it may be an entry point count.
     """
     return qualify_with(names, defining_paths(mappings, vulnerable_side))
 
@@ -198,13 +198,12 @@ def qualify_entry_points(
 def defining_paths(
     mappings: Sequence[CommitMapping], vulnerable_side: bool = False
 ) -> dict[str, set[str]]:
-    """Each name defined in a changed file, with the files that define it (before the fix
-    only, with ``vulnerable_side``)."""
+    """Each name defined in a changed file, with the files that define it (only where it
+    may be an entry point, with ``vulnerable_side``)."""
     paths: dict[str, set[str]] = {}
     for mapping in mappings:
         for file in mapping.files:
-            names = file.mapping.vulnerable_names if vulnerable_side else file.mapping.known_names
-            for known in names:
+            for known in file.mapping.entry_point_names(vulnerable_side):
                 paths.setdefault(known, set()).add(file.mapping.path)
     return paths
 

@@ -954,6 +954,82 @@ def robustness_report_command(
         typer.echo(f"{s.name}: {s.reports} reports, {f1}, misses {s.misses.count}")
 
 
+ADDED = Path("benchmarks/dunlap-v1/added.json")
+
+
+@app.command("added-freeze")
+def added_freeze_command(
+    root: Root = Path(),
+    cache: Annotated[Path, typer.Option(help="Cache root.")] = Path(".cache"),
+) -> None:
+    """Record, per Dunlap report, the candidate names its fix adds (E19), offline from the
+    HTTP cache. Names only."""
+    from patchsight.pipeline.benchmarks import added_picks
+    from patchsight.pipeline.diffs.commits import map_commit
+
+    chosen = _load_benchmark(root, "dunlap-v1", "all")
+    dev = splits.load_split(root / DUNLAP_SPLIT).split.ids("dev")
+    github = GitHubClient(root / cache / "http" / "github", offline=True)
+    cases = []
+    try:
+        for report in sorted(chosen.reports, key=lambda r: r.id):
+            mappings = [
+                map_commit(github, c.github_repo, c.sha, include=dunlap.paper_path_filter)
+                for c in report.commits
+            ]
+            inputs, _ = extraction.candidate_inputs(mappings)
+            cases.append(added_picks.describe(
+                report.id, "dev" if report.id in dev else "test", mappings,
+                [i.name for i in inputs],
+            ))  # fmt: skip
+    finally:
+        github.close()
+    frozen = added_picks.Bundle(benchmark="dunlap-v1", split_sha256=chosen.split_sha256 or "",
+                                cases=tuple(cases))  # fmt: skip
+    (root / ADDED).write_text(frozen.model_dump_json(indent=1) + "\n", "utf-8")
+    with_added = sum(bool(c.added) for c in cases)
+    typer.echo(f"{ADDED}: {len(cases)} reports, {with_added} with a candidate the fix adds")
+
+
+@app.command("added-picks-report")
+def added_picks_report_command(root: Root = Path()) -> None:
+    """Score E19 on the Dunlap benchmark: the committed answers with picks of definitions the
+    fix adds kept, then dropped. Offline, no model call."""
+    import hashlib
+
+    from patchsight.pipeline.benchmarks import added_picks
+
+    raw = (root / ADDED).read_bytes()
+    frozen = added_picks.Bundle.model_validate_json(raw)
+    added = {c.report: set(c.added) for c in frozen.cases}
+    data = bundle.load(root / DUNLAP_BUNDLE)
+    truth = {r.id: set(r.symbols) for r in data.reports}
+    split = splits.load_split(root / DUNLAP_SPLIT).split
+    runs = []
+    for tag in (added_picks.PRIMARY, "extract-v1-gpt-oss-120b"):
+        run = replay.load(root / DUNLAP_BUNDLE.parent / f"extraction-{tag}.json")
+        for part in ("dev", "test"):
+            runs.append(added_picks.score_run(tag, run, part, split.ids(part), added, truth))
+    test = next(r for r in runs if r.tag == added_picks.PRIMARY and r.part == "test")
+    report = added_picks.Report(
+        bundle_sha256=hashlib.sha256(raw).hexdigest(), runs=tuple(runs),
+        verdict=added_picks.verdict(test),
+    )  # fmt: skip
+    target = root / "docs" / "reports" / "added-picks-dunlap-v1"
+    target.with_name(target.name + ".json").write_text(
+        report.model_dump_json(indent=2) + "\n", "utf-8"
+    )
+    target.with_name(target.name + ".md").write_text(
+        added_picks.render_markdown(report, ADDED.as_posix()), "utf-8"
+    )
+    for r in runs:
+        typer.echo(
+            f"{r.model} {r.part}: F1 {r.kept.f1:.3f} -> {r.dropped.f1:.3f}, lost "
+            f"{r.true_symbols_lost}, reports with an added pick {r.reports_with_added_pick}"
+        )
+    typer.echo(f"verdict: {report.verdict.outcome} ({report.verdict.reason})")
+
+
 @app.command("holdout-freeze")
 def holdout_freeze_command(
     root: Root = Path(),

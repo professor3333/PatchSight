@@ -34,7 +34,7 @@ Every controlled experiment on the extraction system, including the ones that lo
 | E16 | Matching a symbol or entry point where the package's source was read | the re-export rule; the package's names with no re-export rule; the rule kept except for a name the package defines otherwise, stored for symbols and entry points, or for entry points only | Panel CALLED 474, 453, 467 and 468. Without the rule, 10 genuine uses of a function Werkzeug later moved were lost; the last two lose none. Their storage: +1.8 MB and +0.35 MB | Decided: entry points only ([ADR 0018](adr/0018-a-name-the-package-defines-is-not-a-re-export.md)) |
 | E17 | Stored callers and a reference that only names a type | counted; a type hint ignored; a hint or type test ignored for a method match, with or without the method's name used elsewhere; a hint or type test ignored | Panel alerts CALLED through callers 251, 249, 244, 245 and 243; the 8 lost are classes named in hints and `isinstance` tests, 7 of them on the name alone; fixtures: 1 noise CALLED to UNKNOWN | Decided: a hint or type test is ignored ([ADR 0017](adr/0017-stored-callers-mark-an-alert-called.md#amendment-2026-11-29-a-reference-that-only-names-a-type)) |
 | E18 | Entry points that exist before the fix (rule 5) | every definition on either side of the fix; only those before it; those before it plus methods the fix adds to an existing class | PyPI backfill, 1,989 outcomes with entry points: 36 change and 44 names go, or 26 and 30; the 14 the last variant keeps are methods added to existing classes, mostly overrides (GitPython `Git.ls_remote`, urllib3 `HTTPConnection.putrequest`); dev safety view unchanged (0 of 27 high-confidence misses) | Affected-release variant chosen after review (18 better, 1 same, 1 worse); promote no earlier than 2026-12-13 ([#193](https://github.com/professor3333/PatchSight/issues/193)) |
-| E19 | Picks of definitions the fix adds (rule 5), declared before measuring | kept (as now); dropped after validation | Dev, Qwen: F1 0.676 to 0.710 (precision 0.710 to 0.792, recall unchanged) | Declared 2026-12-01; evaluation once on the Dunlap test split pending |
+| E19 | Picks of definitions the fix adds (rule 5), declared before measuring | kept (as now); dropped after validation | Dev, Qwen: F1 0.676 to 0.710. Test, run once: F1 0.681 to 0.699, but 1 true symbol lost (`GO-2021-0226`'s `response.writeCGIHeader`, a function the fix adds that GoVulnDB labels) | **Failed**; the picks are kept |
 
 ## E1: 4-bit self-hosted against hosted serving
 
@@ -770,3 +770,20 @@ The 4 worse rows share one cause: **the fix commit's parent is not what the vuln
 gpt-oss-120b on test is reported for completeness and decides nothing. The confidence tiers on test are not recomputed, because the declared tier evaluation ([#49](https://github.com/professor3333/PatchSight/issues/49)) has already used the test split for that question.
 
 **What passing changes.** Dropping added picks becomes a validation option, off by default. It is switched on through shadow-then-promote after the current stack (dotted entry points, the retry cap, vulnerable-side entry points), and the published benchmark numbers are re-reported when it is promoted.
+
+### Result
+
+**Run once on 2026-12-01**, after the declaration and the frozen bundle were pushed ([report](reports/added-picks-dunlap-v1.md); bundle [`benchmarks/dunlap-v1/added.json`](../benchmarks/dunlap-v1/added.json), pinned as `dunlap-v1-added`). The bundle finds a candidate the fix adds in 91 of 280 reports (18 of 60 dev, 73 of 220 test).
+
+| Model | Part | Reports with an added pick | Precision | Recall | F1 (dropped minus kept, 95% CI) | Miss rate | True symbols lost |
+|---|---|---:|---|---|---|---|---:|
+| Kaggle Qwen (declared) | dev | 7 | 0.710 → 0.792 | 0.644 → 0.644 | 0.676 → 0.710 (+0.035, +0.013 to +0.059) | 21.7% → 21.7% | 0 |
+| **Kaggle Qwen (declared)** | **test** | **18** | 0.763 → 0.814 | 0.615 → 0.613 | 0.681 → 0.699 (+0.019, +0.008 to +0.029) | 15.9% → 15.9% | **1** |
+| gpt-oss-120b | dev | 6 | 0.710 → 0.776 | 0.559 → 0.559 | 0.626 → 0.650 (+0.025, +0.007 to +0.045) | 23.3% → 23.3% | 0 |
+| gpt-oss-120b | test | 17 | 0.691 → 0.736 | 0.589 → 0.587 | 0.636 → 0.653 (+0.017, +0.008 to +0.028) | 16.8% → 16.8% | 1 |
+
+**Verdict: fail.** Enough test reports have an added pick (18, at least 10 needed), and the F1 interval is above zero, but one true symbol is lost, and the declaration allowed none.
+
+**The lost symbol.** In `GO-2021-0226` (Go `net/http/cgi` and `net/http/fcgi`, CVE-2020-24553), GoVulnDB labels `response.writeCGIHeader`, a function the fix itself introduces, next to `response.Write` and `response.WriteHeader`, which existed before it. Both models picked it. The report is not missed either way, because both models also pick an existing labelled function. So GoVulnDB's labels do not follow rule 5's reading strictly: a label can name the fix's own new helper, which no vulnerable release contains.
+
+**Decision.** The picks are kept, as declared. The test split has now been read for this question, so a variant (for example, dropping an added pick only when the same answer also picks a definition that exists before the fix) would need a new declaration and data nobody has read. For high confidence ([#162](https://github.com/professor3333/PatchSight/issues/162)), the design data still shows that removing added picks before agreement costs no high-confidence miss on dev or holdout v1. That would be decided in the lifting rule's own declared evaluation, not here.

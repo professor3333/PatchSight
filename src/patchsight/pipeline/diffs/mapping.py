@@ -78,6 +78,25 @@ class FileMapping(BaseModel):
     # Python definitions named by changed module-level lines (see the module docstring).
     referenced: tuple[ChangedDefinition, ...] = ()
 
+    def entry_point_names(self, vulnerable_side: bool) -> tuple[str, ...]:
+        """The definitions here an entry point may name.
+
+        Every definition on either side of the fix, or, with ``vulnerable_side`` (#193),
+        those that exist before it plus any method the fix adds to a class that already
+        existed. Such a method usually overrides a name the class already answered to at the
+        vulnerable version, through a base class or dynamic dispatch (GitPython's
+        ``Git.ls_remote``, urllib3's ``HTTPConnection.putrequest``, a Django view's
+        ``dispatch``), so dropping it could hide a real call (rule 3). A function or class
+        the fix adds is new API that no vulnerable version has. A class exists before the fix
+        if it, or another of its methods, is defined then: Go names methods ``Type.Method``
+        and has no definition for the type itself.
+        """
+        if not vulnerable_side:
+            return self.known_names
+        before = set(self.vulnerable_names)
+        scopes = before | {n.rpartition(".")[0] for n in before if "." in n}
+        return tuple(n for n in self.known_names if n in before or n.rpartition(".")[0] in scopes)
+
 
 def language_for(path: str) -> SourceLanguage | None:
     for suffix, language in _LANGUAGE_BY_SUFFIX.items():

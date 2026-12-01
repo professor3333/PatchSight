@@ -184,22 +184,27 @@ def symbol_evidence(
 
 
 def qualify_entry_points(
-    names: Sequence[str], mappings: Sequence[CommitMapping]
+    names: Sequence[str], mappings: Sequence[CommitMapping], vulnerable_side: bool = False
 ) -> tuple[str, ...]:
     """Module-qualify each entry point by every changed file that defines it.
 
     Entry points are validated against the definitions in the changed files, so each name
-    has at least one; a file outside any importable module leaves the bare name.
+    has at least one; a file outside any importable module leaves the bare name. With
+    ``vulnerable_side``, only files that define it before the fix count.
     """
-    return qualify_with(names, defining_paths(mappings))
+    return qualify_with(names, defining_paths(mappings, vulnerable_side))
 
 
-def defining_paths(mappings: Sequence[CommitMapping]) -> dict[str, set[str]]:
-    """Each name defined in a changed file, with the files that define it."""
+def defining_paths(
+    mappings: Sequence[CommitMapping], vulnerable_side: bool = False
+) -> dict[str, set[str]]:
+    """Each name defined in a changed file, with the files that define it (before the fix
+    only, with ``vulnerable_side``)."""
     paths: dict[str, set[str]] = {}
     for mapping in mappings:
         for file in mapping.files:
-            for known in file.mapping.known_names:
+            names = file.mapping.vulnerable_names if vulnerable_side else file.mapping.known_names
+            for known in names:
                 paths.setdefault(known, set()).add(file.mapping.path)
     return paths
 
@@ -279,7 +284,8 @@ def extract_vulnerability(
         return fixes.status
     if len(build_db.changed_symbols(fixes.mappings)) > build_db.MAX_SYMBOLS:
         return "too_broad"
-    inputs, known = candidate_inputs(fixes.mappings, PYTHON_KINDS)
+    vulnerable_side = config.validation.vulnerable_side_entry_points
+    inputs, known = candidate_inputs(fixes.mappings, PYTHON_KINDS, vulnerable_side)
     try:
         outcome = extract(
             llm, config.models[role], template, advisory_text(group, by_id), inputs, known,
@@ -292,7 +298,7 @@ def extract_vulnerability(
         return "not_cached"  # cache-only replay of a run made elsewhere: never a model call
     kinds = {(i.path, i.name): i.kind for i in inputs}
     return PyPIExtraction(
-        entry_points=qualify_entry_points(outcome.entry_points, fixes.mappings),
+        entry_points=qualify_entry_points(outcome.entry_points, fixes.mappings, vulnerable_side),
         evidence=symbol_evidence(outcome, kinds),
         vulnerability=group.key,
         packages=fixes.packages,

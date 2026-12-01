@@ -70,15 +70,13 @@ def candidate_inputs(
     vulnerable_side: bool = False,
 ) -> tuple[list[CandidateInput], set[str]]:
     """Candidates of the given kinds from mapped commits, and the definition names an entry
-    point may resolve to: every definition in a changed file on either side of the fix, or,
-    with ``vulnerable_side``, only those that exist before it (each commit's parent, so a
-    name an earlier commit of a multi-commit fix added still counts)."""
+    point may resolve to (``FileMapping.entry_point_names``). "Before the fix" is each
+    commit's parent, so a name an earlier commit of a multi-commit fix added still counts."""
     inputs: list[CandidateInput] = []
     known: set[str] = set()
     for mapping in mappings:
         for file in mapping.files:
-            names = file.mapping.vulnerable_names if vulnerable_side else file.mapping.known_names
-            known.update(names)
+            known.update(file.mapping.entry_point_names(vulnerable_side))
             by_index = {h.index: h for h in file.hunks}
             for changed in file.mapping.changed:
                 if changed.kind not in kinds:

@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-30T02:47:22Z",
+  "generated_at": "2026-12-01T02:39:17Z",
   "sessions": [
     {
       "name": "patchsight-kaggle-run",
@@ -534,6 +534,32 @@
       "completion_tokens": null,
       "provider_rejections": null,
       "runs": []
+    },
+    {
+      "name": "patchsight-kaggle-run-locator-v2-qwen",
+      "mode": "locator",
+      "part": null,
+      "model": "ggml-org/Qwen3.8-27B-GGUF:Qwen3.8-27B-Q4_K_M.gguf",
+      "code_commit": "a87b8736caaa",
+      "gpus": [
+        "Tesla T4, 15360 MiB",
+        "Tesla T4, 15360 MiB"
+      ],
+      "first_answer": "2026-11-30T11:25:42.366140Z",
+      "last_answer": "2026-11-30T14:16:23.050447Z",
+      "hours": 2.84,
+      "calls": 1012,
+      "tokens": 2561950,
+      "seconds_per_call_p50": 10.1,
+      "seconds_per_call_p90": 13.3,
+      "vulnerabilities": null,
+      "complete": null,
+      "status": {},
+      "truncated": null,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "provider_rejections": null,
+      "runs": []
     }
   ],
   "weeks": [
@@ -551,6 +577,11 @@
       "week": "2026-W48",
       "hours": 12.64,
       "sessions": 3
+    },
+    {
+      "week": "2026-W49",
+      "hours": 2.84,
+      "sessions": 1
     }
   ],
   "hosted": [
@@ -1818,6 +1849,87 @@
       "latency_p50": null,
       "latency_p90": null,
       "completion_tokens_per_second": null
+    },
+    {
+      "trace": "pypi-extract-kaggle_extractor-shard1of4-20261130T032736Z.jsonl",
+      "command": "pypi-extract",
+      "role": "kaggle_extractor",
+      "model": "ggml-org/Qwen3.8-27B-GGUF@c1869413:Q4_K_M",
+      "started": "2026-11-30T03:27:36.700000Z",
+      "outcome": "complete",
+      "seconds": 92.4,
+      "calls": 912,
+      "network_calls": 0,
+      "cache_hits": 912,
+      "rejections": 4,
+      "extractions": {
+        "dead_letter": 7,
+        "ok": 896,
+        "repaired": 1
+      },
+      "latency_p50": null,
+      "latency_p90": null,
+      "completion_tokens_per_second": null
+    },
+    {
+      "trace": "pypi-extract-kaggle_extractor-shard2of4-20261130T032915Z.jsonl",
+      "command": "pypi-extract",
+      "role": "kaggle_extractor",
+      "model": "ggml-org/Qwen3.8-27B-GGUF@c1869413:Q4_K_M",
+      "started": "2026-11-30T03:29:15.599000Z",
+      "outcome": "complete",
+      "seconds": 93.7,
+      "calls": 893,
+      "network_calls": 0,
+      "cache_hits": 893,
+      "rejections": 0,
+      "extractions": {
+        "dead_letter": 8,
+        "ok": 877
+      },
+      "latency_p50": null,
+      "latency_p90": null,
+      "completion_tokens_per_second": null
+    },
+    {
+      "trace": "pypi-extract-kaggle_extractor-shard3of4-20261130T033055Z.jsonl",
+      "command": "pypi-extract",
+      "role": "kaggle_extractor",
+      "model": "ggml-org/Qwen3.8-27B-GGUF@c1869413:Q4_K_M",
+      "started": "2026-11-30T03:30:55.361000Z",
+      "outcome": "complete",
+      "seconds": 107.1,
+      "calls": 846,
+      "network_calls": 0,
+      "cache_hits": 846,
+      "rejections": 4,
+      "extractions": {
+        "dead_letter": 5,
+        "ok": 836
+      },
+      "latency_p50": null,
+      "latency_p90": null,
+      "completion_tokens_per_second": null
+    },
+    {
+      "trace": "pypi-extract-kaggle_extractor-shard4of4-20261130T033247Z.jsonl",
+      "command": "pypi-extract",
+      "role": "kaggle_extractor",
+      "model": "ggml-org/Qwen3.8-27B-GGUF@c1869413:Q4_K_M",
+      "started": "2026-11-30T03:32:47.688000Z",
+      "outcome": "complete",
+      "seconds": 127.0,
+      "calls": 879,
+      "network_calls": 0,
+      "cache_hits": 879,
+      "rejections": 0,
+      "extractions": {
+        "dead_letter": 5,
+        "ok": 869
+      },
+      "latency_p50": null,
+      "latency_p90": null,
+      "completion_tokens_per_second": null
     }
   ],
   "nightly": [
@@ -2567,6 +2679,49 @@
           "latency_p50": 2.3,
           "latency_p90": 4.4,
           "completion_tokens_per_second": 158.0
+        }
+      ]
+    },
+    {
+      "run_id": 46428789526,
+      "event": "schedule",
+      "conclusion": "success",
+      "started": "2026-11-30T13:28:42Z",
+      "db_version": "2026.11.30",
+      "previous_version": "2026.11.27",
+      "carried": 4878,
+      "rebuilt": 0,
+      "new": 0,
+      "removed": 0,
+      "to_extract": 0,
+      "backlog": 0,
+      "gate_passed": null,
+      "published": false,
+      "extraction": {},
+      "extraction_model": null,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "drift": "ok",
+      "drift_counts": {
+        "same": 10
+      },
+      "runs": [
+        {
+          "trace": "drift-check-extractor-20261130T132907Z.jsonl",
+          "command": "drift-check",
+          "role": "extractor",
+          "model": "qwen/qwen3.8-27b",
+          "started": "2026-11-30T13:29:07.720000Z",
+          "outcome": "complete",
+          "seconds": 543.6,
+          "calls": 10,
+          "network_calls": 10,
+          "cache_hits": 0,
+          "rejections": 0,
+          "extractions": {},
+          "latency_p50": 1.5,
+          "latency_p90": 4.4,
+          "completion_tokens_per_second": 184.3
         }
       ]
     }

@@ -186,6 +186,25 @@ def test_entry_points_the_fix_adds_are_dropped_on_the_vulnerable_side(
         )
 
 
+def test_a_renamed_file_qualifies_vulnerable_side_entry_points_by_its_old_path() -> None:
+    file = FileMapping(
+        path="src/pkg/new.py", changed=(), module_level_hunks=(), parse_errors=False,
+        known_names=("Engine", "shim"), vulnerable_names=("Engine",),
+    )  # fmt: skip
+    mapping = CommitMapping(
+        repo="example/some-pkg", sha=SHA_A, parent="p", truncated=False, skipped=(),
+        files=(MappedFile(mapping=file, status="renamed", previous_path="src/pkg/old.py",
+                          diff_source="github_patch", hunks=()),),
+    )  # fmt: skip
+    assert pypi_extract.defining_paths([mapping]) == {
+        "Engine": {"src/pkg/new.py"},
+        "shim": {"src/pkg/new.py"},
+    }
+    assert pypi_extract.defining_paths([mapping], vulnerable_side=True) == {
+        "Engine": {"src/pkg/old.py"}
+    }
+
+
 def test_vulnerabilities_without_a_python_fix_are_skipped_without_a_call(
     stub: dict[str, Any], make_advisory: AdvisoryFactory, tmp_path: Path
 ) -> None:

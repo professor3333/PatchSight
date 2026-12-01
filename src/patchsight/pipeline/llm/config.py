@@ -76,6 +76,9 @@ class ValidationConfig(BaseModel):
     # Accept an entry point that matches no definition exactly but exactly one on a dotted
     # boundary (``SetValue`` for ``Paved.SetValue``), kept as that definition's name.
     dotted_entry_points: bool = False
+    # Resolve entry points only against definitions that exist before the fix (rule 5; #193).
+    # Off, a name the fix itself adds (a new handler class, a new helper) passes validation.
+    vulnerable_side_entry_points: bool = False
 
 
 class LLMConfig(BaseModel):

@@ -3576,7 +3576,10 @@ def regression_freeze_command(
         for key, stratum in chosen:
             group, run = by_key[key], outcomes[key]
             fixes = build_db.fix_mappings(group, by_id, github, pypi)
-            inputs, known = candidate_inputs(fixes.mappings, pypi_extract.PYTHON_KINDS)
+            vulnerable_side = llm_config.validation.vulnerable_side_entry_points
+            inputs, known = candidate_inputs(
+                fixes.mappings, pypi_extract.PYTHON_KINDS, vulnerable_side
+            )
             recorder = _Recorder(root / cache / "llm", counter)
             # The attempts the live loop makes, answered from the cache: the prompt, and the
             # second one with fewer candidates when the first got no valid answer.
@@ -3593,7 +3596,7 @@ def regression_freeze_command(
             for answer in recorder.answers:
                 with contextlib.suppress(json.JSONDecodeError, AttributeError, TypeError):
                     proposed |= set(json.loads(answer or "{}").get("public_entry_points") or ())
-            paths = pypi_extract.defining_paths(fixes.mappings)
+            paths = pypi_extract.defining_paths(fixes.mappings, vulnerable_side)
             in_prompt = {(c.path, c.name) for p, _ in attempts for c in p.candidates}
             # Only names a proposal can resolve to matter: those it matches exactly or, with
             # dotted entry points on, on a dotted boundary. Keeping every such name keeps the

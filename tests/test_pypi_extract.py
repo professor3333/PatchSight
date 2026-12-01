@@ -142,6 +142,50 @@ def test_candidates_match_the_fallback_record(
         assert f'name="{symbol.name}"' in prompt
 
 
+@pytest.mark.parametrize("vulnerable_side", [False, True])
+def test_entry_points_the_fix_adds_are_dropped_on_the_vulnerable_side(
+    stub: dict[str, Any], make_advisory: AdvisoryFactory, tmp_path: Path, vulnerable_side: bool
+) -> None:
+    # #193: the fix adds APIHandler; rule 5 says an entry point must exist before the fix.
+    path = "src/some_pkg/handlers.py"
+    changed = (
+        ChangedDefinition(path=path, name="APIHandler", kind="class", sides=("post",),
+                          hunks=(0,)),
+        ChangedDefinition(path=path, name="prepare", kind="function", sides=("pre", "post"),
+                          hunks=(1,)),
+    )  # fmt: skip
+    file = FileMapping(
+        path=path, changed=changed, module_level_hunks=(), parse_errors=False,
+        known_names=("APIHandler", "prepare"), vulnerable_names=("prepare",),
+    )  # fmt: skip
+    stub["mapping"] = CommitMapping(
+        repo="example/some-pkg", sha=SHA_A, parent="p", truncated=False, skipped=(),
+        files=(MappedFile(mapping=file, status="modified", previous_path=None,
+                          diff_source="github_patch", hunks=(_hunk(0), _hunk(1))),),
+    )  # fmt: skip
+    answer = {"items": [_item("F1", False, []), _item("F2", False, [])],
+              "public_entry_points": ["APIHandler", "prepare"]}  # fmt: skip
+    client, _ = _client(tmp_path, answer)
+    config = CONFIG.model_copy(
+        update={"validation": CONFIG.validation.model_copy(
+            update={"vulnerable_side_entry_points": vulnerable_side})}
+    )  # fmt: skip
+    record = make_advisory()
+    group = alias_groups([record])[0]
+    (result,), _ = pypi_extract.run(
+        [group], {record.id: record}, None, None, client, config, "m", TEMPLATE,  # type: ignore[arg-type]
+        CharEstimate(3.0),
+    )  # fmt: skip
+    if vulnerable_side:
+        assert result.entry_points == ("some_pkg.handlers.prepare",)
+        assert result.outcome.entry_points_dropped == 1
+    else:
+        assert result.entry_points == (
+            "some_pkg.handlers.APIHandler",
+            "some_pkg.handlers.prepare",
+        )
+
+
 def test_vulnerabilities_without_a_python_fix_are_skipped_without_a_call(
     stub: dict[str, Any], make_advisory: AdvisoryFactory, tmp_path: Path
 ) -> None:

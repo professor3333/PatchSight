@@ -140,7 +140,8 @@ def verdict(test: RunScores) -> Verdict:
             reason=f"no true symbol lost; F1 difference {test.f1_difference:+.3f} "
             f"(95% CI {ci.low:+.3f} to {ci.high:+.3f}) is above zero",
         )
-    lost = f"{test.true_symbols_lost} true symbols lost" if test.true_symbols_lost else ""
+    n = test.true_symbols_lost
+    lost = f"{n} true symbol{'' if n == 1 else 's'} lost" if n else ""
     above = "" if ci.low > 0 else f"the 95% interval ({ci.low:+.3f} to {ci.high:+.3f}) reaches zero"
     return Verdict(outcome="fail", reason="; ".join(p for p in (lost, above) if p))
 

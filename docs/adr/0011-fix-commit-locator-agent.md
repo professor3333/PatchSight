@@ -98,4 +98,4 @@ The third Kaggle run (PatchSight `fc18774`, Qwen3.8-27B Q4_K_M on llama.cpp `b12
 - A verifier that accepts a commit outside the release range when the release carries its change, which amends rule 8.
 - A larger prompt budget for the agent on Kaggle.
 
-**A second evaluation is declared in [ADR 0020](0020-locator-agent-v2-declared.md),** before anything was measured for it. It runs on a fresh sample of 200 (masked-v2), with these three changes and that scoring, on Kaggle.
+**A second evaluation is declared in [ADR 0020](0020-locator-agent-v2-declared.md),** before anything was measured for it. It runs on a fresh sample of 200 (masked-v2), with these three changes and that scoring, on Kaggle. **Its result, 2026-12-01:** found 54.0% and wrong 9.0%, so both targets are missed again ([ADR 0020 result](0020-locator-agent-v2-declared.md#result-2026-12-01)).

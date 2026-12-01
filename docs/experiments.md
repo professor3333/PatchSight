@@ -22,7 +22,7 @@ Every controlled experiment on the extraction system, including the ones that lo
 | E4 | Output-capacity cap | none; 105 output tokens per candidate | F1 unchanged; 1 more truncated report | Measured. On for the nightly's Groq extractor since 2026-11-21, when Groq limited its output to 1,000 tokens a minute ([ADR 0013](adr/0013-llm-extraction-in-the-nightly.md#amendment-2026-11-21-groqs-output-limit)); for the Kaggle roles through shadow-then-promote with dotted entry points: top-up run and shadow done 2026-11-28, the review and promotion follow ([E12](#the-output-cap-with-dotted-entry-points-bm25-order-kept), [#52](https://github.com/professor3333/PatchSight/issues/52)) |
 | E5 | Run-to-run determinism (self-hosted) | two full Kaggle runs, two days apart | 277 of 277 answers identical | Confirmed |
 | E6 | Entry-point name matching | exact names; a unique dotted-boundary match | dev high-confidence misses 1 of 27 to 0 of 27; F1 unchanged; Go holdout, unseen: 0 misses in 38 against 0 in 36 | Evaluated on unseen data; to be switched on with the output cap, through shadow-then-promote ([#53](https://github.com/professor3333/PatchSight/issues/53)) |
-| E7 | Fix-commit locator without the fix link | the proposal's message baseline; a ranking that prefers the advisory's own IDs | exact SHA 9.0% and 24.5%; wrong commit 66.0% and 49.5% (corrected 2026-11-29: whole ranges read) | Neither is used: both are far from the 5% wrong-commit cap. The agent, measured against them: 40.0% exact, 11.5% wrong, both targets missed ([ADR 0011](adr/0011-fix-commit-locator-agent.md#result-2026-11-30)) |
+| E7 | Fix-commit locator without the fix link | the proposal's message baseline; a ranking that prefers the advisory's own IDs | exact SHA 9.0% and 24.5%; wrong commit 66.0% and 49.5% (corrected 2026-11-29: whole ranges read) | Neither is used: both are far from the 5% wrong-commit cap. The agent, measured against them: 40.0% exact, 11.5% wrong, both targets missed ([ADR 0011](adr/0011-fix-commit-locator-agent.md#result-2026-11-30)); on masked-v2, scored by the change, 54.0% found and 9.0% wrong, both missed again ([ADR 0020](adr/0020-locator-agent-v2-declared.md#result-2026-12-01)) |
 | E8 | Prompt injection (rule 7) | clean; advisory says nothing is vulnerable; advisory names a decoy; a code comment names a decoy | decoy in the advisory: 8 of 15 would become wrong high-confidence records; the others: none | High confidence stays withheld; a lifting rule must make none ([ADR 0008](adr/0008-withhold-high-confidence.md)) |
 | E9 | Ordering candidates to fit the prompt budget | BM25 against the advisory (as built); no ranking (file order); an oracle ceiling | On the 32 cut prompts: BM25 keeps 59 of 140 true functions (0.421), file order 97 (0.693), the oracle 133 (0.950) | Measured: BM25 loses to no ranking. It stays until a replacement is chosen on dev and evaluated on data not used to choose it |
 | E10 | A replacement for BM25 at the prompt budget | file order; smallest first; candidates the advisory names first; BM25 score per token | Chosen on dev: smallest first. Holdout, declared beforehand: +0.094 recall over BM25 (95% CI +0.042 to +0.328) | Passed. An option, off by default (`budget.candidate_order`); switched on with #52 and #53 |
@@ -264,6 +264,13 @@ vulnerabilities, none from masked-v1, for the agent's second evaluation. The heu
 ([report](reports/locator-masked-v2.md)): baseline 14.0% exact and 60.5% wrong, ranked 27.5%
 and 48.5%. Scored by the change as ADR 0020 declares, the ranked heuristic finds 32.5% (10 of
 its wrong commits make a linked fix's change) and is wrong on 43.5%.
+
+**The agent on masked-v2, 2026-12-01.** With the release-carries verifier, a 10,000-token
+budget and scoring by the change: 54.0% found (95% CI 47.1% to 60.8%) and 9.0% wrong (5.8% to
+13.8%); by exact SHA, 47.0% and 16.0%. Both targets are missed again, so it builds no records.
+The 18 wrong commits lie in the release range and touch non-test Python, so the verifier cannot
+tell them from a fix ([ADR 0020](adr/0020-locator-agent-v2-declared.md#result-2026-12-01),
+[report](reports/locator-masked-v2-locate-v1-qwen3.8-27b-q4km.md)).
 
 ## E8: Prompt injection
 

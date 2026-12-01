@@ -98,7 +98,14 @@ Read after scoring, from the commits in the cache (this explains the misses; it 
 
 The heuristics' wrong answers are mostly wrong choices in the right range: 73 of the ranked heuristic's 99 had the linked commit between the same two tags.
 
-**A second evaluation is declared** ([ADR 0020](adr/0020-locator-agent-v2-declared.md)) on 200 vulnerabilities not read yet (masked-v2). The verifier accepts a commit the release carries, the prompt budget grows to 10,000 tokens, and a commit that makes a linked fix's change counts as found. On masked-v2, scored that way, the ranked heuristic finds 32.5% and is wrong on 43.5% ([report](reports/locator-masked-v2.md)). The agent's run on Kaggle follows.
+**The second evaluation misses both targets too** ([ADR 0020](adr/0020-locator-agent-v2-declared.md#result-2026-12-01), [report](reports/locator-masked-v2-locate-v1-qwen3.8-27b-q4km.md)). It was declared before anything was measured, on 200 vulnerabilities not read before (masked-v2), with three changes. The verifier accepts a commit the release carries, the prompt budget grows to 10,000 tokens, and a commit that makes a linked fix's change counts as found. Scored that way, the agent found 54.0% (95% CI 47.1% to 60.8%) and was wrong on 9.0% (5.8% to 13.8%), against targets of 70% and 5%. The ranked heuristic finds 32.5% and is wrong on 43.5% ([report](reports/locator-masked-v2.md)). By exact SHA, the agent gets 47.0% and 16.0%.
+
+Read after scoring (again an explanation, not a score):
+
+- **Wrong commits (18, a different change):** all lie in the release range and touch non-test Python, so the verifier cannot tell them from a fix. 3 make part of a linked fix's change, and 15 a different one.
+- **The new verifier path** kept 6 answers from outside the range, 4 of them linked commits and 2 the same change.
+- **No release range:** for 20 of the 200, no pair of tags brackets a fixed version, so no answer can be kept (rule 8).
+- **The budget** stopped 3 runs, against 18 on masked-v1.
 
 **No published record depends on the locator.** Records are built only from fix commits the advisory links, and the agent builds none until it meets both targets on data it has not been read against.
 
@@ -141,7 +148,7 @@ The declared 60 advisories were sampled and frozen before any labelling, and are
 | Python gold set: 60 declared advisories | Extraction on PyPI | Not measured yet |
 | Retrieval bundles for both Go sets | Which true functions survive when a prompt is cut to fit | [Dunlap](reports/retrieval-dunlap-v1.md), [Go holdout](reports/retrieval-go-holdout-v1.md) |
 | Locator masked set: 200 vulnerabilities with the fix link hidden | Finding a fix commit | [Agent](reports/locator-masked-v1-locate-v1-qwen3.8-27b-q4km.md), [heuristics](reports/locator-masked-v1.md) |
-| Locator masked-v2: 200 more, none from the first set (ADR 0020) | The agent's second evaluation | [Heuristics](reports/locator-masked-v2.md); the agent's run follows |
+| Locator masked-v2: 200 more, none from the first set (ADR 0020) | The agent's second evaluation | [Agent](reports/locator-masked-v2-locate-v1-qwen3.8-27b-q4km.md), [heuristics](reports/locator-masked-v2.md) |
 | Reachability fixtures: 58 programs | Verdicts and false suppressions | [Labelled records](reports/reachability-fixtures-labelled.md) and one report per published database |
 | Repository panel: 20 projects pinned to May 2024 | Coverage, verdicts and scan time | One report per published database |
 | PyPI regression set: 50 vulnerabilities | Pinned output, checked in CI on every push | `regression-check` |

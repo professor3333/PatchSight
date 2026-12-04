@@ -71,12 +71,12 @@ On the Go benchmark of [Dunlap et al. (DIMVA 2024)](https://www.enck.org/pubs/du
 
 **Precision is three times the naive baseline's.** Recall is lower, so the model alone sometimes misses the vulnerable function. That is why PatchSight never trusts it alone to say "not called" (see [the safety rule](#reading-the-verdicts)).
 
-**On 20 real projects**, each pinned to its lockfile from May 2024 ([panel](benchmarks/panel-v1.toml), [report](docs/reports/panel-db-2026.11.24.md)):
+**On 20 real projects**, each pinned to its lockfile from May 2024 ([panel](benchmarks/panel-v1.toml), [report](docs/reports/panel-db-2026.12.04.1.md)):
 
 | Metric | Measured | Target |
 |:---|:---:|:---:|
-| Alerts with symbol data | **75.6%** of 3,545 | 50% or more |
-| Scan time, projects with 200+ dependencies (p50 / p95) | **1.96 s / 6.71 s** | under 5 s / under 15 s |
+| Alerts with symbol data | **75.5%** of 3,550 | 50% or more |
+| Scan time, projects with 200+ dependencies (p50 / p95) | **2.70 s / 6.94 s** | under 5 s / under 15 s |
 | LLM tokens per scan | **0** | 0 |
 
 <sub>Scan time includes the OSV query, on an 8-core arm64 Mac with the database already downloaded. Since every record is low confidence for now, most alerts are UNKNOWN: the report breaks down why.</sub>
@@ -189,7 +189,7 @@ The Action keeps the symbol database between runs with `actions/cache`, under a 
 >
 > PatchSight supports triage. It doesn't judge whether your deployment is vulnerable.
 
-**Tested on 58 [reachability fixtures](tests/fixtures/reachability/):** small programs for 16 advisories, 36 of which use the vulnerable code, through aliases, re-exports, subclasses, templates and dynamic imports. **No program that uses the vulnerable code is labelled "not called" or "not imported"**, either with correct high-confidence records ([report](docs/reports/reachability-fixtures-labelled.md)) or with the published database ([report](docs/reports/reachability-fixtures-db-2026.11.23.md)). The fixtures found the cases that needed fixing: the 0.4.0 scanner gives 7 such false suppressions with correct high-confidence records, and 1 with the published database. 0.5.0 gives none.
+**Tested on 58 [reachability fixtures](tests/fixtures/reachability/):** small programs for 16 advisories, 36 of which use the vulnerable code, through aliases, re-exports, subclasses, templates and dynamic imports. **No program that uses the vulnerable code is labelled "not called" or "not imported"**, either with correct high-confidence records ([report](docs/reports/reachability-fixtures-labelled.md)) or with the published database ([report](docs/reports/reachability-fixtures-db-2026.12.04.1.md)). The fixtures found the cases that needed fixing: the 0.4.0 scanner gives 7 such false suppressions with correct high-confidence records, and 1 with the published database. 0.5.0 gives none.
 
 ## How it works
 
@@ -258,13 +258,13 @@ The offline pipeline is `python -m patchsight.pipeline <command>`.
 - [x] Benchmark harness that reproduces the published baseline, and `make reproduce` in CI
 - [x] `patchsight scan` for `requirements.txt`, `uv.lock` and `poetry.lock`, with `patchsight explain`, `db update` and `db info`
 - [x] Confidence tiers from two model families, chosen on the dev split ([ADR 0004](docs/adr/0004-fall-back-to-the-baseline.md))
-- [x] **Public symbol database:** [releases](https://github.com/professor3333/PatchSight/releases), updated **every night** by the [nightly pipeline](.github/workflows/nightly.yml) after a release gate ([ADR 0006](docs/adr/0006-nightly-pipeline.md)). About 3,500 PyPI vulnerabilities, all low confidence so far
+- [x] **Public symbol database:** [releases](https://github.com/professor3333/PatchSight/releases), updated **every night** by the [nightly pipeline](.github/workflows/nightly.yml) after a release gate ([ADR 0006](docs/adr/0006-nightly-pipeline.md)). It ran unattended on 14 consecutive scheduled nights, 2026-11-18 to 2026-12-01, and runs on. 3,665 PyPI vulnerabilities and 3,828 records in `db-2026.12.04.1`, all low confidence so far
 - [x] LLM-extracted records for PyPI: the self-hosted backfill is merged (4 of 4 Kaggle shards, about 38 GPU hours). In [`db-2026.11.21.1`](https://github.com/professor3333/PatchSight/releases/tag/db-2026.11.21.1), 3,447 vulnerabilities (3,605 records) carry model picks with a rationale and cited hunks; the nightly extracts new and changed ones
 - [x] Held-out test evaluation of the confidence rule, declared in advance and run once: the safety target is **not met** ([ADR 0004](docs/adr/0004-fall-back-to-the-baseline.md#test-result-2026-11-18))
 - [x] Reachability fixtures: 58 programs, 0 false suppressions ([report](docs/reports/reachability-fixtures-labelled.md))
 - [x] Prompt-injection suite on cached answers ([report](docs/reports/injection-dunlap-dev-extract-v1-qwen3.8-27b-vs-extract-v1-gpt-oss-120b.md)): an advisory that names a decoy makes both model families agree on it, 8 of 15 times. One more reason high confidence stays withheld
-- [x] A panel of 20 real projects: 75.6% of alerts with symbol data, and scan time within target ([report](docs/reports/panel-db-2026.11.24.md))
-- [x] **Callers:** the package's own functions that reach each vulnerable one, from a static call graph of a release the advisory affects. A call through the package's API, such as `yaml.full_load`, marks an alert CALLED with the call path ([ADR 0017](docs/adr/0017-stored-callers-mark-an-alert-called.md)). On the panel, CALLED rises from 163 to 460 of 3,545 alerts, with still no false suppression on the fixtures
+- [x] A panel of 20 real projects: 75.5% of alerts with symbol data, and scan time within target ([report](docs/reports/panel-db-2026.12.04.1.md))
+- [x] **Callers:** the package's own functions that reach each vulnerable one, from a static call graph of a release the advisory affects. A call through the package's API, such as `yaml.full_load`, marks an alert CALLED with the call path ([ADR 0017](docs/adr/0017-stored-callers-mark-an-alert-called.md)). On the panel, CALLED rises from 170 to 460 of 3,550 alerts (the same release, `db-2026.12.04.1`, without and with its callers), with still no false suppression on the fixtures ([report](docs/reports/reachability-fixtures-db-2026.12.04.1.md))
 - [x] Retrieval at the prompt budget: on the 32 benchmark prompts cut to fit, BM25 keeps 42% of the true functions and no ranking keeps 69% ([E9](docs/experiments.md#e9-ordering-candidates-to-fit-the-prompt-budget)). A replacement, keeping the smallest candidates first, was chosen on dev and passed a declared evaluation on the Go holdout ([E10](docs/experiments.md#e10-a-replacement-for-bm25-at-the-prompt-budget-declared-before-measuring)); switched on in a shadow database, its picks were no better, so it is not used ([E12](docs/experiments.md#e12-the-switch-on-batch-before-and-after))
 - [x] Regression suite: 50 PyPI vulnerabilities whose recorded answers are replayed through the live code in CI, with the output pinned ([set](benchmarks/pypi-regression-v1/README.md))
 - [x] Robustness suite: CI checks how the pipeline handles huge, squashed, add-only and renamed fixes. The extractor is measured on real fixes of each kind, and is weakest on large ones: with 15 or more candidates it misses 10 of 21 reports ([report](docs/reports/robustness-dunlap-v1-extract-v1-qwen3.8-27b-q4km.md))

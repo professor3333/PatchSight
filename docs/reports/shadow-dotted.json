@@ -1,9 +1,9 @@
 {
-  "production": "2026.11.23",
-  "shadow": "2026.11.23-shadow-dotted",
-  "records_before": 3809,
-  "records_after": 3809,
-  "unchanged": 3777,
+  "production": "2026.12.04",
+  "shadow": "2026.12.04-shadow-dotted",
+  "records_before": 3828,
+  "records_after": 3828,
+  "unchanged": 3796,
   "kinds": {
     "changed": 32
   },

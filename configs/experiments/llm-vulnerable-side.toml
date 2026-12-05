@@ -1,8 +1,8 @@
-# Entry points resolved on the vulnerable side only (#193), through shadow-then-promote:
-# configs/llm.toml with an entry point accepted only when it names a definition that exists
-# before the fix (rule 5). Validation only: every prompt, and so every cached answer, is
-# unchanged, so its shadow needs no model call. It becomes configs/llm.toml only when its
-# shadow database is promoted.
+# Entry points resolved on the vulnerable side only (#193, experiment E18), through
+# shadow-then-promote: configs/llm.toml with an entry point accepted only when it names a
+# definition that exists before the fix, or a method the fix adds to a class that did (rule 5).
+# Validation only: every prompt, and so every cached answer, is unchanged, so its shadow needs
+# no model call. It becomes configs/llm.toml only when its shadow database is promoted.
 # LLM providers and models for the offline pipeline. Changing a model here is a routine
 # change, but it must be followed by a full evaluation run before any release.
 
@@ -100,5 +100,6 @@ sha256 = "0997f410c57a1f4e53b09e4be8f4a172d90edd9564368fb0847030937229b9f3"
 # dotted boundary is kept as that definition's name (Go holdout: no high-confidence miss).
 # Promoted through shadow-then-promote (docs/experiments.md, "Dotted entry points alone").
 dotted_entry_points = true
-# #193: only definitions that exist before the fix (each commit's parent) can be entry points.
+# #193: definitions that exist before the fix (each commit's parent), and methods the fix adds
+# to a class that did, can be entry points.
 vulnerable_side_entry_points = true

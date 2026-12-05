@@ -1,0 +1,700 @@
+{
+  "production": "2026.12.04.2",
+  "shadow": "2026.12.05-shadow-affected-release",
+  "records_before": 3828,
+  "records_after": 3828,
+  "unchanged": 3800,
+  "kinds": {
+    "changed": 28
+  },
+  "fields": {
+    "entry_points": 28
+  },
+  "changes": [
+    {
+      "vulnerability": "GHSA-42vr-xj54-vc7v",
+      "package": "pyjwt",
+      "kind": "changed",
+      "fields": [
+        "entry_points"
+      ],
+      "before": {},
+      "after": {},
+      "added": {
+        "entry_points": [
+          "jwt.api_jwt.decode"
+        ]
+      },
+      "removed": {},
+      "lost": [],
+      "gained": [
+        "jwt.api_jwt.decode"
+      ],
+      "links": [
+        "https://osv.dev/vulnerability/GHSA-42vr-xj54-vc7v",
+        "https://github.com/jpadilla/pyjwt/commit/5fde08a6cf906aa7698de2d6391d88b73006b17b"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-57qw-cc2g-pv5p",
+      "package": "lxml",
+      "kind": "changed",
+      "fields": [
+        "entry_points"
+      ],
+      "before": {},
+      "after": {},
+      "added": {
+        "entry_points": [
+          "lxml.html.clean.clean_html"
+        ]
+      },
+      "removed": {
+        "entry_points": [
+          "lxml.html.clean.Cleaner.clean_html"
+        ]
+      },
+      "lost": [],
+      "gained": [],
+      "links": [
+        "https://osv.dev/vulnerability/GHSA-57qw-cc2g-pv5p",
+        "https://github.com/lxml/lxml/commit/3f3082e0a67851cde26a48da3d1f4b75d8aa07ec",
+        "https://github.com/lxml/lxml/commit/e86b294f1f81b899a59925123560ff924a72f1cc"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-5xh2-23cc-5jc6",
+      "package": "strawberry-graphql",
+      "kind": "changed",
+      "fields": [
+        "entry_points"
+      ],
+      "before": {},
+      "after": {},
+      "added": {
+        "entry_points": [
+          "strawberry.relay.fields.node"
+        ]
+      },
+      "removed": {},
+      "lost": [],
+      "gained": [
+        "strawberry.relay.fields.node"
+      ],
+      "links": [
+        "https://osv.dev/vulnerability/GHSA-5xh2-23cc-5jc6",
+        "https://github.com/strawberry-graphql/strawberry/commit/526eb82b70451c0e59d5a71ae9b7396f59974bd8"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-63vm-454h-vhhq",
+      "package": "pyasn1",
+      "kind": "changed",
+      "fields": [
+        "entry_points"
+      ],
+      "before": {},
+      "after": {},
+      "added": {
+        "entry_points": [
+          "pyasn1.codec.ber.decoder.decode"
+        ]
+      },
+      "removed": {},
+      "lost": [],
+      "gained": [
+        "pyasn1.codec.ber.decoder.decode"
+      ],
+      "links": [
+        "https://osv.dev/vulnerability/GHSA-63vm-454h-vhhq",
+        "https://github.com/pyasn1/pyasn1/commit/be353d755f42ea36539b4f5053c652ddf56979a6",
+        "https://github.com/pyasn1/pyasn1/commit/3908f144229eed4df24bd569d16e5991ace44970"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-66gw-5xpf-gfp5",
+      "package": "ipython",
+      "kind": "changed",
+      "fields": [
+        "entry_points"
+      ],
+      "before": {},
+      "after": {},
+      "added": {},
+      "removed": {
+        "entry_points": [
+          "IPython.html.base.handlers.APIHandler"
+        ]
+      },
+      "lost": [],
+      "gained": [],
+      "links": [
+        "https://osv.dev/vulnerability/GHSA-66gw-5xpf-gfp5",
+        "https://github.com/ipython/ipython/commit/7222bd53ad089a65fd610fab4626f9d0ab47dfce",
+        "https://github.com/ipython/ipython/commit/c2078a53543ed502efd968649fee1125e0eb549c"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-75mc-3pjc-727q",
+      "package": "nautobot",
+      "kind": "changed",
+      "fields": [
+        "entry_points"
+      ],
+      "before": {},
+      "after": {},
+      "added": {},
+      "removed": {
+        "entry_points": [
+          "nautobot.core.views.get_file_with_authorization"
+        ]
+      },
+      "lost": [],
+      "gained": [],
+      "links": [
+        "https://osv.dev/vulnerability/GHSA-75mc-3pjc-727q",
+        "https://github.com/nautobot/nautobot/commit/458280c359a4833a20da294eaf4b8d55edc91cee",
+        "https://github.com/nautobot/nautobot/commit/7c4cf3137f45f1541f09f2f6a7f8850cd3a2eaee",
+        "https://github.com/nautobot/nautobot/commit/5e2ba9e8ac0840b1c44eb1a8ea3c0bd2c68e4f80"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-7gjr-hcc3-xfr4",
+      "package": "zenml",
+      "kind": "changed",
+      "fields": [
+        "entry_points"
+      ],
+      "before": {},
+      "after": {},
+      "added": {},
+      "removed": {
+        "entry_points": [
+          "zenml.utils.string_utils.validate_name"
+        ]
+      },
+      "lost": [],
+      "gained": [],
+      "links": [
+        "https://osv.dev/vulnerability/GHSA-7gjr-hcc3-xfr4",
+        "https://github.com/zenml-io/zenml/commit/164cc09032060bbfc17e9dbd62c13efd5ff5771b"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-8wjv-2p76-3863",
+      "package": "pyjwt",
+      "kind": "changed",
+      "fields": [
+        "entry_points"
+      ],
+      "before": {},
+      "after": {},
+      "added": {
+        "entry_points": [
+          "jwt.api_jws.decode"
+        ]
+      },
+      "removed": {},
+      "lost": [],
+      "gained": [
+        "jwt.api_jws.decode"
+      ],
+      "links": [
+        "https://osv.dev/vulnerability/GHSA-8wjv-2p76-3863",
+        "https://github.com/jpadilla/pyjwt/commit/06573692ebcdec8831c3927513b3e87c31fbbb62"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-f8hv-g549-hwg2",
+      "package": "weblate",
+      "kind": "changed",
+      "fields": [
+        "entry_points"
+      ],
+      "before": {},
+      "after": {},
+      "added": {},
+      "removed": {
+        "entry_points": [
+          "weblate.utils.validators.validate_webhook_url"
+        ]
+      },
+      "lost": [],
+      "gained": [],
+      "links": [
+        "https://osv.dev/vulnerability/GHSA-f8hv-g549-hwg2",
+        "https://github.com/weblateorg/weblate/commit/9b1908a139650939837e4561a8792c97f368d3e5"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-g26j-5385-hhw3",
+      "package": "litellm",
+      "kind": "changed",
+      "fields": [
+        "entry_points"
+      ],
+      "before": {},
+      "after": {},
+      "added": {},
+      "removed": {
+        "entry_points": [
+          "litellm.proxy.auth.auth_checks.is_request_body_safe"
+        ]
+      },
+      "lost": [],
+      "gained": [],
+      "links": [
+        "https://osv.dev/vulnerability/GHSA-g26j-5385-hhw3",
+        "https://github.com/berriai/litellm/commit/ba1912afd1b19e38d3704bb156adf887f91ae1e0"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-gvp8-978c-rx2q",
+      "package": "pyjwt",
+      "kind": "changed",
+      "fields": [
+        "entry_points"
+      ],
+      "before": {},
+      "after": {},
+      "added": {
+        "entry_points": [
+          "jwt.api_jwt.decode",
+          "jwt.api_jwt.decode_complete"
+        ]
+      },
+      "removed": {},
+      "lost": [],
+      "gained": [
+        "jwt.api_jwt.decode",
+        "jwt.api_jwt.decode_complete"
+      ],
+      "links": [
+        "https://osv.dev/vulnerability/GHSA-gvp8-978c-rx2q",
+        "https://github.com/jpadilla/pyjwt/commit/0c87c8c8b1a74cac99ad8115f3050efcb7fbed35"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-h3rc-6mm3-gc2m",
+      "package": "vllm",
+      "kind": "changed",
+      "fields": [
+        "entry_points"
+      ],
+      "before": {},
+      "after": {},
+      "added": {},
+      "removed": {
+        "entry_points": [
+          "vllm.entrypoints.generate.base.protocol.validate_request_mm_kwargs"
+        ]
+      },
+      "lost": [],
+      "gained": [],
+      "links": [
+        "https://osv.dev/vulnerability/GHSA-h3rc-6mm3-gc2m",
+        "https://github.com/vllm-project/vllm/commit/31f2e70cd3e403aaa471fb7fe3d33a7207aaf3cc"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-hjqc-jx6g-rwp9",
+      "package": "keras",
+      "kind": "changed",
+      "fields": [
+        "entry_points"
+      ],
+      "before": {},
+      "after": {},
+      "added": {},
+      "removed": {
+        "entry_points": [
+          "keras.src.utils.file_utils.extract_open_archive"
+        ]
+      },
+      "lost": [],
+      "gained": [],
+      "links": [
+        "https://osv.dev/vulnerability/GHSA-hjqc-jx6g-rwp9",
+        "https://github.com/keras-team/keras/commit/47fcb397ee4caffd5a75efd1fa3067559594e951"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-j527-v579-m98h",
+      "package": "zenml",
+      "kind": "changed",
+      "fields": [
+        "entry_points"
+      ],
+      "before": {},
+      "after": {},
+      "added": {
+        "entry_points": [
+          "zenml.zen_server.routers.users_endpoints.update_user"
+        ]
+      },
+      "removed": {
+        "entry_points": [
+          "zenml.cli.user_management.change_user_password"
+        ]
+      },
+      "lost": [],
+      "gained": [],
+      "links": [
+        "https://osv.dev/vulnerability/GHSA-j527-v579-m98h",
+        "https://github.com/zenml-io/zenml/commit/58cb3d987372c91eb605853c35325701733337c2"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-jmgm-gx32-vp4w",
+      "package": "llama-index",
+      "kind": "changed",
+      "fields": [
+        "entry_points"
+      ],
+      "before": {},
+      "after": {},
+      "added": {
+        "entry_points": [
+          "llama_index.core.query_engine.jsonalyze_query_engine.JSONalyzeQueryEngine"
+        ]
+      },
+      "removed": {
+        "entry_points": [
+          "llama_index.core.query_engine.jsonalyze.jsonalyze_query_engine.JSONalyzeQueryEngine",
+          "llama_index.experimental.query_engine.jsonalyze.jsonalyze_query_engine.JSONalyzeQueryEngine"
+        ]
+      },
+      "lost": [],
+      "gained": [],
+      "links": [
+        "https://osv.dev/vulnerability/GHSA-jmgm-gx32-vp4w",
+        "https://github.com/run-llama/llama_index/commit/bf282074e20e7dafd5e2066137dcd4cd17c3fb9e"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-m4p7-r5rc-7g4j",
+      "package": "pyasn1",
+      "kind": "changed",
+      "fields": [
+        "entry_points"
+      ],
+      "before": {},
+      "after": {},
+      "added": {
+        "entry_points": [
+          "pyasn1.codec.ber.decoder.decode"
+        ]
+      },
+      "removed": {},
+      "lost": [],
+      "gained": [
+        "pyasn1.codec.ber.decoder.decode"
+      ],
+      "links": [
+        "https://osv.dev/vulnerability/GHSA-m4p7-r5rc-7g4j",
+        "https://github.com/pyasn1/pyasn1/commit/628e36ecbb5277a3f01572ce418ef54271b165a5"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-mwj6-rfh8-7qf4",
+      "package": "hydra-core",
+      "kind": "changed",
+      "fields": [
+        "entry_points"
+      ],
+      "before": {},
+      "after": {},
+      "added": {
+        "entry_points": [
+          "hydra.utils.instantiate"
+        ]
+      },
+      "removed": {},
+      "lost": [],
+      "gained": [],
+      "links": [
+        "https://osv.dev/vulnerability/GHSA-mwj6-rfh8-7qf4",
+        "https://github.com/hydra-ecosystem/hydra/commit/0dd18084589a3d3e577d1f1a8a48fb485c94a5e6",
+        "https://github.com/hydra-ecosystem/hydra/commit/4720dfca2bde27fa140ec287a05709668fbdf168"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-q326-jhw3-699g",
+      "package": "ipython",
+      "kind": "changed",
+      "fields": [
+        "entry_points"
+      ],
+      "before": {},
+      "after": {},
+      "added": {},
+      "removed": {
+        "entry_points": [
+          "IPython.html.base.handlers.APIHandler"
+        ]
+      },
+      "lost": [],
+      "gained": [],
+      "links": [
+        "https://osv.dev/vulnerability/GHSA-q326-jhw3-699g",
+        "https://github.com/ipython/ipython/commit/7222bd53ad089a65fd610fab4626f9d0ab47dfce",
+        "https://github.com/ipython/ipython/commit/c2078a53543ed502efd968649fee1125e0eb549c"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-r82h-mqw3-fc56",
+      "package": "plone-app-event",
+      "kind": "changed",
+      "fields": [
+        "entry_points"
+      ],
+      "before": {},
+      "after": {},
+      "added": {},
+      "removed": {
+        "entry_points": [
+          "plone.app.event.ical.importer.download_ical"
+        ]
+      },
+      "lost": [],
+      "gained": [],
+      "links": [
+        "https://osv.dev/vulnerability/GHSA-r82h-mqw3-fc56",
+        "https://github.com/plone/plone.app.event/commit/1e3c83c15a24d1a789cdb012593505bc5620e28e",
+        "https://github.com/plone/plone.app.event/commit/4de5eb3ea9e4f7f1781622e6d64fc086629d1437"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-rh67-4c8j-hjjh",
+      "package": "nautobot",
+      "kind": "changed",
+      "fields": [
+        "entry_points"
+      ],
+      "before": {},
+      "after": {},
+      "added": {},
+      "removed": {
+        "entry_points": [
+          "nautobot.core.views.MediaView"
+        ]
+      },
+      "lost": [],
+      "gained": [],
+      "links": [
+        "https://osv.dev/vulnerability/GHSA-rh67-4c8j-hjjh",
+        "https://github.com/nautobot/nautobot/commit/9c892dc300429948a4714f743c9c2879d8987340",
+        "https://github.com/nautobot/nautobot/commit/d99a53b065129cff3a0fa9abe7355a9ef1ad4c95"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-rpfv-46xj-5984",
+      "package": "upsonic",
+      "kind": "changed",
+      "fields": [
+        "entry_points"
+      ],
+      "before": {},
+      "after": {},
+      "added": {
+        "entry_points": [
+          "upsonic.Agent",
+          "upsonic.client.team.team.Agent",
+          "upsonic.server.level_two.agent.Agent"
+        ]
+      },
+      "removed": {},
+      "lost": [],
+      "gained": [],
+      "links": [
+        "https://osv.dev/vulnerability/GHSA-rpfv-46xj-5984",
+        "https://github.com/upsonic/upsonic/commit/a54529acc6e4bfe28f4f5c80c058144348a306b7"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-rpv4-63g3-9x23",
+      "package": "radicale",
+      "kind": "changed",
+      "fields": [
+        "entry_points"
+      ],
+      "before": {},
+      "after": {},
+      "added": {
+        "entry_points": [
+          "radicale.auth.is_authenticated"
+        ]
+      },
+      "removed": {},
+      "lost": [],
+      "gained": [],
+      "links": [
+        "https://osv.dev/vulnerability/GHSA-rpv4-63g3-9x23",
+        "https://github.com/kozea/radicale/commit/059ba8dec1f22ccbeab837e288b3833a099cee2d",
+        "https://github.com/kozea/radicale/commit/190b1dd795f0c552a4992445a231da760211183b"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-rr49-f9g6-c9r5",
+      "package": "plone-app-portlets",
+      "kind": "changed",
+      "fields": [
+        "entry_points"
+      ],
+      "before": {},
+      "after": {},
+      "added": {},
+      "removed": {
+        "entry_points": [
+          "plone.app.portlets.portlets.classic._valid_name"
+        ]
+      },
+      "lost": [],
+      "gained": [],
+      "links": [
+        "https://osv.dev/vulnerability/GHSA-rr49-f9g6-c9r5",
+        "https://github.com/plone/plone.app.portlets/commit/1d9cacacfad9ed08b890dadc6e75741e295dc151",
+        "https://github.com/plone/plone.app.portlets/commit/8a0641dc4054a2b13834bba00c67cd9a2fd189e1",
+        "https://github.com/plone/plone.app.portlets/commit/fb979f01b57dd2fc06c90ee6577eb5eb285da8f1"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-rwcv-whm8-fmxm",
+      "package": "geonode",
+      "kind": "changed",
+      "fields": [
+        "entry_points"
+      ],
+      "before": {},
+      "after": {},
+      "added": {},
+      "removed": {
+        "entry_points": [
+          "geonode.base.templatetags.sanitize_html.sanitize_html"
+        ]
+      },
+      "lost": [],
+      "gained": [],
+      "links": [
+        "https://osv.dev/vulnerability/GHSA-rwcv-whm8-fmxm",
+        "https://github.com/geonode/geonode/commit/e53bdeff331f4b577918927d60477d4b50cca02f"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-w5xq-c4pf-ghq7",
+      "package": "mlflow",
+      "kind": "changed",
+      "fields": [
+        "entry_points"
+      ],
+      "before": {},
+      "after": {},
+      "added": {},
+      "removed": {
+        "entry_points": [
+          "mlflow.server.auth.filter_search_model_versions"
+        ]
+      },
+      "lost": [],
+      "gained": [],
+      "links": [
+        "https://osv.dev/vulnerability/GHSA-w5xq-c4pf-ghq7",
+        "https://github.com/mlflow/mlflow/commit/6989066af33fdcb03588fd71a1a67f8fc5ef12c9"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-xp76-357g-9wqq",
+      "package": "scipy",
+      "kind": "changed",
+      "fields": [
+        "entry_points"
+      ],
+      "before": {},
+      "after": {},
+      "added": {},
+      "removed": {
+        "entry_points": [
+          "scipy.weave.catalog.check_dir",
+          "scipy.weave.catalog.py_intermediate_dir"
+        ]
+      },
+      "lost": [],
+      "gained": [],
+      "links": [
+        "https://osv.dev/vulnerability/GHSA-xp76-357g-9wqq",
+        "https://github.com/scipy/scipy/commit/bd296e0336420b840fcd2faabb97084fd252a973"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-xvp8-3mhv-424c",
+      "package": "lxml-html-clean",
+      "kind": "changed",
+      "fields": [
+        "entry_points"
+      ],
+      "before": {},
+      "after": {},
+      "added": {
+        "entry_points": [
+          "lxml_html_clean.clean.clean_html"
+        ]
+      },
+      "removed": {
+        "entry_points": [
+          "lxml_html_clean.clean.Cleaner.clean_html"
+        ]
+      },
+      "lost": [],
+      "gained": [],
+      "links": [
+        "https://osv.dev/vulnerability/GHSA-xvp8-3mhv-424c",
+        "https://github.com/fedora-python/lxml_html_clean/commit/9c5612ca33b941eec4178abf8a5294b103403f34"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-xw6w-gcfp-cf8m",
+      "package": "djangorestframework",
+      "kind": "changed",
+      "fields": [
+        "entry_points"
+      ],
+      "before": {},
+      "after": {},
+      "added": {},
+      "removed": {
+        "entry_points": [
+          "rest_framework.authtoken.models.TokenProxyQuerySet.delete"
+        ]
+      },
+      "lost": [],
+      "gained": [],
+      "links": [
+        "https://osv.dev/vulnerability/GHSA-xw6w-gcfp-cf8m",
+        "https://github.com/encode/django-rest-framework/commit/af3fabfd517307fbc5d500fba1ab8f6e25f220b0"
+      ]
+    }
+  ],
+  "review": [
+    "GHSA-42vr-xj54-vc7v/pyjwt",
+    "GHSA-5xh2-23cc-5jc6/strawberry-graphql",
+    "GHSA-75mc-3pjc-727q/nautobot",
+    "GHSA-7gjr-hcc3-xfr4/zenml",
+    "GHSA-f8hv-g549-hwg2/weblate",
+    "GHSA-g26j-5385-hhw3/litellm",
+    "GHSA-gvp8-978c-rx2q/pyjwt",
+    "GHSA-h3rc-6mm3-gc2m/vllm",
+    "GHSA-hjqc-jx6g-rwp9/keras",
+    "GHSA-jmgm-gx32-vp4w/llama-index",
+    "GHSA-m4p7-r5rc-7g4j/pyasn1",
+    "GHSA-mwj6-rfh8-7qf4/hydra-core",
+    "GHSA-q326-jhw3-699g/ipython",
+    "GHSA-r82h-mqw3-fc56/plone-app-event",
+    "GHSA-rh67-4c8j-hjjh/nautobot",
+    "GHSA-rpfv-46xj-5984/upsonic",
+    "GHSA-rr49-f9g6-c9r5/plone-app-portlets",
+    "GHSA-w5xq-c4pf-ghq7/mlflow",
+    "GHSA-xvp8-3mhv-424c/lxml-html-clean",
+    "GHSA-xw6w-gcfp-cf8m/djangorestframework"
+  ],
+  "seed": 20261121
+}

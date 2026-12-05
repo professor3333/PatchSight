@@ -142,11 +142,28 @@ def test_candidates_match_the_fallback_record(
         assert f'name="{symbol.name}"' in prompt
 
 
-@pytest.mark.parametrize("vulnerable_side", [False, True])
+@pytest.mark.parametrize("side", ["both_sides", "before_fix", "affected_release"])
 def test_entry_points_the_fix_adds_are_dropped_on_the_vulnerable_side(
-    stub: dict[str, Any], make_advisory: AdvisoryFactory, tmp_path: Path, vulnerable_side: bool
+    stub: dict[str, Any],
+    make_advisory: AdvisoryFactory,
+    tmp_path: Path,
+    side: str,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    # #193: the fix adds APIHandler; rule 5 says an entry point must exist before the fix.
+    # #193: the fix adds APIHandler; rule 5 says an entry point must exist at the vulnerable
+    # version: before the fix, or in an affected release (stubbed: it defines prepare only).
+    from patchsight.pipeline.release_names import ReleaseNames, ReleaseSource
+
+    release = ReleaseSource(
+        "some-pkg", "1.1", "w", {"some_pkg/handlers.py": b"def prepare(): pass\n"}
+    )
+    asked: list[tuple[str, ...]] = []
+
+    def stub_release(advisories: Any, packages: Any, pypi: Any, fetcher: Any) -> ReleaseNames:
+        asked.append(tuple(packages))
+        return ReleaseNames([release], {})
+
+    monkeypatch.setattr(pypi_extract, "release_names", stub_release)
     path = "src/some_pkg/handlers.py"
     changed = (
         ChangedDefinition(path=path, name="APIHandler", kind="class", sides=("post",),
@@ -168,15 +185,16 @@ def test_entry_points_the_fix_adds_are_dropped_on_the_vulnerable_side(
     client, _ = _client(tmp_path, answer)
     config = CONFIG.model_copy(
         update={"validation": CONFIG.validation.model_copy(
-            update={"vulnerable_side_entry_points": vulnerable_side})}
+            update={"entry_point_definitions": side})}
     )  # fmt: skip
     record = make_advisory()
     group = alias_groups([record])[0]
     (result,), _ = pypi_extract.run(
         [group], {record.id: record}, None, None, client, config, "m", TEMPLATE,  # type: ignore[arg-type]
-        CharEstimate(3.0),
+        CharEstimate(3.0), fetcher=object(),  # type: ignore[arg-type]
     )  # fmt: skip
-    if vulnerable_side:
+    assert asked == ([("some-pkg",)] if side == "affected_release" else [])
+    if side in ("before_fix", "affected_release"):
         assert result.entry_points == ("some_pkg.handlers.prepare",)
         assert result.outcome.entry_points_dropped == 1
     else:
@@ -200,7 +218,7 @@ def test_a_renamed_file_qualifies_vulnerable_side_entry_points_by_its_old_path()
         "Engine": {"src/pkg/new.py"},
         "shim": {"src/pkg/new.py"},
     }
-    assert pypi_extract.defining_paths([mapping], vulnerable_side=True) == {
+    assert pypi_extract.defining_paths([mapping], side="before_fix") == {
         "Engine": {"src/pkg/old.py"}
     }
 

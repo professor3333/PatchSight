@@ -23,6 +23,7 @@ from patchsight.pipeline.extract.prompt import AdvisoryText, CandidateInput, Pro
 from patchsight.pipeline.llm.client import LLMClient
 from patchsight.pipeline.llm.config import LLMConfig
 from patchsight.pipeline.llm.tokens import TokenCounter
+from patchsight.pipeline.release_names import ReleaseNames, file_entry_names
 
 DUNLAP_ADVISORIES = "data/advisory-data/govulndb-2023-10-26.csv"
 # The benchmark is function-level (Dunlap et al.), so only functions and methods compete.
@@ -67,16 +68,18 @@ def load_advisories(path: Path) -> dict[str, AdvisoryText]:
 def candidate_inputs(
     mappings: Sequence[CommitMapping],
     kinds: frozenset[str] = FUNCTION_KINDS,
-    vulnerable_side: bool = False,
+    side: str = "both_sides",
+    release: ReleaseNames | None = None,
 ) -> tuple[list[CandidateInput], set[str]]:
     """Candidates of the given kinds from mapped commits, and the definition names an entry
-    point may resolve to (``FileMapping.entry_point_names``). "Before the fix" is each
-    commit's parent, so a name an earlier commit of a multi-commit fix added still counts."""
+    point may resolve to, by ``validation.entry_point_definitions``
+    (``release_names.file_entry_names``). "Before the fix" is each commit's parent, so a name
+    an earlier commit of a multi-commit fix added still counts."""
     inputs: list[CandidateInput] = []
     known: set[str] = set()
     for mapping in mappings:
         for file in mapping.files:
-            known.update(file.mapping.entry_point_names(vulnerable_side))
+            known.update(file_entry_names(file, side, release)[0])
             by_index = {h.index: h for h in file.hunks}
             for changed in file.mapping.changed:
                 if changed.kind not in kinds:
@@ -135,9 +138,7 @@ def run(
             map_commit(github, c.github_repo, c.sha, include=dunlap.paper_path_filter)
             for c in report.commits
         ]
-        inputs, known = candidate_inputs(
-            mappings, vulnerable_side=config.validation.vulnerable_side_entry_points
-        )
+        inputs, known = candidate_inputs(mappings, side=config.validation.entry_point_definitions)
         outcome = extract(
             llm,
             model,

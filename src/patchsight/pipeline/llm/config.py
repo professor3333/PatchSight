@@ -82,8 +82,9 @@ class ValidationConfig(BaseModel):
     # - "before_fix": those at the fix commit's parent, plus methods the fix adds to a class
     #   that existed. Held: the parent is a wrong stand-in for the vulnerable version when the
     #   linked commit is not the one the vulnerable releases lack (owner's review);
-    # - "affected_release": the names each changed module defines in the newest affected
-    #   release (release_names.py); both sides where no release can be read or matched.
+    # - "affected_release": a name that exists before the fix or in the newest affected
+    #   release (release_names.py), so only a name neither has is dropped; both sides where no
+    #   release can be read or matched.
     entry_point_definitions: Literal["both_sides", "before_fix", "affected_release"] = "both_sides"
 
 

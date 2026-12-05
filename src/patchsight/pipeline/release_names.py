@@ -9,11 +9,17 @@ advisory affects: the newest one with files, chosen and downloaded as the caller
 does (ADR 0017), read in memory, never extracted.
 
 A module's names are its definitions (classes, functions, methods, as the diff mapping
-names them) and its module-level assignments, so ``compat_shlex_quote = shlex.quote``
-counts. Where no release can be read, or a changed file's module cannot be matched to the
-release's layout, the caller keeps the names from both sides of the fix: fail towards noise.
+names them), including those inside module-level ``if``, ``try`` and ``with`` blocks, its
+module-level assignments, and names it binds by renaming an import, so yt-dlp's
+``from shlex import quote as compat_shlex_quote`` counts. A plain import does not:
+``import os`` does not make ``os`` an entry point of the module.
+
+A name is kept when it exists before the fix or in that release (``file_entry_names``).
+Where no release can be read, or a changed file's module cannot be matched to the release's
+layout, the caller keeps the names from both sides of the fix: fail towards noise.
 """
 
+import ast
 from collections.abc import Mapping, Sequence
 from typing import Any
 
@@ -53,10 +59,55 @@ class ReleaseSource:
         source = self._by_module.get(module)
         if source is None:
             return frozenset() if module.split(".")[0] in self._roots else None
-        found = {d.name for d in definitions(source, "python")[0]}
-        found |= {name for _, _, names in assignments(source) for name in names}
-        self._parsed[module] = frozenset(found)
+        self._parsed[module] = frozenset(module_names(source))
         return self._parsed[module]
+
+
+_BLOCKS = (ast.If, ast.Try, ast.With, ast.AsyncWith, ast.For, ast.While)
+
+
+def _blocks(node: ast.stmt) -> list[list[ast.stmt]]:
+    """The statement lists inside a compound statement: its body, ``else``, ``finally``
+    and each ``except`` handler, whichever it has."""
+    found = [getattr(node, field, None) or [] for field in ("body", "orelse", "finalbody")]
+    found += [handler.body for handler in getattr(node, "handlers", None) or []]
+    return found
+
+
+def module_names(source: bytes) -> set[str]:
+    """The names a module binds for callers, by the mapping's naming (``Class.method``):
+    definitions, also inside module-level blocks, module-level assignments, and renamed
+    imports. Source ``ast`` cannot parse (Python 2) keeps the mapping's definitions and
+    assignments."""
+    found = {d.name for d in definitions(source, "python")[0]}
+    found |= {name for _, _, names in assignments(source) for name in names}
+    try:
+        tree = ast.parse(source)
+    except (SyntaxError, ValueError):
+        return found
+
+    def walk(body: Sequence[ast.stmt], prefix: str) -> None:
+        for node in body:
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                found.add(prefix + node.name)
+            elif isinstance(node, ast.ClassDef):
+                found.add(prefix + node.name)
+                walk(node.body, f"{prefix}{node.name}.")
+            elif prefix:
+                if isinstance(node, _BLOCKS):
+                    for block in _blocks(node):
+                        walk(block, prefix)
+            elif isinstance(node, (ast.Import, ast.ImportFrom)):
+                found.update(a.asname for a in node.names if a.asname)
+            elif isinstance(node, (ast.Assign, ast.AnnAssign)):
+                targets = node.targets if isinstance(node, ast.Assign) else [node.target]
+                found.update(n.id for t in targets for n in ast.walk(t) if isinstance(n, ast.Name))
+            elif isinstance(node, _BLOCKS):
+                for block in _blocks(node):
+                    walk(block, prefix)
+
+    walk(tree.body, "")
+    return found
 
 
 def packages_of(advisories: Sequence[Advisory], package: str) -> list[AffectedPackage]:
@@ -130,9 +181,16 @@ def file_entry_names(
     """The names an entry point may resolve to in one changed file, and the path that
     module-qualifies them, for ``validation.entry_point_definitions``.
 
+    ``affected_release`` keeps a name that exists before the fix (``before_fix``) *or* in the
+    newest affected release, where a method of a class the release defines also counts: it may
+    override a name the class answered to through a base class or dynamic dispatch. So only a
+    name neither has is dropped. The release alone is not enough: an advisory that covers
+    several release lines has its newest affected release on another line, where code may be
+    renamed or moved (Django's ``RegexURLResolver``). A file whose module no readable release
+    could be matched to (a Go file, an unmatched layout) keeps both sides.
+
     ``before_fix`` and ``affected_release`` name a renamed file by its path before the fix,
-    where the vulnerable version has it. ``affected_release`` keeps both sides for a file whose
-    module no readable release could be matched to (a Go file, an unmatched layout)."""
+    where the vulnerable version has it."""
     if side == "before_fix":
         return file.mapping.entry_point_names(True), file.previous_path or file.mapping.path
     if side == "affected_release" and release is not None:
@@ -140,5 +198,13 @@ def file_entry_names(
         module = module_for_path(path)
         names = release.names(module) if module is not None else None
         if names is not None:
-            return tuple(sorted(names)), path
+            before = set(file.mapping.entry_point_names(True))
+            # A method only the release has competes on a dotted boundary with the fix's own
+            # method of that name when its class was renamed between them (SQLAlchemy's
+            # _SelectBaseMixin.limit and _SelectBase.limit), so it is left out.
+            leaves = {n.rpartition(".")[2] for n in before if "." in n}
+            extra = {n for n in names if "." not in n or n.rpartition(".")[2] not in leaves}
+            kept = before | extra
+            kept |= {n for n in file.mapping.known_names if n.rpartition(".")[0] in names}
+            return tuple(sorted(kept)), path
     return file.mapping.known_names, file.mapping.path

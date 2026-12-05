@@ -1,17 +1,16 @@
 {
-  "production": "2026.11.27",
-  "shadow": "2026.11.28-shadow-cap-retry",
-  "records_before": 3814,
-  "records_after": 3814,
-  "unchanged": 3789,
+  "production": "2026.12.04.1",
+  "shadow": "2026.12.05-shadow-cap-retry",
+  "records_before": 3828,
+  "records_after": 3828,
+  "unchanged": 3807,
   "kinds": {
-    "changed": 25
+    "changed": 21
   },
   "fields": {
     "entry_points": 10,
     "model": 21,
-    "picks": 15,
-    "tier_reason": 4
+    "picks": 15
   },
   "changes": [
     {
@@ -217,28 +216,6 @@
         "https://osv.dev/vulnerability/GHSA-66gw-5xpf-gfp5",
         "https://github.com/ipython/ipython/commit/7222bd53ad089a65fd610fab4626f9d0ab47dfce",
         "https://github.com/ipython/ipython/commit/c2078a53543ed502efd968649fee1125e0eb549c"
-      ]
-    },
-    {
-      "vulnerability": "GHSA-7wxf-r2qv-9xwr",
-      "package": "docassemble-webapp",
-      "kind": "changed",
-      "fields": [
-        "tier_reason"
-      ],
-      "before": {
-        "tier_reason": "fallback: extraction by qwen/qwen3.8-27b (prompt extract-v1) failed: no valid answer after one repair"
-      },
-      "after": {
-        "tier_reason": "fallback: extraction by ggml-org/Qwen3.8-27B-GGUF@c1869413:Q4_K_M (prompt extract-v1) failed: no valid answer after one repair"
-      },
-      "added": {},
-      "removed": {},
-      "lost": [],
-      "gained": [],
-      "links": [
-        "https://osv.dev/vulnerability/GHSA-7wxf-r2qv-9xwr",
-        "https://github.com/jhpyle/docassemble/commit/4801ac7ff7c90df00ac09523077930cdb6dea2aa"
       ]
     },
     {
@@ -562,28 +539,6 @@
       ]
     },
     {
-      "vulnerability": "GHSA-pcfx-g2j2-f6f6",
-      "package": "docassemble-webapp",
-      "kind": "changed",
-      "fields": [
-        "tier_reason"
-      ],
-      "before": {
-        "tier_reason": "fallback: extraction by qwen/qwen3.8-27b (prompt extract-v1) failed: no valid answer after one repair"
-      },
-      "after": {
-        "tier_reason": "fallback: extraction by ggml-org/Qwen3.8-27B-GGUF@c1869413:Q4_K_M (prompt extract-v1) failed: no valid answer after one repair"
-      },
-      "added": {},
-      "removed": {},
-      "lost": [],
-      "gained": [],
-      "links": [
-        "https://osv.dev/vulnerability/GHSA-pcfx-g2j2-f6f6",
-        "https://github.com/jhpyle/docassemble/commit/4801ac7ff7c90df00ac09523077930cdb6dea2aa"
-      ]
-    },
-    {
       "vulnerability": "GHSA-pppj-hq3g-57pj",
       "package": "jupyterlab",
       "kind": "changed",
@@ -679,28 +634,6 @@
       ]
     },
     {
-      "vulnerability": "GHSA-vgf2-gvx8-xwc3",
-      "package": "vyper",
-      "kind": "changed",
-      "fields": [
-        "tier_reason"
-      ],
-      "before": {
-        "tier_reason": "fallback: extraction by qwen/qwen3.8-27b (prompt extract-v1) failed: no valid answer after one repair"
-      },
-      "after": {
-        "tier_reason": "fallback: extraction by ggml-org/Qwen3.8-27B-GGUF@c1869413:Q4_K_M (prompt extract-v1) failed: no valid answer after one repair"
-      },
-      "added": {},
-      "removed": {},
-      "lost": [],
-      "gained": [],
-      "links": [
-        "https://osv.dev/vulnerability/GHSA-vgf2-gvx8-xwc3",
-        "https://github.com/vyperlang/vyper/commit/7136eab0a254aa2ff7ddca41cc05f2ee1fa99caf"
-      ]
-    },
-    {
       "vulnerability": "GHSA-whvh-wf3x-g77j",
       "package": "jupyterlab",
       "kind": "changed",
@@ -755,37 +688,15 @@
         "https://github.com/openstack/keystone/commit/d9600434da14976463a0bd03abd8e0309f0db454",
         "https://github.com/openstack/keystone/commit/ea03d05ed5de0c015042876100d37a6a14bf56de"
       ]
-    },
-    {
-      "vulnerability": "GHSA-xvh5-g6gv-559v",
-      "package": "pillow",
-      "kind": "changed",
-      "fields": [
-        "tier_reason"
-      ],
-      "before": {
-        "tier_reason": "fallback: extraction by qwen/qwen3.8-27b (prompt extract-v1) failed: no valid answer after one repair"
-      },
-      "after": {
-        "tier_reason": "fallback: extraction by ggml-org/Qwen3.8-27B-GGUF@c1869413:Q4_K_M (prompt extract-v1) failed: no valid answer after one repair"
-      },
-      "added": {},
-      "removed": {},
-      "lost": [],
-      "gained": [],
-      "links": [
-        "https://osv.dev/vulnerability/GHSA-xvh5-g6gv-559v",
-        "https://github.com/python-pillow/pillow/commit/af56ace297b0991d02988fcc2ea933e4824b4fb3",
-        "https://github.com/python-pillow/pillow/commit/570df030c0d30c2bf5336b2ab59f3902d8ab0b6d"
-      ]
     }
   ],
   "review": [
     "GHSA-24qx-w28j-9m6p/jupyter-server",
+    "GHSA-2mvc-557g-5638/pgadmin4",
     "GHSA-4c42-4rxm-x6qf/django",
+    "GHSA-4vqv-7265-gm2w/pypdf",
+    "GHSA-5p9j-w2wx-qx4c/django-spirit",
     "GHSA-66gw-5xpf-gfp5/ipython",
-    "GHSA-7wxf-r2qv-9xwr/docassemble-webapp",
-    "GHSA-89vp-jrxv-24w8/jupyterlab",
     "GHSA-8fvv-fgr5-f8ch/pymongo",
     "GHSA-9fqr-pqc9-f7pj/cobbler",
     "GHSA-f42p-vc8p-7x54/mobsf",
@@ -795,11 +706,10 @@
     "GHSA-j4g3-3q8x-jxqp/dbt-core",
     "GHSA-j4mh-9wq6-8rg6/glance",
     "GHSA-j57p-g33w-95c5/horizon",
-    "GHSA-pcfx-g2j2-f6f6/docassemble-webapp",
     "GHSA-pppj-hq3g-57pj/jupyterlab",
     "GHSA-q326-jhw3-699g/ipython",
     "GHSA-rxjp-mfm9-w4wr/django",
-    "GHSA-vgf2-gvx8-xwc3/vyper",
+    "GHSA-whvh-wf3x-g77j/jupyterlab",
     "GHSA-xp97-6w7r-4cjc/keystone"
   ],
   "seed": 20261121

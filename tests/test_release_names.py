@@ -32,6 +32,25 @@ def test_a_module_offers_its_definitions_and_module_level_names() -> None:
     assert release.names("ruamel") is None
 
 
+def test_conditional_definitions_and_renamed_imports_count() -> None:
+    # yt-dlp 2024.3.10: compat_shlex_quote is a def on Windows and a renamed import elsewhere.
+    source = (
+        b"import os\nfrom shlex import split\n"
+        b"if os.name == 'nt':\n    def compat_shlex_quote(s):\n        return s\n"
+        b"else:\n    from shlex import quote as compat_shlex_quote  # noqa: F401\n"
+        b"try:\n    import fast as speedy\nexcept ImportError:\n    speedy = None\n"
+        b"with open(__file__):\n    def opened(): pass\n"
+        b"class C:\n    if True:\n        def m(self): pass\n"
+    )
+    names = rn.module_names(source)
+    assert {"compat_shlex_quote", "speedy", "opened", "C", "C.m"} <= names
+    assert not {"os", "split", "quote", "fast"} & names  # plain imports are not entry points
+
+
+def test_python_2_source_keeps_the_mapping_names() -> None:
+    assert rn.module_names(b"def f():\n    print 'x'\n") == {"f"}
+
+
 def test_an_sdist_layout_is_matched_by_module() -> None:
     release = rn.ReleaseSource("pyyaml", "5.3", "PyYAML-5.3.tar.gz", {"lib/yaml/__init__.py": INIT})
     assert release.names("yaml") == {"load", "full_load", "unsafe_load"}
@@ -58,6 +77,30 @@ def test_each_setting_names_a_changed_file() -> None:
     assert rn.file_entry_names(file, "affected_release", release) == (
         ("full_load", "load", "unsafe_load"), "lib/yaml/__init__.py",
     )  # fmt: skip
+
+
+def test_a_name_before_the_fix_or_a_method_of_a_release_class_is_kept() -> None:
+    # The newest affected release is on another line: it lost old_helper (renamed later),
+    # which the fix's parent still has. FullLoader.reject is a method the fix adds to a class
+    # the release defines (an override). brand_new is in neither, so only it is dropped.
+    file = _file(
+        "lib/yaml/loader.py", ("FullLoader.reject", "brand_new", "old_helper"), ("old_helper",)
+    )
+    release = rn.ReleaseNames([rn.ReleaseSource("pyyaml", "6.0", "w", SOURCES)], {})
+    names, _ = rn.file_entry_names(file, "affected_release", release)
+    assert names == ("FullLoader", "FullLoader.get", "FullLoader.reject", "old_helper")
+
+
+def test_a_renamed_class_in_the_release_does_not_compete_on_a_dotted_boundary() -> None:
+    # SQLAlchemy: the fix's parent has _SelectBase.limit, the newest affected release
+    # (another line) _SelectBaseMixin.limit. A bare "limit" must still match one definition.
+    source = b"class _SelectBaseMixin:\n    def limit(self): pass\n\ndef select(): pass\n"
+    release = rn.ReleaseNames(
+        [rn.ReleaseSource("sqlalchemy", "0.6.9", "s", {"sqlalchemy/sql/expression.py": source})], {}
+    )
+    file = _file("lib/sqlalchemy/sql/expression.py", ("_SelectBase.limit",), ("_SelectBase.limit",))
+    names, _ = rn.file_entry_names(file, "affected_release", release)
+    assert names == ("_SelectBase.limit", "_SelectBaseMixin", "select")
 
 
 def test_no_readable_release_keeps_both_sides() -> None:

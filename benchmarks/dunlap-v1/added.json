@@ -1,0 +1,2563 @@
+{
+ "benchmark": "dunlap-v1",
+ "split_sha256": "c1ec2476e0acf0660114389c7cba7a3435b48e90dfc63445f2582eea614867c0",
+ "cases": [
+  {
+   "report": "GO-2020-0001",
+   "split": "test",
+   "candidates": 0,
+   "added": []
+  },
+  {
+   "report": "GO-2020-0004",
+   "split": "dev",
+   "candidates": 3,
+   "added": []
+  },
+  {
+   "report": "GO-2020-0005",
+   "split": "test",
+   "candidates": 2,
+   "added": []
+  },
+  {
+   "report": "GO-2020-0006",
+   "split": "test",
+   "candidates": 1,
+   "added": []
+  },
+  {
+   "report": "GO-2020-0007",
+   "split": "test",
+   "candidates": 2,
+   "added": []
+  },
+  {
+   "report": "GO-2020-0008",
+   "split": "test",
+   "candidates": 1,
+   "added": []
+  },
+  {
+   "report": "GO-2020-0009",
+   "split": "dev",
+   "candidates": 7,
+   "added": []
+  },
+  {
+   "report": "GO-2020-0010",
+   "split": "dev",
+   "candidates": 3,
+   "added": []
+  },
+  {
+   "report": "GO-2020-0012",
+   "split": "test",
+   "candidates": 6,
+   "added": []
+  },
+  {
+   "report": "GO-2020-0013",
+   "split": "dev",
+   "candidates": 5,
+   "added": [
+    "FixedHostKey",
+    "InsecureIgnoreHostKey",
+    "fixedHostKey.check"
+   ]
+  },
+  {
+   "report": "GO-2020-0014",
+   "split": "dev",
+   "candidates": 2,
+   "added": []
+  },
+  {
+   "report": "GO-2020-0015",
+   "split": "test",
+   "candidates": 2,
+   "added": []
+  },
+  {
+   "report": "GO-2020-0016",
+   "split": "test",
+   "candidates": 1,
+   "added": []
+  },
+  {
+   "report": "GO-2020-0017",
+   "split": "test",
+   "candidates": 3,
+   "added": [
+    "ClaimStrings.UnmarshalJSON"
+   ]
+  },
+  {
+   "report": "GO-2020-0019",
+   "split": "test",
+   "candidates": 4,
+   "added": [
+    "Conn.setReadRemaining"
+   ]
+  },
+  {
+   "report": "GO-2020-0020",
+   "split": "test",
+   "candidates": 1,
+   "added": []
+  },
+  {
+   "report": "GO-2020-0021",
+   "split": "test",
+   "candidates": 5,
+   "added": [
+    "FilterSQLInject"
+   ]
+  },
+  {
+   "report": "GO-2020-0022",
+   "split": "dev",
+   "candidates": 1,
+   "added": []
+  },
+  {
+   "report": "GO-2020-0023",
+   "split": "dev",
+   "candidates": 1,
+   "added": []
+  },
+  {
+   "report": "GO-2020-0025",
+   "split": "test",
+   "candidates": 2,
+   "added": []
+  },
+  {
+   "report": "GO-2020-0026",
+   "split": "dev",
+   "candidates": 5,
+   "added": [
+    "NewParanoid"
+   ]
+  },
+  {
+   "report": "GO-2020-0027",
+   "split": "test",
+   "candidates": 9,
+   "added": [
+    "ProcessPrivileges",
+    "UserPrivileges"
+   ]
+  },
+  {
+   "report": "GO-2020-0028",
+   "split": "dev",
+   "candidates": 1,
+   "added": []
+  },
+  {
+   "report": "GO-2020-0032",
+   "split": "test",
+   "candidates": 3,
+   "added": [
+    "attemptsPathTraversal",
+    "isSlashRune"
+   ]
+  },
+  {
+   "report": "GO-2020-0033",
+   "split": "test",
+   "candidates": 2,
+   "added": []
+  },
+  {
+   "report": "GO-2020-0034",
+   "split": "dev",
+   "candidates": 1,
+   "added": []
+  },
+  {
+   "report": "GO-2020-0035",
+   "split": "test",
+   "candidates": 1,
+   "added": []
+  },
+  {
+   "report": "GO-2020-0036",
+   "split": "test",
+   "candidates": 6,
+   "added": []
+  },
+  {
+   "report": "GO-2020-0037",
+   "split": "dev",
+   "candidates": 1,
+   "added": []
+  },
+  {
+   "report": "GO-2020-0038",
+   "split": "test",
+   "candidates": 1,
+   "added": []
+  },
+  {
+   "report": "GO-2020-0039",
+   "split": "test",
+   "candidates": 1,
+   "added": []
+  },
+  {
+   "report": "GO-2020-0041",
+   "split": "test",
+   "candidates": 5,
+   "added": [
+    "Clean"
+   ]
+  },
+  {
+   "report": "GO-2020-0042",
+   "split": "test",
+   "candidates": 1,
+   "added": []
+  },
+  {
+   "report": "GO-2020-0043",
+   "split": "test",
+   "candidates": 3,
+   "added": []
+  },
+  {
+   "report": "GO-2020-0045",
+   "split": "test",
+   "candidates": 1,
+   "added": []
+  },
+  {
+   "report": "GO-2020-0048",
+   "split": "test",
+   "candidates": 1,
+   "added": []
+  },
+  {
+   "report": "GO-2020-0050",
+   "split": "test",
+   "candidates": 2,
+   "added": [
+    "validateShape"
+   ]
+  },
+  {
+   "report": "GO-2021-0051",
+   "split": "test",
+   "candidates": 2,
+   "added": []
+  },
+  {
+   "report": "GO-2021-0052",
+   "split": "test",
+   "candidates": 13,
+   "added": [
+    "Engine.isTrustedProxy",
+    "Engine.prepareTrustedCIDRs",
+    "Engine.validateHeader",
+    "parseIP"
+   ]
+  },
+  {
+   "report": "GO-2021-0053",
+   "split": "test",
+   "candidates": 28,
+   "added": []
+  },
+  {
+   "report": "GO-2021-0054",
+   "split": "test",
+   "candidates": 1,
+   "added": []
+  },
+  {
+   "report": "GO-2021-0057",
+   "split": "dev",
+   "candidates": 1,
+   "added": []
+  },
+  {
+   "report": "GO-2021-0058",
+   "split": "test",
+   "candidates": 7,
+   "added": []
+  },
+  {
+   "report": "GO-2021-0059",
+   "split": "test",
+   "candidates": 1,
+   "added": []
+  },
+  {
+   "report": "GO-2021-0060",
+   "split": "test",
+   "candidates": 1,
+   "added": []
+  },
+  {
+   "report": "GO-2021-0061",
+   "split": "test",
+   "candidates": 2,
+   "added": []
+  },
+  {
+   "report": "GO-2021-0063",
+   "split": "test",
+   "candidates": 1,
+   "added": []
+  },
+  {
+   "report": "GO-2021-0064",
+   "split": "test",
+   "candidates": 1,
+   "added": []
+  },
+  {
+   "report": "GO-2021-0065",
+   "split": "test",
+   "candidates": 2,
+   "added": [
+    "maskValue"
+   ]
+  },
+  {
+   "report": "GO-2021-0066",
+   "split": "test",
+   "candidates": 3,
+   "added": []
+  },
+  {
+   "report": "GO-2021-0067",
+   "split": "test",
+   "candidates": 1,
+   "added": []
+  },
+  {
+   "report": "GO-2021-0069",
+   "split": "test",
+   "candidates": 1,
+   "added": []
+  },
+  {
+   "report": "GO-2021-0070",
+   "split": "test",
+   "candidates": 1,
+   "added": []
+  },
+  {
+   "report": "GO-2021-0071",
+   "split": "test",
+   "candidates": 2,
+   "added": [
+    "ShiftOwner"
+   ]
+  },
+  {
+   "report": "GO-2021-0072",
+   "split": "dev",
+   "candidates": 9,
+   "added": [
+    "getContent",
+    "limitReader",
+    "limitedReader.Read",
+    "readAllLimited"
+   ]
+  },
+  {
+   "report": "GO-2021-0073",
+   "split": "test",
+   "candidates": 2,
+   "added": []
+  },
+  {
+   "report": "GO-2021-0075",
+   "split": "test",
+   "candidates": 1,
+   "added": []
+  },
+  {
+   "report": "GO-2021-0076",
+   "split": "test",
+   "candidates": 1,
+   "added": []
+  },
+  {
+   "report": "GO-2021-0077",
+   "split": "test",
+   "candidates": 1,
+   "added": []
+  },
+  {
+   "report": "GO-2021-0078",
+   "split": "dev",
+   "candidates": 2,
+   "added": []
+  },
+  {
+   "report": "GO-2021-0079",
+   "split": "dev",
+   "candidates": 1,
+   "added": []
+  },
+  {
+   "report": "GO-2021-0081",
+   "split": "test",
+   "candidates": 1,
+   "added": []
+  },
+  {
+   "report": "GO-2021-0083",
+   "split": "test",
+   "candidates": 1,
+   "added": []
+  },
+  {
+   "report": "GO-2021-0084",
+   "split": "test",
+   "candidates": 2,
+   "added": []
+  },
+  {
+   "report": "GO-2021-0085",
+   "split": "dev",
+   "candidates": 16,
+   "added": [
+    "EnsureProcHandle",
+    "isProcHandle",
+    "setProcAttr"
+   ]
+  },
+  {
+   "report": "GO-2021-0086",
+   "split": "dev",
+   "candidates": 1,
+   "added": []
+  },
+  {
+   "report": "GO-2021-0087",
+   "split": "test",
+   "candidates": 1,
+   "added": []
+  },
+  {
+   "report": "GO-2021-0088",
+   "split": "test",
+   "candidates": 1,
+   "added": []
+  },
+  {
+   "report": "GO-2021-0089",
+   "split": "test",
+   "candidates": 1,
+   "added": []
+  },
+  {
+   "report": "GO-2021-0090",
+   "split": "dev",
+   "candidates": 1,
+   "added": []
+  },
+  {
+   "report": "GO-2021-0094",
+   "split": "test",
+   "candidates": 1,
+   "added": []
+  },
+  {
+   "report": "GO-2021-0095",
+   "split": "test",
+   "candidates": 30,
+   "added": [
+    "AuthorizeMigrationKey",
+    "CreateMigratableWrapKey",
+    "CreateMigrationBlob",
+    "authorizeMigrationKey",
+    "createEK",
+    "createMigrationBlob",
+    "createWrapKeyHelper",
+    "openAndStartupTPM",
+    "startup"
+   ]
+  },
+  {
+   "report": "GO-2021-0097",
+   "split": "test",
+   "candidates": 4,
+   "added": []
+  },
+  {
+   "report": "GO-2021-0098",
+   "split": "test",
+   "candidates": 5,
+   "added": []
+  },
+  {
+   "report": "GO-2021-0099",
+   "split": "test",
+   "candidates": 2,
+   "added": [
+    "ensureBasePath"
+   ]
+  },
+  {
+   "report": "GO-2021-0100",
+   "split": "test",
+   "candidates": 353,
+   "added": [
+    "ByteReader",
+    "CyclicPoly.Len",
+    "CyclicPoly.RollByte",
+    "Debug",
+    "Debugf",
+    "Debugln",
+    "DecodeDictCap",
+    "EncodeDictCap",
+    "Fatal",
+    "Fatalf",
+    "Fatalln",
+    "Flags",
+    "Hashes",
+    "LimitedByteWriter.WriteByte",
+    "Logger.Debug",
+    "Logger.Debugf",
+    "Logger.Debugln",
+    "Logger.Fatal",
+    "Logger.Fatalf",
+    "Logger.Fatalln",
+    "Logger.Flags",
+    "Logger.Output",
+    "Logger.Outputf",
+    "Logger.Outputln",
+    "Logger.Panic",
+    "Logger.Panicf",
+    "Logger.Panicln",
+    "Logger.Prefix",
+    "Logger.Print",
+    "Logger.Printf",
+    "Logger.Println",
+    "Logger.SetFlags",
+    "Logger.SetOutput",
+    "Logger.SetPrefix",
+    "Logger.Warn",
+    "Logger.Warnf",
+    "Logger.Warnln",
+    "Logger.formatHeader",
+    "Logger.output",
+    "MatchAlgorithm.String",
+    "MatchAlgorithm.new",
+    "MatchAlgorithm.verify",
+    "New",
+    "NewCyclicPoly",
+    "NewRabinKarp",
+    "NewRabinKarpConst",
+    "NewReader",
+    "NewReader2",
+    "NewWriter",
+    "NewWriter2",
+    "Panic",
+    "Panicf",
+    "Panicln",
+    "Prefix",
+    "Print",
+    "Printf",
+    "Println",
+    "Properties.Code",
+    "Properties.String",
+    "Properties.verify",
+    "PropertiesForCode",
+    "RabinKarp.Len",
+    "RabinKarp.RollByte",
+    "Reader.EOSMarker",
+    "Reader.Read",
+    "Reader2.EOS",
+    "Reader2.Read",
+    "Reader2.startChunk",
+    "Reader2Config.NewReader2",
+    "Reader2Config.Verify",
+    "Reader2Config.fill",
+    "ReaderConfig.NewReader",
+    "ReaderConfig.Verify",
+    "ReaderConfig.fill",
+    "ReaderConfig.newBlockReader",
+    "ReaderConfig.newFilterReader",
+    "ReaderConfig.newStreamReader",
+    "SetFlags",
+    "SetOutput",
+    "SetPrefix",
+    "ValidHeader",
+    "Warn",
+    "Warnf",
+    "Warnln",
+    "Writer.Close",
+    "Writer.Write",
+    "Writer.closeBlockWriter",
+    "Writer.newBlockWriter",
+    "Writer.writeHeader",
+    "Writer2.Close",
+    "Writer2.Flush",
+    "Writer2.Write",
+    "Writer2.flushChunk",
+    "Writer2.writeChunk",
+    "Writer2.writeCompressedChunk",
+    "Writer2.writeUncompressedChunk",
+    "Writer2.written",
+    "Writer2Config.NewWriter2",
+    "Writer2Config.Verify",
+    "Writer2Config.fill",
+    "WriterConfig.NewWriter",
+    "WriterConfig.Verify",
+    "WriterConfig.fill",
+    "WriterConfig.filters",
+    "WriterConfig.header",
+    "WriterConfig.newBlockWriter",
+    "WriterConfig.newFilterWriteCloser",
+    "allZeros",
+    "binTree.NextOp",
+    "binTree.SetDict",
+    "binTree.Write",
+    "binTree.WriteByte",
+    "binTree.add",
+    "binTree.distance",
+    "binTree.match",
+    "binTree.max",
+    "binTree.min",
+    "binTree.parent",
+    "binTree.pred",
+    "binTree.remove",
+    "binTree.search",
+    "binTree.succ",
+    "blockHeader.MarshalBinary",
+    "blockHeader.String",
+    "blockHeader.UnmarshalBinary",
+    "blockReader.Read",
+    "blockReader.compressedSize",
+    "blockReader.record",
+    "blockReader.uncompressedSize",
+    "blockReader.unpaddedSize",
+    "blockWriter.Close",
+    "blockWriter.Write",
+    "blockWriter.compressedSize",
+    "blockWriter.record",
+    "blockWriter.uncompressedSize",
+    "blockWriter.unpaddedSize",
+    "blockWriter.writeHeader",
+    "breader.ReadByte",
+    "buffer.Available",
+    "buffer.Buffered",
+    "buffer.Cap",
+    "buffer.Discard",
+    "buffer.Peek",
+    "buffer.Read",
+    "buffer.Reset",
+    "buffer.Write",
+    "buffer.WriteByte",
+    "buffer.addIndex",
+    "buffer.matchLen",
+    "chunkHeader.MarshalBinary",
+    "chunkHeader.String",
+    "chunkHeader.UnmarshalBinary",
+    "chunkState.defaultChunkType",
+    "chunkState.next",
+    "chunkType.String",
+    "cloneState",
+    "countingReader.Read",
+    "countingWriter.Write",
+    "crc32Hash.Sum",
+    "crc64Hash.Sum",
+    "decodeDictCap",
+    "decoder.Decompressed",
+    "decoder.Read",
+    "decoder.Reopen",
+    "decoder.apply",
+    "decoder.decodeLiteral",
+    "decoder.decompress",
+    "decoder.readOp",
+    "decoderDict.Available",
+    "decoderDict.Read",
+    "decoderDict.Reset",
+    "decoderDict.Write",
+    "decoderDict.WriteByte",
+    "decoderDict.byteAt",
+    "decoderDict.dictLen",
+    "decoderDict.pos",
+    "decoderDict.writeMatch",
+    "directCodec.Bits",
+    "directCodec.Decode",
+    "directCodec.Encode",
+    "distCodec.Decode",
+    "distCodec.Encode",
+    "distCodec.deepcopy",
+    "distCodec.init",
+    "dumpX",
+    "encoder.Close",
+    "encoder.Compressed",
+    "encoder.Reopen",
+    "encoder.Write",
+    "encoder.compress",
+    "encoder.writeLiteral",
+    "encoder.writeMatch",
+    "encoder.writeOp",
+    "encoderDict.Available",
+    "encoderDict.Buffered",
+    "encoderDict.ByteAt",
+    "encoderDict.CopyN",
+    "encoderDict.DictLen",
+    "encoderDict.Discard",
+    "encoderDict.Len",
+    "encoderDict.Pos",
+    "encoderDict.Write",
+    "flagString",
+    "footer.MarshalBinary",
+    "footer.String",
+    "footer.UnmarshalBinary",
+    "hashTable.Matches",
+    "hashTable.NextOp",
+    "hashTable.SetDict",
+    "hashTable.Write",
+    "hashTable.WriteByte",
+    "hashTable.addIndex",
+    "hashTable.buffered",
+    "hashTable.getMatches",
+    "hashTable.hash",
+    "hashTable.putDelta",
+    "hashTable.putEntry",
+    "hashTableExponent",
+    "header.MarshalBinary",
+    "header.String",
+    "header.UnmarshalBinary",
+    "header.marshalBinary",
+    "header.unmarshalBinary",
+    "headerChunkType",
+    "headerLen",
+    "initProbSlice",
+    "itoa",
+    "iverson",
+    "lenState",
+    "lengthCodec.Decode",
+    "lengthCodec.Encode",
+    "lengthCodec.deepcopy",
+    "lengthCodec.init",
+    "lit.Len",
+    "lit.String",
+    "literalCodec.Decode",
+    "literalCodec.Encode",
+    "literalCodec.deepcopy",
+    "literalCodec.init",
+    "lzmaFilter.MarshalBinary",
+    "lzmaFilter.String",
+    "lzmaFilter.UnmarshalBinary",
+    "lzmaFilter.id",
+    "lzmaFilter.last",
+    "lzmaFilter.reader",
+    "lzmaFilter.writeCloser",
+    "makeProbTree",
+    "makeTreeCodec",
+    "makeTreeReverseCodec",
+    "match.Len",
+    "match.String",
+    "newBinTree",
+    "newBuffer",
+    "newCRC32",
+    "newCRC64",
+    "newDecoder",
+    "newDecoderDict",
+    "newEncoder",
+    "newEncoderDict",
+    "newHashFunc",
+    "newHashTable",
+    "newNoneHash",
+    "newRangeDecoder",
+    "newRangeEncoder",
+    "newState",
+    "newUncompressedReader",
+    "nlz32",
+    "noneHash.BlockSize",
+    "noneHash.Reset",
+    "noneHash.Size",
+    "noneHash.Sum",
+    "noneHash.Write",
+    "nopWCloser.Close",
+    "nopWriteCloser",
+    "padLen",
+    "prefixLen",
+    "prob.Bits",
+    "prob.Decode",
+    "prob.Encode",
+    "prob.bound",
+    "prob.dec",
+    "prob.inc",
+    "probTree.Bits",
+    "probTree.deepcopy",
+    "putUint16BE",
+    "putUint32LE",
+    "putUint64LE",
+    "putUvarint",
+    "rangeDecoder.DecodeBit",
+    "rangeDecoder.DirectDecodeBit",
+    "rangeDecoder.possiblyAtEnd",
+    "rangeDecoder.updateCode",
+    "rangeEncoder.Available",
+    "rangeEncoder.Close",
+    "rangeEncoder.DirectEncodeBit",
+    "rangeEncoder.EncodeBit",
+    "rangeEncoder.shiftLow",
+    "rangeEncoder.writeByte",
+    "readBlockHeader",
+    "readChunkHeader",
+    "readFilter",
+    "readFilters",
+    "readIndexBody",
+    "readRecord",
+    "readSizeInBlockHeader",
+    "readUvarint",
+    "record.MarshalBinary",
+    "ror",
+    "state.Reset",
+    "state.deepcopy",
+    "state.litState",
+    "state.states",
+    "state.updateStateLiteral",
+    "state.updateStateMatch",
+    "state.updateStateRep",
+    "state.updateStateShortRep",
+    "streamReader.Read",
+    "streamReader.readTail",
+    "treeCodec.Decode",
+    "treeCodec.Encode",
+    "treeCodec.deepcopy",
+    "treeReverseCodec.Decode",
+    "treeReverseCodec.Encode",
+    "treeReverseCodec.deepcopy",
+    "uint16BE",
+    "uint32LE",
+    "uint64LE",
+    "uncompressed",
+    "uncompressedReader.Read",
+    "uncompressedReader.Reopen",
+    "uncompressedReader.fill",
+    "validDictCap",
+    "verifyFilters",
+    "verifyFlags",
+    "writeIndex",
+    "xval"
+   ]
+  },
+  {
+   "report": "GO-2021-0101",
+   "split": "test",
+   "candidates": 1,
+   "added": []
+  },
+  {
+   "report": "GO-2021-0102",
+   "split": "test",
+   "candidates": 1,
+   "added": []
+  },
+  {
+   "report": "GO-2021-0103",
+   "split": "test",
+   "candidates": 2,
+   "added": []
+  },
+  {
+   "report": "GO-2021-0104",
+   "split": "test",
+   "candidates": 2,
+   "added": []
+  },
+  {
+   "report": "GO-2021-0105",
+   "split": "test",
+   "candidates": 66,
+   "added": [
+    "BlockChain.ContractCode",
+    "BlockChain.ContractCodeWithPrefix",
+    "DeleteCode",
+    "DeleteTrieNode",
+    "IsCodeKey",
+    "ReadCode",
+    "ReadCodeWithPrefix",
+    "ReadTrieNode",
+    "Sync.AddCodeEntry",
+    "Trie.Reset",
+    "WriteCode",
+    "WriteTrieNode",
+    "cachingDB.ContractCodeWithPrefix",
+    "codeKey",
+    "syncMemBatch.hasCode",
+    "syncMemBatch.hasNode"
+   ]
+  },
+  {
+   "report": "GO-2021-0106",
+   "split": "test",
+   "candidates": 1,
+   "added": []
+  },
+  {
+   "report": "GO-2021-0107",
+   "split": "dev",
+   "candidates": 1,
+   "added": []
+  },
+  {
+   "report": "GO-2021-0108",
+   "split": "test",
+   "candidates": 1,
+   "added": []
+  },
+  {
+   "report": "GO-2021-0109",
+   "split": "test",
+   "candidates": 8,
+   "added": [
+    "storeErrorsToRevocationError"
+   ]
+  },
+  {
+   "report": "GO-2021-0110",
+   "split": "test",
+   "candidates": 316,
+   "added": [
+    "MemoryStore.ClientAssertionJWTValid",
+    "MemoryStore.SetClientAssertionJWT",
+    "MockStorage.ClientAssertionJWTValid",
+    "MockStorage.SetClientAssertionJWT",
+    "MockStorageMockRecorder.ClientAssertionJWTValid",
+    "MockStorageMockRecorder.SetClientAssertionJWT"
+   ]
+  },
+  {
+   "report": "GO-2021-0112",
+   "split": "test",
+   "candidates": 6,
+   "added": [
+    "isValidCString"
+   ]
+  },
+  {
+   "report": "GO-2021-0113",
+   "split": "test",
+   "candidates": 9,
+   "added": []
+  },
+  {
+   "report": "GO-2021-0142",
+   "split": "dev",
+   "candidates": 1,
+   "added": []
+  },
+  {
+   "report": "GO-2021-0154",
+   "split": "dev",
+   "candidates": 2,
+   "added": []
+  },
+  {
+   "report": "GO-2021-0159",
+   "split": "test",
+   "candidates": 9,
+   "added": [
+    "validHeaderFieldByte"
+   ]
+  },
+  {
+   "report": "GO-2021-0160",
+   "split": "test",
+   "candidates": 2,
+   "added": []
+  },
+  {
+   "report": "GO-2021-0163",
+   "split": "test",
+   "candidates": 1,
+   "added": []
+  },
+  {
+   "report": "GO-2021-0172",
+   "split": "test",
+   "candidates": 1,
+   "added": []
+  },
+  {
+   "report": "GO-2021-0178",
+   "split": "test",
+   "candidates": 2,
+   "added": [
+    "isLocalhost"
+   ]
+  },
+  {
+   "report": "GO-2021-0223",
+   "split": "test",
+   "candidates": 3,
+   "added": [
+    "init"
+   ]
+  },
+  {
+   "report": "GO-2021-0224",
+   "split": "test",
+   "candidates": 5,
+   "added": [
+    "atomicBool.setFalse"
+   ]
+  },
+  {
+   "report": "GO-2021-0226",
+   "split": "test",
+   "candidates": 7,
+   "added": [
+    "response.writeCGIHeader"
+   ]
+  },
+  {
+   "report": "GO-2021-0227",
+   "split": "test",
+   "candidates": 1,
+   "added": []
+  },
+  {
+   "report": "GO-2021-0228",
+   "split": "test",
+   "candidates": 5,
+   "added": [
+    "Clean"
+   ]
+  },
+  {
+   "report": "GO-2021-0234",
+   "split": "test",
+   "candidates": 1,
+   "added": []
+  },
+  {
+   "report": "GO-2021-0235",
+   "split": "dev",
+   "candidates": 1,
+   "added": []
+  },
+  {
+   "report": "GO-2021-0237",
+   "split": "test",
+   "candidates": 4,
+   "added": [
+    "Route.badRequest",
+    "badRequestHandler.ServeHTTP"
+   ]
+  },
+  {
+   "report": "GO-2021-0238",
+   "split": "test",
+   "candidates": 2,
+   "added": [
+    "ignoreTheRemainingTokens"
+   ]
+  },
+  {
+   "report": "GO-2021-0239",
+   "split": "test",
+   "candidates": 5,
+   "added": []
+  },
+  {
+   "report": "GO-2021-0240",
+   "split": "test",
+   "candidates": 1,
+   "added": []
+  },
+  {
+   "report": "GO-2021-0241",
+   "split": "dev",
+   "candidates": 1,
+   "added": []
+  },
+  {
+   "report": "GO-2021-0242",
+   "split": "dev",
+   "candidates": 1,
+   "added": []
+  },
+  {
+   "report": "GO-2021-0243",
+   "split": "dev",
+   "candidates": 1,
+   "added": []
+  },
+  {
+   "report": "GO-2021-0245",
+   "split": "test",
+   "candidates": 1,
+   "added": []
+  },
+  {
+   "report": "GO-2021-0263",
+   "split": "test",
+   "candidates": 1,
+   "added": []
+  },
+  {
+   "report": "GO-2021-0264",
+   "split": "dev",
+   "candidates": 3,
+   "added": []
+  },
+  {
+   "report": "GO-2021-0265",
+   "split": "test",
+   "candidates": 3,
+   "added": [
+    "matchLimit"
+   ]
+  },
+  {
+   "report": "GO-2021-0317",
+   "split": "dev",
+   "candidates": 1,
+   "added": []
+  },
+  {
+   "report": "GO-2021-0319",
+   "split": "test",
+   "candidates": 4,
+   "added": []
+  },
+  {
+   "report": "GO-2021-0347",
+   "split": "test",
+   "candidates": 8,
+   "added": [
+    "parse",
+    "parser.calcHeight",
+    "parser.checkHeight"
+   ]
+  },
+  {
+   "report": "GO-2021-0356",
+   "split": "dev",
+   "candidates": 30,
+   "added": [
+    "algorithmSignerWrapper.SignWithAlgorithm",
+    "algorithmsForKeyFormat",
+    "pickHostKey",
+    "underlyingAlgo"
+   ]
+  },
+  {
+   "report": "GO-2021-0412",
+   "split": "test",
+   "candidates": 2,
+   "added": [
+    "isLocalPlatform"
+   ]
+  },
+  {
+   "report": "GO-2022-0166",
+   "split": "test",
+   "candidates": 1,
+   "added": []
+  },
+  {
+   "report": "GO-2022-0171",
+   "split": "test",
+   "candidates": 4,
+   "added": [
+    "needsTmpFiles",
+    "verifyCertWithSystem"
+   ]
+  },
+  {
+   "report": "GO-2022-0187",
+   "split": "test",
+   "candidates": 0,
+   "added": []
+  },
+  {
+   "report": "GO-2022-0189",
+   "split": "dev",
+   "candidates": 6,
+   "added": [
+    "CheckImportPath",
+    "checkElem",
+    "checkPath",
+    "fileNameOK",
+    "pathOK"
+   ]
+  },
+  {
+   "report": "GO-2022-0190",
+   "split": "dev",
+   "candidates": 6,
+   "added": [
+    "CheckImportPath",
+    "checkElem",
+    "checkPath",
+    "fileNameOK",
+    "pathOK"
+   ]
+  },
+  {
+   "report": "GO-2022-0191",
+   "split": "test",
+   "candidates": 4,
+   "added": [
+    "CertPool.findPotentialParents"
+   ]
+  },
+  {
+   "report": "GO-2022-0192",
+   "split": "test",
+   "candidates": 1,
+   "added": []
+  },
+  {
+   "report": "GO-2022-0193",
+   "split": "test",
+   "candidates": 1,
+   "added": []
+  },
+  {
+   "report": "GO-2022-0197",
+   "split": "test",
+   "candidates": 1,
+   "added": []
+  },
+  {
+   "report": "GO-2022-0209",
+   "split": "test",
+   "candidates": 3,
+   "added": [
+    "genericXORKeyStream"
+   ]
+  },
+  {
+   "report": "GO-2022-0211",
+   "split": "test",
+   "candidates": 7,
+   "added": [
+    "splitHostPort"
+   ]
+  },
+  {
+   "report": "GO-2022-0212",
+   "split": "test",
+   "candidates": 1,
+   "added": []
+  },
+  {
+   "report": "GO-2022-0213",
+   "split": "test",
+   "candidates": 1,
+   "added": []
+  },
+  {
+   "report": "GO-2022-0217",
+   "split": "test",
+   "candidates": 1,
+   "added": []
+  },
+  {
+   "report": "GO-2022-0220",
+   "split": "test",
+   "candidates": 8,
+   "added": [
+    "getSystemDirectory",
+    "init",
+    "windowsLoadSystemLib"
+   ]
+  },
+  {
+   "report": "GO-2022-0236",
+   "split": "test",
+   "candidates": 1,
+   "added": []
+  },
+  {
+   "report": "GO-2022-0244",
+   "split": "test",
+   "candidates": 3,
+   "added": []
+  },
+  {
+   "report": "GO-2022-0246",
+   "split": "test",
+   "candidates": 1,
+   "added": []
+  },
+  {
+   "report": "GO-2022-0247",
+   "split": "test",
+   "candidates": 1,
+   "added": []
+  },
+  {
+   "report": "GO-2022-0248",
+   "split": "test",
+   "candidates": 3,
+   "added": []
+  },
+  {
+   "report": "GO-2022-0251",
+   "split": "dev",
+   "candidates": 1,
+   "added": []
+  },
+  {
+   "report": "GO-2022-0252",
+   "split": "test",
+   "candidates": 4,
+   "added": []
+  },
+  {
+   "report": "GO-2022-0253",
+   "split": "test",
+   "candidates": 2,
+   "added": []
+  },
+  {
+   "report": "GO-2022-0272",
+   "split": "test",
+   "candidates": 2,
+   "added": []
+  },
+  {
+   "report": "GO-2022-0273",
+   "split": "dev",
+   "candidates": 1,
+   "added": []
+  },
+  {
+   "report": "GO-2022-0274",
+   "split": "dev",
+   "candidates": 4,
+   "added": []
+  },
+  {
+   "report": "GO-2022-0289",
+   "split": "dev",
+   "candidates": 1,
+   "added": []
+  },
+  {
+   "report": "GO-2022-0294",
+   "split": "test",
+   "candidates": 0,
+   "added": []
+  },
+  {
+   "report": "GO-2022-0300",
+   "split": "test",
+   "candidates": 2,
+   "added": []
+  },
+  {
+   "report": "GO-2022-0316",
+   "split": "test",
+   "candidates": 3,
+   "added": []
+  },
+  {
+   "report": "GO-2022-0318",
+   "split": "test",
+   "candidates": 2,
+   "added": []
+  },
+  {
+   "report": "GO-2022-0345",
+   "split": "dev",
+   "candidates": 5,
+   "added": []
+  },
+  {
+   "report": "GO-2022-0346",
+   "split": "test",
+   "candidates": 2,
+   "added": [
+    "relPath"
+   ]
+  },
+  {
+   "report": "GO-2022-0355",
+   "split": "dev",
+   "candidates": 1,
+   "added": []
+  },
+  {
+   "report": "GO-2022-0370",
+   "split": "dev",
+   "candidates": 4,
+   "added": []
+  },
+  {
+   "report": "GO-2022-0379",
+   "split": "dev",
+   "candidates": 4,
+   "added": [
+    "validateIndex",
+    "validateManifest"
+   ]
+  },
+  {
+   "report": "GO-2022-0380",
+   "split": "test",
+   "candidates": 5,
+   "added": [
+    "Export.IsClaimRevoked",
+    "Export.isRevoked"
+   ]
+  },
+  {
+   "report": "GO-2022-0384",
+   "split": "test",
+   "candidates": 13,
+   "added": [
+    "FindChartInAuthAndTLSAndPassRepoURL",
+    "WithPassCredentialsAll"
+   ]
+  },
+  {
+   "report": "GO-2022-0391",
+   "split": "test",
+   "candidates": 45,
+   "added": [
+    "DecryptionClient.getClientOptions",
+    "DecryptionClientV2.GetObject",
+    "DecryptionClientV2.GetObjectRequest",
+    "DecryptionClientV2.GetObjectWithContext",
+    "EncryptionClient.getClientOptions",
+    "EncryptionClientV2.PutObject",
+    "EncryptionClientV2.PutObjectRequest",
+    "EncryptionClientV2.PutObjectWithContext",
+    "NewDecryptionClientV2",
+    "NewEncryptionClientV2",
+    "NewKMSContextKeyGenerator",
+    "NewKMSContextKeyGeneratorWithMatDesc",
+    "NewKMSContextWrapEntry",
+    "cbcContentCipherBuilder.isUsingDeprecatedFeatures",
+    "cekFromEnvelope",
+    "contentCipherFromEnvelope",
+    "gcmContentCipherBuilder.isUsingDeprecatedFeatures",
+    "getObject",
+    "getObjectRequest",
+    "getObjectWithContext",
+    "getPadder",
+    "kmsKeyHandler.GenerateCipherDataWithCEKAlg",
+    "kmsKeyHandler.GenerateCipherDataWithCEKAlgWithContext",
+    "kmsKeyHandler.isUsingDeprecatedFeatures",
+    "newKMSKeyHandler",
+    "putObject",
+    "putObjectRequest",
+    "putObjectWithContext",
+    "wrapFromEnvelope"
+   ]
+  },
+  {
+   "report": "GO-2022-0400",
+   "split": "test",
+   "candidates": 4,
+   "added": [
+    "cloneServer",
+    "newServer"
+   ]
+  },
+  {
+   "report": "GO-2022-0411",
+   "split": "test",
+   "candidates": 3,
+   "added": []
+  },
+  {
+   "report": "GO-2022-0417",
+   "split": "test",
+   "candidates": 3,
+   "added": []
+  },
+  {
+   "report": "GO-2022-0422",
+   "split": "test",
+   "candidates": 1,
+   "added": []
+  },
+  {
+   "report": "GO-2022-0434",
+   "split": "test",
+   "candidates": 1,
+   "added": []
+  },
+  {
+   "report": "GO-2022-0435",
+   "split": "test",
+   "candidates": 1,
+   "added": []
+  },
+  {
+   "report": "GO-2022-0438",
+   "split": "test",
+   "candidates": 1,
+   "added": []
+  },
+  {
+   "report": "GO-2022-0444",
+   "split": "test",
+   "candidates": 14,
+   "added": []
+  },
+  {
+   "report": "GO-2022-0460",
+   "split": "test",
+   "candidates": 1,
+   "added": []
+  },
+  {
+   "report": "GO-2022-0461",
+   "split": "test",
+   "candidates": 2,
+   "added": [
+    "fragmentBuffer.size"
+   ]
+  },
+  {
+   "report": "GO-2022-0462",
+   "split": "test",
+   "candidates": 1,
+   "added": []
+  },
+  {
+   "report": "GO-2022-0463",
+   "split": "dev",
+   "candidates": 1,
+   "added": []
+  },
+  {
+   "report": "GO-2022-0475",
+   "split": "test",
+   "candidates": 3,
+   "added": [
+    "checkImportSymName"
+   ]
+  },
+  {
+   "report": "GO-2022-0477",
+   "split": "test",
+   "candidates": 4,
+   "added": []
+  },
+  {
+   "report": "GO-2022-0515",
+   "split": "test",
+   "candidates": 12,
+   "added": [
+    "decNestLev",
+    "incNestLev"
+   ]
+  },
+  {
+   "report": "GO-2022-0519",
+   "split": "test",
+   "candidates": 1,
+   "added": []
+  },
+  {
+   "report": "GO-2022-0520",
+   "split": "test",
+   "candidates": 1,
+   "added": []
+  },
+  {
+   "report": "GO-2022-0521",
+   "split": "test",
+   "candidates": 1,
+   "added": []
+  },
+  {
+   "report": "GO-2022-0523",
+   "split": "test",
+   "candidates": 3,
+   "added": []
+  },
+  {
+   "report": "GO-2022-0524",
+   "split": "test",
+   "candidates": 1,
+   "added": []
+  },
+  {
+   "report": "GO-2022-0525",
+   "split": "test",
+   "candidates": 1,
+   "added": []
+  },
+  {
+   "report": "GO-2022-0526",
+   "split": "test",
+   "candidates": 3,
+   "added": []
+  },
+  {
+   "report": "GO-2022-0527",
+   "split": "test",
+   "candidates": 2,
+   "added": [
+    "globWithLimit"
+   ]
+  },
+  {
+   "report": "GO-2022-0528",
+   "split": "test",
+   "candidates": 4,
+   "added": []
+  },
+  {
+   "report": "GO-2022-0531",
+   "split": "test",
+   "candidates": 1,
+   "added": []
+  },
+  {
+   "report": "GO-2022-0532",
+   "split": "test",
+   "candidates": 1,
+   "added": []
+  },
+  {
+   "report": "GO-2022-0533",
+   "split": "test",
+   "candidates": 1,
+   "added": []
+  },
+  {
+   "report": "GO-2022-0534",
+   "split": "test",
+   "candidates": 1,
+   "added": []
+  },
+  {
+   "report": "GO-2022-0535",
+   "split": "test",
+   "candidates": 1,
+   "added": []
+  },
+  {
+   "report": "GO-2022-0536",
+   "split": "dev",
+   "candidates": 7,
+   "added": [
+    "http2FrameWriteRequest.isControl",
+    "http2Server.maxQueuedControlFrames"
+   ]
+  },
+  {
+   "report": "GO-2022-0537",
+   "split": "test",
+   "candidates": 2,
+   "added": []
+  },
+  {
+   "report": "GO-2022-0572",
+   "split": "test",
+   "candidates": 1,
+   "added": []
+  },
+  {
+   "report": "GO-2022-0574",
+   "split": "test",
+   "candidates": 1,
+   "added": []
+  },
+  {
+   "report": "GO-2022-0586",
+   "split": "test",
+   "candidates": 81,
+   "added": [
+    "ClientFromContext",
+    "HttpGetter.getXTerraformSource",
+    "NewContextWithClient",
+    "WithDecompressors",
+    "WithDetectors",
+    "WithGetters",
+    "WithMode",
+    "WithUmask",
+    "httpClientFromContext",
+    "httpMaxBytesFromContext",
+    "limitedWrappedReaderCloser.Close",
+    "limitedWrappedReaderCloser.Read",
+    "newLimitedWrappedReaderCloser",
+    "xTerraformGetDisabled",
+    "xTerraformGetLimiConfiguredtFromContext",
+    "xTerraformGetLimitCurrentValueFromContext"
+   ]
+  },
+  {
+   "report": "GO-2022-0587",
+   "split": "test",
+   "candidates": 2,
+   "added": []
+  },
+  {
+   "report": "GO-2022-0588",
+   "split": "test",
+   "candidates": 2,
+   "added": [
+    "Policy.AllowUnsafe"
+   ]
+  },
+  {
+   "report": "GO-2022-0603",
+   "split": "test",
+   "candidates": 1,
+   "added": []
+  },
+  {
+   "report": "GO-2022-0619",
+   "split": "test",
+   "candidates": 1,
+   "added": []
+  },
+  {
+   "report": "GO-2022-0621",
+   "split": "dev",
+   "candidates": 0,
+   "added": []
+  },
+  {
+   "report": "GO-2022-0629",
+   "split": "test",
+   "candidates": 10,
+   "added": [
+    "GetPodUIDFromTargetPath",
+    "GetVolumeNameFromTargetPath",
+    "SPCVolume"
+   ]
+  },
+  {
+   "report": "GO-2022-0643",
+   "split": "test",
+   "candidates": 1,
+   "added": []
+  },
+  {
+   "report": "GO-2022-0646",
+   "split": "dev",
+   "candidates": 168,
+   "added": [
+    "AppSummary.SetImportedAppId",
+    "AppSummary.SetLaunchConfigurationStatus",
+    "AppSummary.SetReplicationConfigurationStatus",
+    "AppValidationConfiguration.GoString",
+    "AppValidationConfiguration.SetAppValidationStrategy",
+    "AppValidationConfiguration.SetName",
+    "AppValidationConfiguration.SetSsmValidationParameters",
+    "AppValidationConfiguration.SetValidationId",
+    "AppValidationConfiguration.String",
+    "AppValidationConfiguration.Validate",
+    "AppValidationOutput.GoString",
+    "AppValidationOutput.SetSsmOutput",
+    "AppValidationOutput.String",
+    "DeleteAppValidationConfigurationInput.GoString",
+    "DeleteAppValidationConfigurationInput.SetAppId",
+    "DeleteAppValidationConfigurationInput.String",
+    "DeleteAppValidationConfigurationInput.Validate",
+    "DeleteAppValidationConfigurationOutput.GoString",
+    "DeleteAppValidationConfigurationOutput.String",
+    "DryRunOperationException.Code",
+    "DryRunOperationException.Error",
+    "DryRunOperationException.GoString",
+    "DryRunOperationException.Message",
+    "DryRunOperationException.OrigErr",
+    "DryRunOperationException.RequestID",
+    "DryRunOperationException.StatusCode",
+    "DryRunOperationException.String",
+    "GetAppLaunchConfigurationOutput.SetAutoLaunch",
+    "GetAppValidationConfigurationInput.GoString",
+    "GetAppValidationConfigurationInput.SetAppId",
+    "GetAppValidationConfigurationInput.String",
+    "GetAppValidationConfigurationInput.Validate",
+    "GetAppValidationConfigurationOutput.GoString",
+    "GetAppValidationConfigurationOutput.SetAppValidationConfigurations",
+    "GetAppValidationConfigurationOutput.SetServerGroupValidationConfigurations",
+    "GetAppValidationConfigurationOutput.String",
+    "GetAppValidationOutputInput.GoString",
+    "GetAppValidationOutputInput.SetAppId",
+    "GetAppValidationOutputInput.String",
+    "GetAppValidationOutputInput.Validate",
+    "GetAppValidationOutputOutput.GoString",
+    "GetAppValidationOutputOutput.SetValidationOutputList",
+    "GetAppValidationOutputOutput.String",
+    "ImportAppCatalogInput.GoString",
+    "ImportAppCatalogInput.SetRoleName",
+    "ImportAppCatalogInput.String",
+    "ImportAppCatalogOutput.GoString",
+    "ImportAppCatalogOutput.String",
+    "NotificationContext.GoString",
+    "NotificationContext.SetStatus",
+    "NotificationContext.SetStatusMessage",
+    "NotificationContext.SetValidationId",
+    "NotificationContext.String",
+    "NotifyAppValidationOutputInput.GoString",
+    "NotifyAppValidationOutputInput.SetAppId",
+    "NotifyAppValidationOutputInput.SetNotificationContext",
+    "NotifyAppValidationOutputInput.String",
+    "NotifyAppValidationOutputInput.Validate",
+    "NotifyAppValidationOutputOutput.GoString",
+    "NotifyAppValidationOutputOutput.String",
+    "PutAppLaunchConfigurationInput.SetAutoLaunch",
+    "PutAppLaunchConfigurationInput.Validate",
+    "PutAppValidationConfigurationInput.GoString",
+    "PutAppValidationConfigurationInput.SetAppId",
+    "PutAppValidationConfigurationInput.SetAppValidationConfigurations",
+    "PutAppValidationConfigurationInput.SetServerGroupValidationConfigurations",
+    "PutAppValidationConfigurationInput.String",
+    "PutAppValidationConfigurationInput.Validate",
+    "PutAppValidationConfigurationOutput.GoString",
+    "PutAppValidationConfigurationOutput.String",
+    "S3Location.Validate",
+    "S3Target.SetConnectionName",
+    "SMS.DeleteAppValidationConfiguration",
+    "SMS.DeleteAppValidationConfigurationRequest",
+    "SMS.DeleteAppValidationConfigurationWithContext",
+    "SMS.GetAppValidationConfiguration",
+    "SMS.GetAppValidationConfigurationRequest",
+    "SMS.GetAppValidationConfigurationWithContext",
+    "SMS.GetAppValidationOutput",
+    "SMS.GetAppValidationOutputRequest",
+    "SMS.GetAppValidationOutputWithContext",
+    "SMS.ImportAppCatalog",
+    "SMS.ImportAppCatalogRequest",
+    "SMS.ImportAppCatalogWithContext",
+    "SMS.NotifyAppValidationOutput",
+    "SMS.NotifyAppValidationOutputRequest",
+    "SMS.NotifyAppValidationOutputWithContext",
+    "SMS.PutAppValidationConfiguration",
+    "SMS.PutAppValidationConfigurationRequest",
+    "SMS.PutAppValidationConfigurationWithContext",
+    "SMS.StartOnDemandAppReplication",
+    "SMS.StartOnDemandAppReplicationRequest",
+    "SMS.StartOnDemandAppReplicationWithContext",
+    "SSMOutput.GoString",
+    "SSMOutput.SetS3Location",
+    "SSMOutput.String",
+    "SSMValidationParameters.GoString",
+    "SSMValidationParameters.SetCommand",
+    "SSMValidationParameters.SetExecutionTimeoutSeconds",
+    "SSMValidationParameters.SetInstanceId",
+    "SSMValidationParameters.SetOutputS3BucketName",
+    "SSMValidationParameters.SetScriptType",
+    "SSMValidationParameters.SetSource",
+    "SSMValidationParameters.String",
+    "SSMValidationParameters.Validate",
+    "ServerGroupLaunchConfiguration.Validate",
+    "ServerGroupValidationConfiguration.GoString",
+    "ServerGroupValidationConfiguration.SetServerGroupId",
+    "ServerGroupValidationConfiguration.SetServerValidationConfigurations",
+    "ServerGroupValidationConfiguration.String",
+    "ServerGroupValidationConfiguration.Validate",
+    "ServerLaunchConfiguration.SetConfigureScript",
+    "ServerLaunchConfiguration.SetConfigureScriptType",
+    "ServerLaunchConfiguration.SetIamInstanceProfileName",
+    "ServerLaunchConfiguration.Validate",
+    "ServerValidationConfiguration.GoString",
+    "ServerValidationConfiguration.SetName",
+    "ServerValidationConfiguration.SetServer",
+    "ServerValidationConfiguration.SetServerValidationStrategy",
+    "ServerValidationConfiguration.SetUserDataValidationParameters",
+    "ServerValidationConfiguration.SetValidationId",
+    "ServerValidationConfiguration.String",
+    "ServerValidationConfiguration.Validate",
+    "ServerValidationOutput.GoString",
+    "ServerValidationOutput.SetServer",
+    "ServerValidationOutput.String",
+    "Source.GoString",
+    "Source.SetS3Location",
+    "Source.String",
+    "Source.Validate",
+    "StartOnDemandAppReplicationInput.GoString",
+    "StartOnDemandAppReplicationInput.SetAppId",
+    "StartOnDemandAppReplicationInput.SetDescription",
+    "StartOnDemandAppReplicationInput.String",
+    "StartOnDemandAppReplicationInput.Validate",
+    "StartOnDemandAppReplicationOutput.GoString",
+    "StartOnDemandAppReplicationOutput.String",
+    "UserData.Validate",
+    "UserDataValidationParameters.GoString",
+    "UserDataValidationParameters.SetScriptType",
+    "UserDataValidationParameters.SetSource",
+    "UserDataValidationParameters.String",
+    "UserDataValidationParameters.Validate",
+    "ValidationOutput.GoString",
+    "ValidationOutput.SetAppValidationOutput",
+    "ValidationOutput.SetLatestValidationTime",
+    "ValidationOutput.SetName",
+    "ValidationOutput.SetServerValidationOutput",
+    "ValidationOutput.SetStatus",
+    "ValidationOutput.SetStatusMessage",
+    "ValidationOutput.SetValidationId",
+    "ValidationOutput.String",
+    "newErrorDryRunOperationException"
+   ]
+  },
+  {
+   "report": "GO-2022-0701",
+   "split": "test",
+   "candidates": 9,
+   "added": [
+    "ValidatePathSegmentName"
+   ]
+  },
+  {
+   "report": "GO-2022-0706",
+   "split": "test",
+   "candidates": 4,
+   "added": []
+  },
+  {
+   "report": "GO-2022-0755",
+   "split": "test",
+   "candidates": 9,
+   "added": [
+    "NewWebsocketHandler",
+    "checkSameOrigin",
+    "headerListContainsValue",
+    "isWebsocket",
+    "portOnly",
+    "websocketHandler.ServeHTTP"
+   ]
+  },
+  {
+   "report": "GO-2022-0761",
+   "split": "test",
+   "candidates": 2,
+   "added": []
+  },
+  {
+   "report": "GO-2022-0762",
+   "split": "test",
+   "candidates": 2,
+   "added": [
+    "normaliseElementName"
+   ]
+  },
+  {
+   "report": "GO-2022-0945",
+   "split": "dev",
+   "candidates": 14,
+   "added": [
+    "JsonWebEncryption.DecryptMulti",
+    "JsonWebSignature.VerifyMulti"
+   ]
+  },
+  {
+   "report": "GO-2022-0952",
+   "split": "test",
+   "candidates": 1,
+   "added": []
+  },
+  {
+   "report": "GO-2022-0956",
+   "split": "dev",
+   "candidates": 4,
+   "added": [
+    "allowedAliasRatio"
+   ]
+  },
+  {
+   "report": "GO-2022-0957",
+   "split": "test",
+   "candidates": 3,
+   "added": []
+  },
+  {
+   "report": "GO-2022-0962",
+   "split": "dev",
+   "candidates": 1,
+   "added": []
+  },
+  {
+   "report": "GO-2022-0978",
+   "split": "test",
+   "candidates": 18,
+   "added": [
+    "queryCompiler.unsafeBuiltinsMap"
+   ]
+  },
+  {
+   "report": "GO-2022-0980",
+   "split": "test",
+   "candidates": 2,
+   "added": [
+    "redactinator"
+   ]
+  },
+  {
+   "report": "GO-2022-1002",
+   "split": "test",
+   "candidates": 14,
+   "added": [
+    "CVSS20.Exploitability",
+    "CVSS20.Impact",
+    "app",
+    "lenVec",
+    "split"
+   ]
+  },
+  {
+   "report": "GO-2022-1008",
+   "split": "test",
+   "candidates": 1,
+   "added": []
+  },
+  {
+   "report": "GO-2022-1040",
+   "split": "test",
+   "candidates": 19,
+   "added": [
+    "Dependency.Validate",
+    "IndexFile.MustAdd",
+    "Maintainer.Validate",
+    "isValidSemver",
+    "sanitizeString"
+   ]
+  },
+  {
+   "report": "GO-2022-1045",
+   "split": "test",
+   "candidates": 6,
+   "added": [
+    "hashAlgorithmSupported"
+   ]
+  },
+  {
+   "report": "GO-2022-1052",
+   "split": "dev",
+   "candidates": 16,
+   "added": [
+    "EmptyEvidencePool.ReportConflictingVotes",
+    "Pool.ReportConflictingVotes",
+    "Pool.processConsensusBuffer",
+    "Pool.updateState"
+   ]
+  },
+  {
+   "report": "GO-2022-1114",
+   "split": "test",
+   "candidates": 4,
+   "added": [
+    "safeFilepathJoin"
+   ]
+  },
+  {
+   "report": "GO-2022-1117",
+   "split": "test",
+   "candidates": 302,
+   "added": [
+    "DualProof.GetLinearAdvanceProof",
+    "FillMissingLinearAdvanceProof",
+    "ImmuStore.LinearAdvanceProof",
+    "LinearAdvanceProof.Descriptor",
+    "LinearAdvanceProof.GetInclusionProofs",
+    "LinearAdvanceProof.GetLinearProofTerms",
+    "LinearAdvanceProof.ProtoMessage",
+    "LinearAdvanceProof.ProtoReflect",
+    "LinearAdvanceProof.Reset",
+    "LinearAdvanceProof.String",
+    "LinearAdvanceProofFromProto",
+    "LinearAdvanceProofToProto",
+    "VerifyLinearAdvanceProof",
+    "advanceLinearHash",
+    "immuClient.verifyDualProof",
+    "minUint64"
+   ]
+  },
+  {
+   "report": "GO-2022-1118",
+   "split": "test",
+   "candidates": 4,
+   "added": [
+    "Options.WithDisableIdentityCheck"
+   ]
+  },
+  {
+   "report": "GO-2022-1129",
+   "split": "test",
+   "candidates": 24,
+   "added": [
+    "ServiceProvider.decryptElement",
+    "ServiceProvider.handleArtifactRequest",
+    "ServiceProvider.parseArtifactResponse",
+    "ServiceProvider.parseAssertion",
+    "ServiceProvider.parseEncryptedAssertion",
+    "ServiceProvider.parseResponse",
+    "ServiceProvider.parseResponseHTTP",
+    "elementToBytes",
+    "elementToString",
+    "findChildren",
+    "findOneChild",
+    "unmarshalElement"
+   ]
+  },
+  {
+   "report": "GO-2022-1130",
+   "split": "test",
+   "candidates": 1,
+   "added": []
+  },
+  {
+   "report": "GO-2022-1148",
+   "split": "test",
+   "candidates": 44,
+   "added": [
+    "ResourceManager",
+    "SetDefaultServiceLimits",
+    "conn.Scope",
+    "peerLimit",
+    "peernet.ResourceManager",
+    "pingError",
+    "setProtocolLimits",
+    "setServiceLimits",
+    "stream.Scope"
+   ]
+  },
+  {
+   "report": "GO-2022-1165",
+   "split": "test",
+   "candidates": 3,
+   "added": []
+  },
+  {
+   "report": "GO-2022-1166",
+   "split": "test",
+   "candidates": 1,
+   "added": []
+  },
+  {
+   "report": "GO-2022-1167",
+   "split": "test",
+   "candidates": 3,
+   "added": []
+  },
+  {
+   "report": "GO-2022-1175",
+   "split": "test",
+   "candidates": 3,
+   "added": [
+    "validateOpsGenieConfig"
+   ]
+  },
+  {
+   "report": "GO-2022-1178",
+   "split": "dev",
+   "candidates": 1,
+   "added": []
+  },
+  {
+   "report": "GO-2022-1184",
+   "split": "test",
+   "candidates": 3,
+   "added": [
+    "init",
+    "shellEscape"
+   ]
+  },
+  {
+   "report": "GO-2022-1187",
+   "split": "test",
+   "candidates": 4,
+   "added": [
+    "isFile"
+   ]
+  },
+  {
+   "report": "GO-2022-1188",
+   "split": "test",
+   "candidates": 5,
+   "added": []
+  },
+  {
+   "report": "GO-2022-1201",
+   "split": "test",
+   "candidates": 2,
+   "added": []
+  },
+  {
+   "report": "GO-2022-1213",
+   "split": "test",
+   "candidates": 1,
+   "added": []
+  },
+  {
+   "report": "GO-2023-1494",
+   "split": "dev",
+   "candidates": 4,
+   "added": [
+    "SqlSafe"
+   ]
+  },
+  {
+   "report": "GO-2023-1497",
+   "split": "test",
+   "candidates": 1,
+   "added": []
+  },
+  {
+   "report": "GO-2023-1515",
+   "split": "test",
+   "candidates": 5,
+   "added": []
+  },
+  {
+   "report": "GO-2023-1526",
+   "split": "test",
+   "candidates": 1,
+   "added": []
+  },
+  {
+   "report": "GO-2023-1534",
+   "split": "test",
+   "candidates": 1,
+   "added": []
+  },
+  {
+   "report": "GO-2023-1535",
+   "split": "test",
+   "candidates": 1,
+   "added": []
+  },
+  {
+   "report": "GO-2023-1547",
+   "split": "test",
+   "candidates": 7,
+   "added": [
+    "New"
+   ]
+  },
+  {
+   "report": "GO-2023-1549",
+   "split": "test",
+   "candidates": 1,
+   "added": []
+  },
+  {
+   "report": "GO-2023-1557",
+   "split": "test",
+   "candidates": 2,
+   "added": []
+  },
+  {
+   "report": "GO-2023-1558",
+   "split": "test",
+   "candidates": 2,
+   "added": []
+  },
+  {
+   "report": "GO-2023-1559",
+   "split": "test",
+   "candidates": 4,
+   "added": []
+  },
+  {
+   "report": "GO-2023-1566",
+   "split": "test",
+   "candidates": 2,
+   "added": []
+  },
+  {
+   "report": "GO-2023-1567",
+   "split": "test",
+   "candidates": 2,
+   "added": []
+  },
+  {
+   "report": "GO-2023-1573",
+   "split": "dev",
+   "candidates": 1,
+   "added": []
+  },
+  {
+   "report": "GO-2023-1574",
+   "split": "dev",
+   "candidates": 8,
+   "added": [
+    "WithAppendAdditionalGroups",
+    "ensureAdditionalGids"
+   ]
+  },
+  {
+   "report": "GO-2023-1578",
+   "split": "test",
+   "candidates": 16,
+   "added": [
+    "LimitedDecompressors"
+   ]
+  },
+  {
+   "report": "GO-2023-1595",
+   "split": "dev",
+   "candidates": 4,
+   "added": [
+    "p256OrdReduce"
+   ]
+  },
+  {
+   "report": "GO-2023-1597",
+   "split": "test",
+   "candidates": 4,
+   "added": [
+    "stringDeUnescape",
+    "unescapeHTML"
+   ]
+  },
+  {
+   "report": "GO-2023-1600",
+   "split": "dev",
+   "candidates": 1,
+   "added": []
+  },
+  {
+   "report": "GO-2023-1602",
+   "split": "test",
+   "candidates": 8,
+   "added": []
+  },
+  {
+   "report": "GO-2023-1611",
+   "split": "test",
+   "candidates": 1,
+   "added": []
+  },
+  {
+   "report": "GO-2023-1623",
+   "split": "dev",
+   "candidates": 5,
+   "added": [
+    "Paved.maxFieldPathIndexEnabled",
+    "WithMaxFieldPathIndex"
+   ]
+  },
+  {
+   "report": "GO-2023-1640",
+   "split": "dev",
+   "candidates": 8,
+   "added": [
+    "ClearFile",
+    "IsExist",
+    "IsShortcut"
+   ]
+  },
+  {
+   "report": "GO-2023-1664",
+   "split": "test",
+   "candidates": 5,
+   "added": [
+    "newSaferFlateReader",
+    "saferFlateReader.Close",
+    "saferFlateReader.Read"
+   ]
+  },
+  {
+   "report": "GO-2023-1681",
+   "split": "test",
+   "candidates": 4,
+   "added": [
+    "TarChrootToFilesystem",
+    "TarWithChroot"
+   ]
+  },
+  {
+   "report": "GO-2023-1713",
+   "split": "dev",
+   "candidates": 3,
+   "added": []
+  },
+  {
+   "report": "GO-2023-1717",
+   "split": "test",
+   "candidates": 4,
+   "added": [
+    "ValidateKeyspaceName"
+   ]
+  },
+  {
+   "report": "GO-2023-1765",
+   "split": "dev",
+   "candidates": 11,
+   "added": []
+  },
+  {
+   "report": "GO-2023-1772",
+   "split": "test",
+   "candidates": 2,
+   "added": []
+  },
+  {
+   "report": "GO-2023-1832",
+   "split": "test",
+   "candidates": 3,
+   "added": []
+  },
+  {
+   "report": "GO-2023-1859",
+   "split": "test",
+   "candidates": 11,
+   "added": [
+    "AlgorithmSet.Add",
+    "AlgorithmSet.Has",
+    "Algorithms",
+    "NewAlgorithmSet",
+    "extractPadding"
+   ]
+  },
+  {
+   "report": "GO-2023-1872",
+   "split": "test",
+   "candidates": 13,
+   "added": [
+    "TypeSystem.validateRelation",
+    "TypeSystem.validateTypeRestrictions",
+    "hasEntrypoints"
+   ]
+  },
+  {
+   "report": "GO-2023-1874",
+   "split": "test",
+   "candidates": 1,
+   "added": []
+  },
+  {
+   "report": "GO-2023-1923",
+   "split": "test",
+   "candidates": 1,
+   "added": []
+  },
+  {
+   "report": "GO-2023-1992",
+   "split": "dev",
+   "candidates": 1,
+   "added": []
+  },
+  {
+   "report": "GO-2023-2000",
+   "split": "test",
+   "candidates": 3,
+   "added": []
+  },
+  {
+   "report": "GO-2023-2024",
+   "split": "dev",
+   "candidates": 2,
+   "added": []
+  },
+  {
+   "report": "GO-2023-2048",
+   "split": "test",
+   "candidates": 1,
+   "added": []
+  },
+  {
+   "report": "GO-2023-2052",
+   "split": "test",
+   "candidates": 2,
+   "added": []
+  },
+  {
+   "report": "GO-2023-2074",
+   "split": "test",
+   "candidates": 3,
+   "added": []
+  },
+  {
+   "report": "GO-2023-2077",
+   "split": "dev",
+   "candidates": 1,
+   "added": []
+  },
+  {
+   "report": "GO-2023-2098",
+   "split": "test",
+   "candidates": 13,
+   "added": [
+    "OmitModulusCheck",
+    "builder.MustBeLessOrEqCst"
+   ]
+  },
+  {
+   "report": "GO-2023-2101",
+   "split": "dev",
+   "candidates": 28,
+   "added": []
+  },
+  {
+   "report": "GO-2023-2115",
+   "split": "test",
+   "candidates": 33,
+   "added": [
+    "compareStrings",
+    "getRawFromStorage",
+    "newSessionManager",
+    "newStorageManager",
+    "sessionManager.delRaw",
+    "sessionManager.getRaw",
+    "sessionManager.setRaw",
+    "storageManager.delRaw",
+    "storageManager.getRaw",
+    "storageManager.setRaw"
+   ]
+  },
+  {
+   "report": "GO-2023-2116",
+   "split": "test",
+   "candidates": 33,
+   "added": [
+    "compareStrings",
+    "getRawFromStorage",
+    "newSessionManager",
+    "newStorageManager",
+    "sessionManager.delRaw",
+    "sessionManager.getRaw",
+    "sessionManager.setRaw",
+    "storageManager.delRaw",
+    "storageManager.getRaw",
+    "storageManager.setRaw"
+   ]
+  },
+  {
+   "report": "GO-2023-2119",
+   "split": "test",
+   "candidates": 14,
+   "added": []
+  },
+  {
+   "report": "GO-2023-2133",
+   "split": "test",
+   "candidates": 2,
+   "added": []
+  },
+  {
+   "report": "GO-2023-2137",
+   "split": "test",
+   "candidates": 36,
+   "added": [
+    "SourceInfoOption.ApplyAccessTokenCredentialsOption",
+    "SourceInfoOption.ApplyAnonymousCredentialsOption",
+    "SourceInfoOption.ApplyStaticCredentialsOption",
+    "UnauthenticatedError",
+    "WithAddress",
+    "WithCredentials",
+    "WithDatabase",
+    "WithEndpoint",
+    "WithGrpcDialOptions",
+    "WithNodeID",
+    "addressUnauthenticatedErrorOption.applyUnauthenticatedErrorOption",
+    "credentialsUnauthenticatedErrorOption.applyUnauthenticatedErrorOption",
+    "databaseUnauthenticatedErrorOption.applyUnauthenticatedErrorOption",
+    "endpointUnauthenticatedErrorOption.applyUnauthenticatedErrorOption",
+    "grpcDialOptionsOption.ApplyStaticCredentialsOption",
+    "nodeIDUnauthenticatedErrorOption.applyUnauthenticatedErrorOption"
+   ]
+  }
+ ]
+}

@@ -24,6 +24,7 @@ from patchsight.db import FixCommitRef, HunkLocation, Symbol, SymbolEvidence
 from patchsight.names import canonical_package_name
 from patchsight.pipeline import build_db
 from patchsight.pipeline.benchmarks.extraction import candidate_inputs
+from patchsight.pipeline.callers import DistFetcher
 from patchsight.pipeline.diffs.commits import CommitMapping
 from patchsight.pipeline.diffs.github import GitHubClient
 from patchsight.pipeline.extract.extractor import ExtractionOutcome, extract
@@ -35,6 +36,7 @@ from patchsight.pipeline.llm.client import LLMClient, ResponseNotCachedError
 from patchsight.pipeline.llm.config import LLMConfig
 from patchsight.pipeline.llm.tokens import TokenCounter, input_tokens
 from patchsight.pipeline.pypi import PyPIClient
+from patchsight.pipeline.release_names import ReleaseNames, file_entry_names, release_names
 
 PYTHON_KINDS = frozenset({"function", "method", "class"})
 
@@ -184,30 +186,33 @@ def symbol_evidence(
 
 
 def qualify_entry_points(
-    names: Sequence[str], mappings: Sequence[CommitMapping], vulnerable_side: bool = False
+    names: Sequence[str],
+    mappings: Sequence[CommitMapping],
+    side: str = "both_sides",
+    release: ReleaseNames | None = None,
 ) -> tuple[str, ...]:
     """Module-qualify each entry point by every changed file that defines it.
 
     Entry points are validated against the definitions in the changed files, so each name
-    has at least one; a file outside any importable module leaves the bare name. With
-    ``vulnerable_side``, only files where it may be an entry point count.
+    has at least one; a file outside any importable module leaves the bare name. ``side``
+    and ``release`` choose which files count, as they chose the names (``defining_paths``).
     """
-    return qualify_with(names, defining_paths(mappings, vulnerable_side))
+    return qualify_with(names, defining_paths(mappings, side, release))
 
 
 def defining_paths(
-    mappings: Sequence[CommitMapping], vulnerable_side: bool = False
+    mappings: Sequence[CommitMapping],
+    side: str = "both_sides",
+    release: ReleaseNames | None = None,
 ) -> dict[str, set[str]]:
-    """Each name defined in a changed file, with the files that define it. With
-    ``vulnerable_side``, only where it may be an entry point, and a renamed file by its
-    path before the fix, where the vulnerable version has it (as symbols are named)."""
+    """Each name an entry point may resolve to in a changed file, with the files that
+    define it (``release_names.file_entry_names``): a renamed file by its path before the
+    fix, where the vulnerable version has it, except with both sides."""
     paths: dict[str, set[str]] = {}
     for mapping in mappings:
         for file in mapping.files:
-            path = file.mapping.path
-            if vulnerable_side and file.previous_path:
-                path = file.previous_path
-            for known in file.mapping.entry_point_names(vulnerable_side):
+            names, path = file_entry_names(file, side, release)
+            for known in names:
                 paths.setdefault(known, set()).add(path)
     return paths
 
@@ -277,8 +282,12 @@ def extract_vulnerability(
     role: str,
     template: PromptTemplate,
     counter: TokenCounter,
+    fetcher: DistFetcher | None = None,
 ) -> PyPIExtraction | str:
-    """The extraction for one vulnerability, or why it has none (a build status)."""
+    """The extraction for one vulnerability, or why it has none (a build status).
+
+    With ``entry_point_definitions = "affected_release"`` and a ``fetcher``, entry points
+    are checked against the newest affected release's source."""
     try:
         fixes = build_db.fix_mappings(group, by_id, github, pypi)
     except CacheMissError:
@@ -287,8 +296,12 @@ def extract_vulnerability(
         return fixes.status
     if len(build_db.changed_symbols(fixes.mappings)) > build_db.MAX_SYMBOLS:
         return "too_broad"
-    vulnerable_side = config.validation.vulnerable_side_entry_points
-    inputs, known = candidate_inputs(fixes.mappings, PYTHON_KINDS, vulnerable_side)
+    side = config.validation.entry_point_definitions
+    release = None
+    if side == "affected_release" and fetcher is not None:
+        advisories = [by_id[i] for i in group.advisory_ids]
+        release = release_names(advisories, fixes.packages, pypi, fetcher)
+    inputs, known = candidate_inputs(fixes.mappings, PYTHON_KINDS, side, release)
     try:
         outcome = extract(
             llm, config.models[role], template, advisory_text(group, by_id), inputs, known,
@@ -301,7 +314,7 @@ def extract_vulnerability(
         return "not_cached"  # cache-only replay of a run made elsewhere: never a model call
     kinds = {(i.path, i.name): i.kind for i in inputs}
     return PyPIExtraction(
-        entry_points=qualify_entry_points(outcome.entry_points, fixes.mappings, vulnerable_side),
+        entry_points=qualify_entry_points(outcome.entry_points, fixes.mappings, side, release),
         evidence=symbol_evidence(outcome, kinds),
         vulnerability=group.key,
         packages=fixes.packages,
@@ -329,6 +342,7 @@ def run(
     deadline: float | None = None,
     clock: Callable[[], float] = time.monotonic,
     keep_order: bool = False,
+    fetcher: DistFetcher | None = None,
 ) -> tuple[list[PyPIExtraction], PyPIExtractionRun]:
     """Extract in key order, or in the given order with ``keep_order`` (see by_priority).
     With a ``deadline`` (a ``clock`` value), no new vulnerability starts after it; the
@@ -343,7 +357,7 @@ def run(
             break
         processed = number
         result = extract_vulnerability(
-            group, by_id, github, pypi, llm, config, role, template, counter
+            group, by_id, github, pypi, llm, config, role, template, counter, fetcher
         )
         if isinstance(result, str):
             skipped[result] += 1

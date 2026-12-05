@@ -76,6 +76,16 @@ class ValidationConfig(BaseModel):
     # Accept an entry point that matches no definition exactly but exactly one on a dotted
     # boundary (``SetValue`` for ``Paved.SetValue``), kept as that definition's name.
     dotted_entry_points: bool = False
+    # Which definitions an entry point may name (rule 5; #193, experiment E18):
+    # - "both_sides": every definition in a changed file, before or after the fix, so a
+    #   function or class the fix itself adds passes;
+    # - "before_fix": those at the fix commit's parent, plus methods the fix adds to a class
+    #   that existed. Held: the parent is a wrong stand-in for the vulnerable version when the
+    #   linked commit is not the one the vulnerable releases lack (owner's review);
+    # - "affected_release": a name that exists before the fix or in the newest affected
+    #   release (release_names.py), so only a name neither has is dropped; both sides where no
+    #   release can be read or matched.
+    entry_point_definitions: Literal["both_sides", "before_fix", "affected_release"] = "both_sides"
 
 
 class LLMConfig(BaseModel):

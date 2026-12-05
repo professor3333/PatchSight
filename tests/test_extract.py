@@ -194,8 +194,17 @@ def test_malformed_json_is_rejected() -> None:
 
 
 def test_unknown_entry_points_are_dropped() -> None:
-    result = validate(_answer(public_entry_points=["ParseHeader", "Invented"]), _render(), {"X"})
+    answer = _answer(public_entry_points=["ParseHeader", "Invented"])
+    result = validate(answer, _render(), {"X", "ParseHeader"})
     assert (result.entry_points, result.entry_points_dropped) == (("ParseHeader",), ("Invented",))
+
+
+def test_a_candidate_resolves_an_entry_point_only_through_the_known_names() -> None:
+    # ParseHeader is a candidate, but the caller left it out of the names an entry point may
+    # resolve to (a definition the fix adds, under vulnerable-side resolution: #193).
+    assert "ParseHeader" in {c.name for c in _render().candidates}
+    result = validate(_answer(public_entry_points=["ParseHeader"]), _render(), {"X"})
+    assert (result.entry_points, result.entry_points_dropped) == ((), ("ParseHeader",))
 
 
 def _client(tmp_path: Path, answers: list[str]) -> tuple[LLMClient, list[LLMRequest]]:
@@ -414,7 +423,7 @@ def test_entry_points_resolve_on_a_dotted_boundary_only_when_unambiguous(
 
 def test_dotted_entry_points_keep_the_definition_name() -> None:
     answer = _answer(public_entry_points=["SetValue", "Get", "ParseHeader"])
-    known = {"Paved.SetValue", "Cache.Get", "Store.Get"}
+    known = {"Paved.SetValue", "Cache.Get", "Store.Get", "ParseHeader"}
     off = validate(answer, _render(), known)
     assert (off.entry_points, off.entry_points_dropped) == (("ParseHeader",), ("Get", "SetValue"))
     on = validate(answer, _render(), known, dotted_entry_points=True)

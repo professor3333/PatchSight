@@ -1,0 +1,28 @@
+{
+ "role": "kaggle_extractor",
+ "prompt_version": "extract-v1",
+ "before": "configs/llm.toml",
+ "before_sha256": "afa36024ead9d7ddd61f2785a9e2b05abc8f688d874786a739e9423c06000690",
+ "after": "configs/experiments/llm-vulnerable-side.toml",
+ "after_sha256": "4e14a32963e951977da47e58691b83d1c0f4ae21095cd5a94f3f86ea751b6712",
+ "parts": [
+  {
+   "benchmark": "pypi",
+   "considered": 3505,
+   "skipped": {
+    "error": 11,
+    "module_level_only": 121,
+    "no_python_fix": 1083,
+    "no_resolvable_commit": 64,
+    "too_broad": 15
+   },
+   "changed": []
+  },
+  {
+   "benchmark": "dunlap-v1",
+   "considered": 280,
+   "skipped": {},
+   "changed": []
+  }
+ ]
+}

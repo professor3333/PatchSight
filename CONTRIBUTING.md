@@ -23,6 +23,10 @@ make reproduce          # rebuild the benchmark tables from committed files
 Tests never call a model or a live API. Mark a test that needs the network or a model
 `@pytest.mark.live`, and a long-running one `@pytest.mark.slow`.
 
+SARIF and OpenVEX output is checked against the published schemas, which are pinned in
+`manifests/output-schemas.json` but not committed. Those tests skip until you fetch the
+schemas once with `uv run python -I scripts/fetch_schemas.py`; CI always fetches them.
+
 ## Design rules a change must keep
 
 The full list is in [docs/proposal.md](docs/proposal.md); the ones changes most often touch:

@@ -36,7 +36,13 @@ jobs:
       - name: Type-check
         run: uv run mypy src/
 
+      - name: Fetch the output schemas
+        # SARIF 2.1.0 and OpenVEX 0.2.0, pinned by SHA-256 in manifests/output-schemas.json.
+        run: uv run python -I scripts/fetch_schemas.py
+
       - name: Test
+        env:
+          PATCHSIGHT_REQUIRE_SCHEMAS: "1"  # the schema tests fail here, never skip
         run: uv run pytest -m "not live and not slow"
 
       - name: Reproduce the benchmark table

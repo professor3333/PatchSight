@@ -39,7 +39,7 @@ So a person has to decide each statement. The tool's job is to make that decisio
 Checked end to end on 2026-11-30 with the PyYAML 5.3.1 demo project (`yaml.full_load`) and a statement naming the vulnerability by its CVE, CVE-2020-14343:
 
 - **With the published db-2026.11.27,** which stores no callers, the scan says UNKNOWN. The statement is written, under the advisory's GHSA ID, with the PYSEC ID and the CVE as aliases. The CVE comes from the database's aliases: the scan's alert carries only the IDs OSV returned.
-- **The document validates** against OpenVEX's published JSON schema for 0.2.0 (`openvex_json_schema.json` from the openvex/spec repository, checked with jsonschema 4.23.0). The schema is not vendored. The tests check the document's fields.
+- **The document validates** against OpenVEX's published JSON schema for 0.2.0 (`openvex_json_schema.json` from the openvex/spec repository, checked with jsonschema 4.23.0). The schema is not vendored. Since 2026-12-06, CI checks every document against it (amendment below).
 - **With a database that stores callers,** the scan says CALLED through `yaml.full_load`, and the same statement is refused. No document is written, and the command exits 2.
 
 ## Consequences
@@ -48,3 +48,11 @@ Checked end to end on 2026-11-30 with the PyYAML 5.3.1 demo project (`yaml.full_
 - **A CALLED alert cannot be declared not affected through PatchSight,** even when its person is sure. That is deliberate, at the cost of a detour through `patchsight report`.
 - **Approvals go stale when the lockfile changes,** and the command then refuses until they are updated. That is the point: a VEX statement is about a version.
 - **The document lists products and subcomponents by package URL** (`pkg:pypi/<name>@<version>`, the name normalised as PEP 503 does). The product's identifier is whatever the approvals file gives, typically a package URL or a repository URL.
+
+## Amendment, 2026-12-06: one statement per alert, and the schema in CI
+
+**The schema check found a document the command should not write.** CI now fetches OpenVEX's schema, pinned by commit and SHA-256 in `manifests/output-schemas.json`, and a property test checks every document `vex` builds from generated approvals against it. Its first run found that two statements about the same alert gave two identical statements, which the schema refuses (`statements` holds unique items). Two statements about one alert with different statuses gave a document that passed the schema but contradicted itself.
+
+**Decision: one statement per alert.** A statement about an alert that an earlier statement already covers is refused, whichever of the alert's IDs it names, and, all or nothing, no document is written. The message names both statements, so the person keeps the one they mean.
+
+The same CI step validates `scan --format sarif` against OASIS's SARIF 2.1.0 schema. That check found nothing.

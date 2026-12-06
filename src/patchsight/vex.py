@@ -10,6 +10,9 @@ checks it against a fresh scan and writes it in OpenVEX 0.2.0 form.
 * ``not_affected`` needs a justification from OpenVEX's list and an impact statement, and is
   refused for an alert the scan marks CALLED: the scan sees a reference into the vulnerable
   code, so the statement contradicts the evidence.
+* One statement per alert: a second one about the same vulnerability and package version,
+  by whichever ID, is refused. OpenVEX gives one status per vulnerability and product, and its
+  schema accepts no repeated statement.
 * All or nothing: any problem, and no document is written.
 """
 
@@ -134,6 +137,7 @@ def build(
     ids = {id(alert): _ids(alert, aliases_of) for alert in alerts}
     problems = []
     statements = []
+    first: dict[tuple[str, str, str], int] = {}  # alert -> the statement that covers it
     for n, approval in enumerate(approvals.statement, 1):
         label = f"statement {n} ({approval.vulnerability}, {approval.package} {approval.version})"
         found = [a for a in alerts if _matches(approval, a, ids[id(a)])]
@@ -142,6 +146,12 @@ def build(
                             "pinned, or the ID belongs to another package")  # fmt: skip
             continue
         alert = found[0]
+        key = (alert.advisory, canonical_package_name(alert.package), alert.version)
+        if key in first:
+            problems.append(f"{label}: repeats statement {first[key]}, which is about the same "
+                            f"alert ({alert.advisory}); keep one statement per alert")  # fmt: skip
+            continue
+        first[key] = n
         if approval.status == "not_affected" and alert.verdict == "CALLED":
             problems.append(f"{label}: the scan marks it CALLED ({alert.reason}), so it cannot "
                             "be declared not affected; if the data is wrong, use "

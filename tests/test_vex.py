@@ -126,6 +126,28 @@ def test_a_stale_statement_is_refused_and_nothing_is_written(tmp_path: Path) -> 
     assert "no such alert" in str(raised.value)
 
 
+def test_a_second_statement_about_the_same_alert_is_refused(tmp_path: Path) -> None:
+    # Statement 2 names the alert by its PYSEC alias: still the same alert, and the two would
+    # give it two statuses. OpenVEX's schema also refuses two identical statements.
+    second = NOT_AFFECTED.format(vuln="pysec-2021-142", package="PyYAML").replace(
+        'status = "not_affected"\njustification = "vulnerable_code_not_in_execute_path"\n'
+        'impact = "Only yaml.safe_load is used, on files the service writes itself."',
+        'status = "under_investigation"',
+    )
+    body = NOT_AFFECTED.format(vuln="GHSA-8q59-q68h-6hv4", package="pyyaml") + second
+    with pytest.raises(vex.ApprovalsError) as raised:
+        vex.build(_approvals(tmp_path, body), [_alert()], "d", "v", NOW)
+    assert str(raised.value) == (
+        "statement 2 (pysec-2021-142, PyYAML 5.3.1): repeats statement 1, which is about the "
+        "same alert (GHSA-8q59-q68h-6hv4); keep one statement per alert"
+    )
+    # Statements about different alerts of the same package version stand together.
+    other = NOT_AFFECTED.format(vuln="GHSA-rprw-h62v-c2w7", package="pyyaml")
+    alerts = [_alert(), _alert(advisory="GHSA-rprw-h62v-c2w7")]
+    document = vex.build(_approvals(tmp_path, body.replace(second, other)), alerts, "d", "v", NOW)
+    assert len(document["statements"]) == 2  # type: ignore[arg-type]
+
+
 def test_affected_and_under_investigation(tmp_path: Path) -> None:
     body = """
 [[statement]]

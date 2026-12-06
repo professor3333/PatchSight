@@ -105,6 +105,7 @@ patchsight scan . --format markdown > patchsight.md       # every alert, for a P
 patchsight scan . --fail-on called                        # exit 1 if any alert is CALLED (CI gate)
 patchsight explain GHSA-87cj-px37-rc3x                    # why these symbols, with evidence
 patchsight report GHSA-87cj-px37-rc3x                     # draft an issue if the symbols look wrong
+patchsight vex . --approvals patchsight-vex.toml          # OpenVEX for the statements you approved
 patchsight db info                                        # which database a scan uses, and its age
 ```
 
@@ -148,7 +149,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: professor3333/PatchSight@v0.10.0
+      - uses: professor3333/PatchSight@v0.11.0
         with:
           fail-on: called   # fail the job if any alert is CALLED
           comment: "true"   # keep one pull-request comment up to date
@@ -188,6 +189,34 @@ The Action keeps the symbol database between runs with `actions/cache`, under a 
 > - a call into the package that reaches the vulnerable code only ever raises an alert, and naming a class in a type hint or an `isinstance` test is not a call.
 >
 > PatchSight supports triage. It doesn't judge whether your deployment is vulnerable.
+
+### Writing VEX for alerts you reviewed
+
+`patchsight vex` writes an [OpenVEX](https://openvex.dev) 0.2.0 document, but only for statements a person has reviewed and approved ([ADR 0019](docs/adr/0019-openvex-only-for-approved-statements.md)). The verdicts above never become VEX on their own. You write the statements in a TOML file:
+
+```toml
+product = "my-service"            # what the statements are about: your project
+author = "Security team"           # who issues the document
+
+[[statement]]
+vulnerability = "CVE-2018-18074"   # any ID of the alert: GHSA, PYSEC or CVE
+package = "requests"
+version = "2.19.0"                 # the pinned version the scan reports
+status = "not_affected"            # or affected (with action) or under_investigation
+justification = "vulnerable_code_not_in_execute_path"
+impact = "We never follow redirects to another host."
+approved_by = "A. Reviewer"
+approved_on = 2026-12-06
+```
+
+```bash
+patchsight vex . --approvals patchsight-vex.toml --out patchsight.vex.json
+```
+
+- **Every statement is checked against a fresh scan.** It must match an alert by an ID the scan or the database knows, the package and the exact version.
+- **A "not affected" claim is refused for an alert the scan marks CALLED.** If you think the symbol data is wrong, `patchsight report` drafts an issue.
+- **All or nothing.** Any problem is listed and no document is written (exit 2).
+- **Only approved statements are written,** each with who approved it and when, and the verdict and database version it was checked against. `--timestamp` fixes the issue time for a reproducible document.
 
 **Tested on 58 [reachability fixtures](tests/fixtures/reachability/):** small programs for 16 advisories, 36 of which use the vulnerable code, through aliases, re-exports, subclasses, templates and dynamic imports. **No program that uses the vulnerable code is labelled "not called" or "not imported"**, either with correct high-confidence records ([report](docs/reports/reachability-fixtures-labelled.md)) or with the published database ([report](docs/reports/reachability-fixtures-db-2026.12.04.1.md)). The fixtures found the cases that needed fixing: the 0.4.0 scanner gives 7 such false suppressions with correct high-confidence records, and 1 with the published database. 0.5.0 gives none.
 
@@ -272,10 +301,10 @@ The offline pipeline is `python -m patchsight.pipeline <command>`.
 - [x] Every success target from the proposal, set against what was measured, with each miss explained ([evaluation page](docs/evaluation.md))
 - [x] Tracing of every model run, and an operations dashboard: Kaggle sessions, quota against each daily cap, and what the database holds ([report](docs/reports/operations.md))
 - [x] **On PyPI:** [`pip install patchsight`](https://pypi.org/project/patchsight/), published from CI with Trusted Publishing and a required approval
-- [x] **SARIF output and a GitHub Action, with a pull-request comment** (`professor3333/PatchSight@v0.10.0`), with a [smoke test](.github/workflows/action-smoke.yml) on every change
+- [x] **SARIF output and a GitHub Action, with a pull-request comment** (`professor3333/PatchSight@v0.11.0`), with a [smoke test](.github/workflows/action-smoke.yml) on every change
 - [ ] Python gold set: 60 advisories, frozen and labelled once; it is scored after the second, blind round ([guideline](docs/labelling-guideline.md))
 - [ ] Fix-commit locator agent: built, bounded and evaluated ([ADR 0011](docs/adr/0011-fix-commit-locator-agent.md#result-2026-11-30)): 40.0% exact and 11.5% wrong against targets of 70% and 5%. A second evaluation on a fresh sample ([ADR 0020](docs/adr/0020-locator-agent-v2-declared.md#result-2026-12-01)) found 54.0% and was wrong on 9.0%, counting a commit that makes the linked fix's change. Both missed, so it builds no records
-- [ ] OpenVEX output, written only for alerts a person has reviewed and approved
+- [x] OpenVEX output, written only for statements a person reviewed and approved (`patchsight vex`, [ADR 0019](docs/adr/0019-openvex-only-for-approved-statements.md))
 
 > [!WARNING]
 > **The confidence rule doesn't meet its safety target.** In its one declared evaluation on the held-out test split, high-confidence records missed the vulnerable symbol in 8 of 115 reports: 7.0% (95% interval 3.6% to 13.1%), against a target of 2% or less ([report](docs/reports/confidence-dunlap-test-extract-v1-qwen3.8-27b-q4km-vs-extract-v1-gpt-oss-120b.md)). In six of the eight, the fix never touched the labelled symbol, which no agreement between models can detect. So high-confidence records are **withheld from releases** until a rule meets the target on data it wasn't chosen on ([ADR 0008](docs/adr/0008-withhold-high-confidence.md)). On the Go temporal holdout, published after the model's release, the rule then had no high-confidence miss in 36 reports, but 26 of those 36 records left out an exported function the advisory lists ([ADR 0010](docs/adr/0010-go-temporal-holdout.md#result-2026-11-22)), so the tier stays withheld. Until a rule covers those too, the scanner never says **imported, not called**.

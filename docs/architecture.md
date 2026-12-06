@@ -102,6 +102,8 @@ No third-party source code is stored: only names, paths, line ranges and commit 
 
 The scan makes two kinds of network call: the OSV query, and the database download when the cache is empty or `patchsight db update` is run. The download follows `latest.json` on the `db-pointer` branch (falling back to `main` only if that file is missing), verifies the SHA-256 and schema version, and swaps the file in atomically (`scan/dbcache.py`). The scan warns when the database is more than 7 days old. There is no telemetry.
 
+`patchsight vex` (`vex.py`) runs the same scan, then writes OpenVEX only for the statements a person approved in a TOML file: each must match an alert, a "not affected" claim is refused for a CALLED one, and any problem means no document ([ADR 0019](adr/0019-openvex-only-for-approved-statements.md)).
+
 `tests/test_import_boundary.py` checks that no hot-path module imports the pipeline, `openai` or `tree-sitter`, and the published package doesn't depend on them.
 
 ## Releases and operations
@@ -128,7 +130,7 @@ The scan makes two kinds of network call: the OSV query, and the database downlo
 - **Operations dashboard** (`operations-report`, [report](reports/operations.md)): Kaggle sessions and GPU hours by week, traced runs, each hosted model's tokens against its daily cap, and what the published database holds: records by source and confidence, tier reasons and second-opinion coverage.
 - **Suites:** the injection suite and the deterministic robustness suite run as described in the [threat model](threat-model.md). The [regression set](../benchmarks/pypi-regression-v1/README.md) pins the Python path's output for 50 PyPI vulnerabilities: their recorded answers go through the live extraction loop, evidence, naming, entry-point qualification and record merge on every push.
 - **Hugging Face dataset** ([`professor3333/patchsight`](https://huggingface.co/datasets/professor3333/patchsight), `hf-publish`): from `db-2026.11.21.1` on, each release is one commit there, tagged like its GitHub release: the records and aliases as JSONL, the release asset itself and a dataset card with the attribution. The asset must match the SHA-256 its GitHub release states, and a version already there is never replaced. The `HF_TOKEN` secret is a fine-grained token, read only by those two publishing steps; nothing that runs on pull requests sees it.
-- **Planned:** a Langfuse export of the traces ([#60](https://github.com/professor3333/PatchSight/issues/60)) and OpenVEX output.
+- **Planned:** a Langfuse export of the traces ([#60](https://github.com/professor3333/PatchSight/issues/60)).
 
 ## Design rules and where they are enforced
 
@@ -142,5 +144,6 @@ The scan makes two kinds of network call: the OSV query, and the database downlo
 | No vector database ([ADR 0003](adr/0003-no-vector-database.md)) | BM25 only, in `extract/prompt.py` |
 | Two model families for high confidence ([ADR 0005](adr/0005-two-model-families.md)) | `eval/confidence.py` |
 | Determinism | temperature 0, fixed seeds, deterministic BM25 ties, cached responses |
+| VEX only after a person approves it ([ADR 0019](adr/0019-openvex-only-for-approved-statements.md)) | `vex.py`: no statement without `approved_by` and `approved_on`, none for a CALLED alert, all or nothing |
 
 Measured results, including the ones that lost, are in [`experiments.md`](experiments.md) and [`reports/`](reports/). The model and the data are described in the [model card](model_card.md) and the [dataset card](dataset_card.md).

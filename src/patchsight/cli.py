@@ -327,4 +327,5 @@ def vex(
         typer.echo(text, nl=False)
     else:
         out.write_text(text, encoding="utf-8")
-        typer.echo(f"{out}: {len(approvals.statement)} approved statements")
+        count = len(approvals.statement)
+        typer.echo(f"{out}: {count} approved statement{'' if count == 1 else 's'}")

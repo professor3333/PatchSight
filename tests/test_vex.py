@@ -190,6 +190,7 @@ def test_the_command_writes_nothing_without_approval_and_the_document_with_it(
     approvals.write_text(HEADER + NOT_AFFECTED.format(vuln="GHSA-8q59-q68h-6hv4", package="pyyaml"))
     written = CliRunner().invoke(app, [*args, "--approvals", str(approvals)])
     assert written.exit_code == 0, written.output
+    assert f"{out}: 1 approved statement\n" in written.output
     document = json.loads(out.read_text())
     assert [s["status"] for s in document["statements"]] == ["not_affected"]
     assert document["timestamp"] == "2026-11-30T12:00:00Z"

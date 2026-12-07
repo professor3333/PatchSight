@@ -17,7 +17,7 @@ your scan is a database lookup and static analysis, with no model and no server.
 [![Benchmark: reproducible](https://img.shields.io/badge/benchmark-reproducible-8957e5)](#results-at-a-glance)
 [![Symbol database](https://img.shields.io/github/v/release/professor3333/PatchSight?filter=db-*&label=symbol%20database&color=4338CA)](https://github.com/professor3333/PatchSight/releases)
 
-[Quick start](#quick-start) · [Results](#results-at-a-glance) · [How it works](#how-it-works) · [Status](#project-status) · [Design](docs/proposal.md)
+[Explorer](https://professor3333.github.io/PatchSight/) · [Quick start](#quick-start) · [Results](#results-at-a-glance) · [How it works](#how-it-works) · [Status](#project-status) · [Design](docs/proposal.md)
 
 </div>
 
@@ -341,6 +341,7 @@ The offline pipeline is `python -m patchsight.pipeline <command>`.
 - [ ] Python gold set: 60 advisories, frozen and labelled once; it is scored after the second, blind round ([guideline](docs/labelling-guideline.md))
 - [ ] Fix-commit locator agent: built, bounded and evaluated ([ADR 0011](docs/adr/0011-fix-commit-locator-agent.md#result-2026-11-30)): 40.0% exact and 11.5% wrong against targets of 70% and 5%. A second evaluation on a fresh sample ([ADR 0020](docs/adr/0020-locator-agent-v2-declared.md#result-2026-12-01)) found 54.0% and was wrong on 9.0%, counting a commit that makes the linked fix's change. Both missed, so it builds no records
 - [x] OpenVEX output, written only for statements a person reviewed and approved (`patchsight vex`, [ADR 0019](docs/adr/0019-openvex-only-for-approved-statements.md))
+- [x] **[Explorer](https://professor3333.github.io/PatchSight/)** on GitHub Pages: every advisory in the current release, with its symbols, the model's reasons and cited lines, entry points and callers, rebuilt after each nightly
 
 > [!WARNING]
 > **The confidence rule doesn't meet its safety target.** In its one declared evaluation on the held-out test split, high-confidence records missed the vulnerable symbol in 8 of 115 reports: 7.0% (95% interval 3.6% to 13.1%), against a target of 2% or less ([report](docs/reports/confidence-dunlap-test-extract-v1-qwen3.8-27b-q4km-vs-extract-v1-gpt-oss-120b.md)). In six of the eight, the fix never touched the labelled symbol, which no agreement between models can detect. So high-confidence records are **withheld from releases** until a rule meets the target on data it wasn't chosen on ([ADR 0008](docs/adr/0008-withhold-high-confidence.md)). On the Go temporal holdout, published after the model's release, the rule then had no high-confidence miss in 36 reports, but 26 of those 36 records left out an exported function the advisory lists ([ADR 0010](docs/adr/0010-go-temporal-holdout.md#result-2026-11-22)), so the tier stays withheld. Until a rule covers those too, the scanner never says **imported, not called**.
@@ -350,6 +351,7 @@ The offline pipeline is `python -m patchsight.pipeline <command>`.
 - **Every night**, [`nightly.yml`](.github/workflows/nightly.yml) snapshots OSV, rebuilds only the advisories whose extraction inputs changed, and runs a [release gate](src/patchsight/pipeline/gate.py) against the previous release.
 - **A passing build** becomes a dated, immutable release (`db-YYYY.MM.DD`), and the pointer `latest.json` on the [`db-pointer`](https://github.com/professor3333/PatchSight/tree/db-pointer) branch moves to it. `patchsight db update` follows that pointer and verifies the download's SHA-256.
 - **The same version goes to Hugging Face** as the dataset [`professor3333/patchsight`](https://huggingface.co/datasets/professor3333/patchsight), tagged like its GitHub release, with the records as JSONL (from `db-2026.11.21.1` on).
+- **The [explorer](https://professor3333.github.io/PatchSight/)** shows the release `db-pointer` serves: look up any advisory ID or package and see its record, with the model's reasons, the lines it cited and the stored callers. [`site.yml`](.github/workflows/site.yml) rebuilds it on GitHub Pages after every successful night. It loads nothing from other hosts.
 - **A failing build** publishes nothing and opens an issue. A deliberately damaged build was blocked in a [recorded rehearsal](docs/reports/gate-rehearsal-2026-11-18.md).
 - **Rollback** is one commit: revert the pointer move on `db-pointer`. Releases are never deleted. In a [timed rehearsal](docs/reports/rollback-rehearsal-2026-11-18.md), users' `db update` followed within 5 minutes.
 

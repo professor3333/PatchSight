@@ -54,13 +54,18 @@ def _private(name: str) -> bool:
     return any(p.startswith("_") and not p.endswith("__") for p in name.split("."))
 
 
+def caller_order(name: str) -> tuple[bool, int, str]:
+    """Public names first, then shallower ones: the callers a reader most likely uses."""
+    return _private(name), name.count("."), name
+
+
 def _callers_text(record: Record, callers: Callers) -> str:
     if callers.status != "ok":
         return f"callers: none stored ({callers.status})"
     if callers.symbols_digest != symbols_digest(record):
         return "callers: stored for other symbols than these, so a scan does not use them"
     source = f"read from {record.package} {callers.version}"
-    names = sorted((c for c, _ in callers.callers), key=lambda n: (_private(n), n.count("."), n))
+    names = sorted((c for c, _ in callers.callers), key=caller_order)
     if not names:
         return f"callers: no other definition reaches these symbols ({source})"
     shown = ", ".join(names[:CALLERS_SHOWN]) + (", ..." if len(names) > CALLERS_SHOWN else "")

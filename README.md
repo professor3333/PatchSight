@@ -113,24 +113,59 @@ patchsight db info                                        # which database a sca
 
 </details>
 
-Example output, using the published database [`db-2026.11.14`](https://github.com/professor3333/PatchSight/releases/tag/db-2026.11.14):
+Example output: the [example project](docs/demo/) scanned with the published database it names. Each CALLED alert shows the static call path from the function the code uses to the vulnerable code.
+
+<!-- scan-demo:start -->
+<img src="docs/assets/scan-demo.svg" alt="Terminal: patchsight scan of the example project. The text follows in the collapsed section below." width="100%">
+
+<details>
+<summary>The same output as text</summary>
 
 ```text
-Lockfile: requirements.txt (3 pinned, 1 unpinned)   Alerts: 55 (95 advisory IDs)   DB: 2026.11.14 (fallback-v1)
+Lockfile: requirements.txt (3 pinned, 1 unpinned)   Alerts: 5 (10 advisory IDs)   DB: 2026.12.06 (llm-v1)
 
-CALLED (fix first)  2
-  GHSA-87cj-px37-rc3x (also PYSEC-2021-116)  bikeshed 2.4.7
-    your code references a vulnerable symbol
-    matched: bikeshed.InputSource.FileInputSource
-    at: app/main.py:6
+CALLED (fix first)  3
+  GHSA-8q59-q68h-6hv4 (also PYSEC-2021-142)  pyyaml 5.3.1
+    your code references yaml.full_load, which reaches a vulnerable symbol (static call path in the source of pyyaml 5.3.1)
+    matched: yaml.full_load
+    call path: yaml.full_load -> yaml.loader.FullLoader -> yaml.constructor.FullConstructor
+    at: app/main.py:9
     symbol data: low confidence
-  ...
-NOT IMPORTED (transitive only)  45
-  GHSA-2fqr-mr3j-6wp8 (also PYSEC-2026-2112)  aiohttp 3.9.0rc0
-    your code never imports aiohttp; transitive use is not analysed
-  ...
-UNKNOWN (no symbol data, low confidence, or dynamic use)  8
+  GHSA-9hjg-9r4m-mvj7 (also PYSEC-2026-1872)  requests 2.31.0
+    your code references requests.get, which reaches a vulnerable symbol (static call path in the source of requests 2.32.3)
+    matched: requests.get
+    call path: requests.api.get -> requests.api.request -> requests.sessions.Session.request -> requests.sessions.Session.prepare_request -> requests.utils.get_netrc_auth
+    at: app/main.py:13
+    symbol data: low confidence
+  GHSA-9wx4-h78v-vm56 (also PYSEC-2026-1873)  requests 2.31.0
+    your code references requests.get, which reaches a vulnerable symbol (static call path in the source of requests 2.31.0)
+    matched: requests.get
+    call path: requests.api.get -> requests.api.request -> requests.sessions.Session -> requests.sessions.Session.__init__ -> requests.adapters.HTTPAdapter
+    at: app/main.py:13
+    symbol data: low confidence
+
+IMPORTED, NOT CALLED  0
+
+NOT IMPORTED (transitive only)  1
+  GHSA-vqfr-h8mv-ghfj (also PYSEC-2026-348)  h11 0.14.0
+    your code never imports h11; transitive use is not analysed
+    symbol data: low confidence
+
+UNKNOWN (no symbol data, low confidence, or dynamic use)  1
+  GHSA-gc5v-m9x4-r6x2 (also PYSEC-2026-2275)  requests 2.31.0
+    symbol data is low confidence, so 'not called' cannot be claimed
+    your code uses: requests.get
+    at: app/main.py:3
+    symbol data: low confidence
+
+Not checked (no exact pin)  1
+  flask: not an exact pin (>=3.0) (requirements.txt:4)
+
+'Not called' covers direct, statically resolvable use in your code only. Transitive use through other dependencies is not analysed, and no alert is hidden.
 ```
+
+</details>
+<!-- scan-demo:end -->
 
 ## In CI: the GitHub Action
 

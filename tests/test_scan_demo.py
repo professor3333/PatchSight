@@ -1,5 +1,5 @@
-"""The README's example scan: drawing keeps every character, and the demo project has no
-lockfile a dependency bot would read."""
+"""The README's example scan: the text, the SVG and the README section agree, and drawing
+keeps every character. Offline: the committed text is the scan's output."""
 
 import re
 import tomllib
@@ -13,7 +13,26 @@ from hypothesis import strategies as st
 from patchsight.pipeline import scan_demo
 
 ROOT = Path(__file__).resolve().parent.parent
+OUTPUT = (ROOT / scan_demo.TEXT).read_text("utf-8")
 SVG_NS = "{http://www.w3.org/2000/svg}"
+
+
+def test_the_committed_svg_and_readme_section_come_from_the_committed_text() -> None:
+    """Regenerate with `python -m patchsight.pipeline scan-demo --db <database>`."""
+    assert (ROOT / scan_demo.SVG).read_text("utf-8") == scan_demo.render_svg(OUTPUT)
+    readme = (ROOT / scan_demo.README).read_text("utf-8")
+    assert scan_demo.readme_section(OUTPUT) in readme
+    assert readme.count(scan_demo.START) == readme.count(scan_demo.END) == 1
+
+
+def test_the_text_is_a_scan_of_the_demo_project_with_a_published_database() -> None:
+    header = OUTPUT.split("\n", 1)[0]
+    assert re.match(r"Lockfile: requirements\.txt \(\d+ pinned, \d+ unpinned\)", header)
+    assert re.search(r"DB: \d{4}\.\d{2}\.\d{2}(\.\d+)? \(", header)  # a release, not a shadow
+    assert "Warning:" not in OUTPUT  # drawn from a current database
+    for heading in ("CALLED (fix first)", "NOT IMPORTED (transitive only)", "UNKNOWN ("):
+        assert f"\n{heading}" in OUTPUT
+    assert "call path: " in OUTPUT
 
 
 def test_the_demo_has_no_lockfile_a_dependency_bot_would_read() -> None:
@@ -31,6 +50,17 @@ def _parse(svg: str) -> ET.Element:
 def _drawn_lines(svg: str) -> list[str]:
     root = _parse(svg)
     return ["".join(t.itertext()) for t in root.iter(f"{SVG_NS}text")]
+
+
+def test_the_window_shows_the_command_then_every_line() -> None:
+    svg = scan_demo.render_svg(OUTPUT)
+    command, *rows = _drawn_lines(svg)
+    assert command == f"$ {scan_demo.COMMAND}"
+    assert all(len(row) <= scan_demo.COLUMNS for row in rows)
+    drawn = "".join(row.replace(" ", "") for row in rows)
+    assert drawn == "".join(OUTPUT.split())  # nothing lost or added, only wrapped
+    width = int(_parse(svg).attrib["width"])
+    assert width >= 2 * scan_demo.PAD + scan_demo.COLUMNS * scan_demo.CHAR_WIDTH - 1
 
 
 LINE = st.text(st.sampled_from([*"ab <>&'\"-/.", "é"]), max_size=300)

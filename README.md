@@ -149,7 +149,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: professor3333/PatchSight@v0.11.0
+      - uses: professor3333/PatchSight@v0.11.1
         with:
           fail-on: called   # fail the job if any alert is CALLED
           comment: "true"   # keep one pull-request comment up to date
@@ -215,6 +215,7 @@ patchsight vex . --approvals patchsight-vex.toml --out patchsight.vex.json
 
 - **Every statement is checked against a fresh scan.** It must match an alert by an ID the scan or the database knows, the package and the exact version.
 - **A "not affected" claim is refused for an alert the scan marks CALLED.** If you think the symbol data is wrong, `patchsight report` drafts an issue.
+- **One statement per alert.** A second statement about an alert already covered, under any of its IDs, is refused: a document gives each vulnerability one status.
 - **All or nothing.** Any problem is listed and no document is written (exit 2).
 - **Only approved statements are written,** each with who approved it and when, and the verdict and database version it was checked against. `--timestamp` fixes the issue time for a reproducible document.
 
@@ -301,7 +302,7 @@ The offline pipeline is `python -m patchsight.pipeline <command>`.
 - [x] Every success target from the proposal, set against what was measured, with each miss explained ([evaluation page](docs/evaluation.md))
 - [x] Tracing of every model run, and an operations dashboard: Kaggle sessions, quota against each daily cap, and what the database holds ([report](docs/reports/operations.md))
 - [x] **On PyPI:** [`pip install patchsight`](https://pypi.org/project/patchsight/), published from CI with Trusted Publishing and a required approval
-- [x] **SARIF output and a GitHub Action, with a pull-request comment** (`professor3333/PatchSight@v0.11.0`), with a [smoke test](.github/workflows/action-smoke.yml) on every change
+- [x] **SARIF output and a GitHub Action, with a pull-request comment** (`professor3333/PatchSight@v0.11.1`), with a [smoke test](.github/workflows/action-smoke.yml) on every change
 - [ ] Python gold set: 60 advisories, frozen and labelled once; it is scored after the second, blind round ([guideline](docs/labelling-guideline.md))
 - [ ] Fix-commit locator agent: built, bounded and evaluated ([ADR 0011](docs/adr/0011-fix-commit-locator-agent.md#result-2026-11-30)): 40.0% exact and 11.5% wrong against targets of 70% and 5%. A second evaluation on a fresh sample ([ADR 0020](docs/adr/0020-locator-agent-v2-declared.md#result-2026-12-01)) found 54.0% and was wrong on 9.0%, counting a commit that makes the linked fix's change. Both missed, so it builds no records
 - [x] OpenVEX output, written only for statements a person reviewed and approved (`patchsight vex`, [ADR 0019](docs/adr/0019-openvex-only-for-approved-statements.md))

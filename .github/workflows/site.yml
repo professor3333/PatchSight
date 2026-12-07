@@ -1,0 +1,75 @@
+name: site
+
+# The explorer on GitHub Pages: the page in site/ and the database release that db-pointer
+# serves, as JSON. Rebuilt after every successful nightly, so it shows the release users
+# download, and whenever the page or its builder changes. No secret is read.
+on:
+  workflow_run:
+    workflows: [nightly]
+    types: [completed]
+  push:
+    branches: [main]
+    paths:
+      - "site/**"
+      - "src/patchsight/pipeline/site.py"
+      - ".github/workflows/site.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    # After a nightly only when it succeeded; a failed night published nothing.
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+
+      - name: Install
+        run: uv sync --locked --all-extras
+
+      - name: Download the current database
+        env:
+          PATCHSIGHT_CACHE: ${{ runner.temp }}/patchsight
+        run: uv run patchsight db update
+
+      - name: Build the site
+        env:
+          PATCHSIGHT_CACHE: ${{ runner.temp }}/patchsight
+        run: |
+          uv run python -m patchsight.pipeline site-build \
+            --db "$PATCHSIGHT_CACHE/patchsight.sqlite" --out site/dist
+          {
+            echo "### Explorer"
+            echo
+            echo "Built from database $(jq -r .db_version site/dist/data/meta.json):"
+            echo "$(jq -r .records site/dist/data/meta.json) records, $(du -sh site/dist | cut -f1)."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: site/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

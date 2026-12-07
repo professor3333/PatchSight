@@ -1,0 +1,364 @@
+// PatchSight explorer. Reads the JSON that `site-build` writes beside this page and shows it.
+// Every value from the database is inserted as text, never as HTML: rationales are model
+// output written from advisory text, which anyone can author.
+"use strict";
+
+const REPO = "https://github.com/professor3333/PatchSight";
+const ISSUES = REPO + "/issues/new";
+const LOW_NOTE =
+  "A low-confidence record can mark an alert CALLED, but never IMPORTED, NOT CALLED: " +
+  "it lists every changed definition, so missing a use is never silent.";
+const WITHHELD = REPO + "/blob/main/docs/adr/0008-withhold-high-confidence.md";
+const EXAMPLES = [
+  ["GHSA-8q59-q68h-6hv4", "#/vuln/GHSA-8q59-q68h-6hv4"],
+  ["CVE-2018-18074", "#/id/CVE-2018-18074"],
+  ["pillow", "#/package/pillow"],
+];
+const STATUS_TEXT = {
+  built: "records built",
+  no_github_fix: "no fix commit on GitHub",
+  no_python_fix: "the fix changes no Python code",
+  module_level_only: "the fix changes only module-level code",
+  module_level_references: "built from definitions the module-level change references",
+  no_resolvable_commit: "the fix commit could not be resolved",
+  too_broad: "the fix changes too many definitions to name",
+  error: "the build failed",
+};
+
+const cache = new Map();
+const view = document.getElementById("view");
+const status = document.getElementById("status");
+
+function load(path) {
+  if (!cache.has(path)) {
+    cache.set(
+      path,
+      fetch(path, { credentials: "omit" }).then((response) => {
+        if (!response.ok) throw new Error(`${path}: HTTP ${response.status}`);
+        return response.json();
+      }),
+    );
+  }
+  return cache.get(path);
+}
+
+// h("a", {href: ...}, "text", child, ...): an element; strings become text nodes.
+function h(tag, attributes, ...children) {
+  const element = document.createElement(tag);
+  for (const [key, value] of Object.entries(attributes || {})) {
+    if (value === null || value === undefined || value === false) continue;
+    if (key === "class") element.className = value;
+    else element.setAttribute(key, value === true ? "" : String(value));
+  }
+  for (const child of children.flat(Infinity)) {
+    if (child === null || child === undefined || child === false) continue;
+    element.append(child instanceof Node ? child : document.createTextNode(String(child)));
+  }
+  return element;
+}
+
+// Text with `backtick` spans shown as code, as the model writes them; still text only.
+function withCode(text) {
+  return String(text).split(/`([^`\n]+)`/).map((part, i) => (i % 2 ? h("code", {}, part) : part));
+}
+
+const number = (n) => Number(n).toLocaleString("en-GB");
+const plural = (n, one, many) => `${number(n)} ${n === 1 ? one : many || one + "s"}`;
+
+function normaliseId(text) {
+  const t = text.trim();
+  return /^ghsa-/i.test(t) ? "GHSA-" + t.slice(5).toLowerCase() : t.toUpperCase();
+}
+
+const normalisePackage = (text) => text.trim().toLowerCase().replace(/[-_.]+/g, "-");
+
+const safeRepo = (repo) => typeof repo === "string" && /^[\w.-]+\/[\w.-]+$/.test(repo);
+const safeSha = (sha) => typeof sha === "string" && /^[0-9a-f]{7,40}$/.test(sha);
+
+function commitLink(repo, sha, anchor, text) {
+  if (!safeRepo(repo) || !safeSha(sha)) return h("span", { class: "mono" }, text || sha);
+  const url = `https://github.com/${repo}/commit/${sha}` + (anchor ? `#${anchor}` : "");
+  return h("a", { href: url, class: "mono" }, text || `${repo}@${sha.slice(0, 10)}`);
+}
+
+function osvLink(id) {
+  return h("a", { href: `https://osv.dev/vulnerability/${encodeURIComponent(id)}` }, id);
+}
+
+function show(title, ...nodes) {
+  document.title = title ? `${title} · PatchSight explorer` : "PatchSight explorer";
+  status.textContent = "";
+  view.replaceChildren(...nodes);
+  const heading = view.querySelector("h1");
+  if (heading) {
+    heading.setAttribute("tabindex", "-1");
+    heading.focus({ preventScroll: true });
+  }
+  window.scrollTo(0, 0);
+}
+
+function searchForm(value) {
+  const input = h("input", {
+    id: "q", name: "q", type: "search", value: value || "", autocomplete: "off",
+    spellcheck: "false", placeholder: "GHSA-…, PYSEC-…, CVE-… or a package name",
+  });
+  const form = h("form", { class: "search", role: "search" },
+    h("label", { for: "q" }, "Advisory ID or package"), input,
+    h("button", { type: "submit" }, "Search"));
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const query = input.value.trim();
+    if (query) location.hash = `#/search/${encodeURIComponent(query)}`;
+  });
+  return form;
+}
+
+async function home() {
+  const meta = await load("data/meta.json");
+  const stat = (value, label) => h("div", { class: "stat" }, h("b", {}, number(value)), h("span", {}, label));
+  show(null,
+    h("h1", {}, "Which functions carry each PyPI vulnerability?"),
+    h("p", { class: "lead" },
+      "PatchSight reads each advisory's fix commit and records the functions and classes " +
+      "that carry the bug, with the evidence. Its scanner then checks whether your code " +
+      "references them. Look up an advisory or a package:"),
+    searchForm(),
+    h("p", { class: "examples" }, "Examples: ",
+      EXAMPLES.map(([text, href]) => h("a", { href }, text))),
+    h("div", { class: "stats" },
+      stat(meta.vulnerabilities, "PyPI vulnerabilities considered"),
+      stat(meta.records, "records with symbols"),
+      stat(meta.packages, "packages"),
+      stat(meta.symbols, "symbols"),
+      stat(meta.with_picks, "records with the model's picks"),
+      stat(meta.with_callers, "records with stored callers")),
+    h("h2", {}, "Reading a record"),
+    h("p", {},
+      "Every published record is low confidence for now: it lists every definition the fix " +
+      "changed, and marks the ones the model judged vulnerable, with its reason and the lines " +
+      "it cited. High-confidence records are ",
+      h("a", { href: WITHHELD }, "withheld"),
+      " until the confidence rule meets its safety target, so a scan never says " +
+      "\"imported, not called\" from this data."),
+    h("p", {},
+      "Callers are the package's own functions that reach the vulnerable code, read from the " +
+      "source of an affected release: a reference to one marks an alert CALLED too. " +
+      "Entry points are public names the model says lead to it."));
+}
+
+function packageMatches(packages, query) {
+  const q = normalisePackage(query);
+  if (!q) return [];
+  const names = Object.keys(packages);
+  const starts = names.filter((n) => n.startsWith(q));
+  const contains = names.filter((n) => !n.startsWith(q) && n.includes(q));
+  return [...starts.sort(), ...contains.sort()].slice(0, 30);
+}
+
+async function search(query) {
+  const [ids, packages] = await Promise.all([load("data/ids.json"), load("data/packages.json")]);
+  const id = normaliseId(query);
+  if (ids[id]) return void (location.replace(`#/vuln/${encodeURIComponent(ids[id][0])}?q=${encodeURIComponent(id)}`));
+  const name = normalisePackage(query);
+  if (packages[name]) return void location.replace(`#/package/${encodeURIComponent(name)}`);
+  const matches = packageMatches(packages, query);
+  show(`No match for ${query}`,
+    h("h1", {}, `No advisory or package “${query}”`),
+    searchForm(query),
+    matches.length
+      ? [h("p", {}, "Packages with records whose names match:"),
+         h("ul", { class: "names" }, matches.map((n) =>
+           h("li", {}, h("a", { href: `#/package/${encodeURIComponent(n)}` }, n))))]
+      : h("p", { class: "muted" },
+          "Nothing matches. The database covers PyPI advisories in OSV; an advisory it has " +
+          "never seen is not evidence that a package is safe."));
+}
+
+async function byId(identifier) {
+  const ids = await load("data/ids.json");
+  const id = normaliseId(identifier);
+  if (ids[id]) location.replace(`#/vuln/${encodeURIComponent(ids[id][0])}?q=${encodeURIComponent(id)}`);
+  else search(identifier);
+}
+
+async function packagePage(name) {
+  const packages = await load("data/packages.json");
+  const rows = packages[name];
+  if (!rows) return search(name);
+  show(name,
+    h("h1", {}, name),
+    h("p", { class: "muted" },
+      `${plural(rows.length, "vulnerability", "vulnerabilities")} with a record. ` +
+      "Advisories without a record (no fix on GitHub, no Python change) are found by their ID."),
+    h("div", { class: "table-wrap" },
+      h("table", {},
+        h("thead", {}, h("tr", {},
+          h("th", {}, "Advisory"), h("th", {}, "Confidence"), h("th", { class: "num" }, "Symbols"),
+          h("th", { class: "num" }, "Model's picks"), h("th", { class: "num" }, "Entry points"))),
+        h("tbody", {}, rows.map(([vulnerability, , confidence, symbols, picks, entries]) =>
+          h("tr", {},
+            h("td", {}, h("a", { href: `#/vuln/${encodeURIComponent(vulnerability)}`, class: "mono" }, vulnerability)),
+            h("td", {}, h("span", { class: `badge ${confidence}` }, confidence)),
+            h("td", { class: "num" }, number(symbols)),
+            h("td", { class: "num" }, picks ? number(picks) : "—"),
+            h("td", { class: "num" }, entries ? number(entries) : "—")))))));
+}
+
+function hunkText(hunk) {
+  const [oldStart, oldCount] = hunk.before;
+  const [newStart, newCount] = hunk.after;
+  if (oldCount) return `${hunk.path}, lines ${oldStart}–${oldStart + oldCount - 1} before the fix`;
+  return `${hunk.path}, lines ${newStart}–${newStart + Math.max(newCount, 1) - 1} after the fix (added)`;
+}
+
+function callersSection(record) {
+  const callers = record.callers;
+  if (!callers) return null;
+  if (callers.status !== "ok")
+    return h("p", {}, h("strong", {}, "Callers: "), `none stored (${callers.status}).`);
+  if (!callers.used)
+    return h("p", {}, h("strong", {}, "Callers: "),
+      "stored for other symbols than these, so a scan does not use them.");
+  if (!callers.count)
+    return h("p", {}, h("strong", {}, "Callers: "),
+      `no other definition reaches these symbols (read from ${record.package} ${callers.version}).`);
+  const more = callers.count - callers.shown.length;
+  return h("details", {},
+    h("summary", {}, `Callers (${number(callers.count)}), read from ${record.package} ${callers.version}`),
+    h("p", { class: "muted" }, "A reference to any of these marks an alert CALLED, with the call path as evidence."),
+    h("ul", { class: "names" }, callers.shown.map((n) => h("li", {}, n))),
+    more > 0 ? h("p", { class: "muted" }, `and ${number(more)} more; patchsight explain lists them.`) : null);
+}
+
+function recordCard(vulnerability, record, dbVersion) {
+  const flaggedNames = new Set(record.flagged.map((f) => f.name));
+  const others = record.symbols.filter((s) => !flaggedNames.has(s.name));
+  const reason = record.tier_reason ||
+    (record.source === "fallback" ? "fallback: every changed definition" : record.source);
+  const facts = [
+    ["Confidence", reason],
+    record.model && ["Extracted by", record.model + (record.second_opinion_model ? `; second opinion ${record.second_opinion_model}` : "")],
+    record.prompt_version && ["Prompt", record.prompt_version],
+    ["Advisory modified", record.advisory_modified.slice(0, 10)],
+    record.truncated && ["Prompt", "truncated to the token budget"],
+    record.import_roots.length && ["Imported as", record.import_roots.join(", ")],
+  ].filter(Boolean);
+  const reportUrl = `${ISSUES}?` + new URLSearchParams({
+    template: "wrong_symbols.yml",
+    title: `Wrong symbol data: ${vulnerability}`,
+    advisory: vulnerability,
+    explain: `Seen in the explorer (database ${dbVersion}): ${location.href.split("#")[0]}#/vuln/${vulnerability}\n` +
+      `Package: ${record.package}. Run \`patchsight explain ${vulnerability}\` for the full record.`,
+  });
+  return h("section", { class: "card", "aria-label": `${record.package} record` },
+    h("div", { class: "card-head" },
+      h("h2", {}, h("a", { href: `#/package/${encodeURIComponent(record.package)}` }, record.package)),
+      h("span", { class: `badge ${record.confidence}` }, `${record.confidence} confidence`),
+      h("span", { class: "muted" }, plural(record.symbols.length, "symbol"))),
+    h("div", { class: "card-body" },
+      h("dl", { class: "facts" }, facts.map(([k, v]) => [h("dt", {}, k), h("dd", {}, v)])),
+      record.confidence === "low" ? h("p", { class: "muted" }, LOW_NOTE) : null,
+      record.flagged.length
+        ? [h("h3", {}, record.confidence === "high" ? `Vulnerable symbols (${record.flagged.length})` : `The model flagged (${record.flagged.length})`),
+           h("ul", { class: "plain symbols" }, record.flagged.map((f) =>
+             h("li", {},
+               h("div", { class: "symbol" }, f.name),
+               h("p", { class: "why" }, withCode(f.rationale)),
+               f.hunks.map((hunk) => h("div", { class: "hunk" }, "changed: ", hunkText(hunk), " · ",
+                 commitLink(hunk.repo, hunk.commit, hunk.anchor, "view in the fix commit"))))))]
+        : null,
+      others.length
+        ? h("details", { open: !record.flagged.length && others.length <= 12 },
+            h("summary", {}, `${record.flagged.length ? "Other changed definitions" : "Symbols"} (${number(others.length)})`),
+            h("ul", { class: "names" }, others.map((s) =>
+              h("li", {}, s.name, h("span", { class: "path" }, s.path)))))
+        : null,
+      record.entry_points.length
+        ? [h("h3", {}, `Entry points (${record.entry_points.length})`),
+           h("ul", { class: "names" }, record.entry_points.map((e) => h("li", {}, e)))]
+        : null,
+      callersSection(record),
+      h("h3", {}, "Fix commits"),
+      h("ul", { class: "plain" }, record.fix_commits.map((c) => h("li", {}, commitLink(c.repo, c.sha)))),
+      h("p", { class: "report" }, h("a", { href: reportUrl }, "Report wrong symbol data"),
+        " (opens a draft issue on GitHub; nothing is sent until you submit it)")));
+}
+
+async function vulnerabilityPage(vulnerability, typed) {
+  const [ids, meta] = await Promise.all([load("data/ids.json"), load("data/meta.json")]);
+  const known = ids[vulnerability] || ids[normaliseId(vulnerability)];
+  if (!known) return search(vulnerability);
+  const [key, shard] = known;
+  const entry = (await load(`data/v/${shard}.json`))[key];
+  if (!entry) throw new Error(`${key} is missing from shard ${shard}`);
+  const others = entry.ids.filter((i) => i !== key);
+  const nodes = [
+    h("h1", { class: "mono" }, key),
+    others.length ? h("div", { class: "ids" }, h("span", { class: "muted" }, "also"), others.map(osvLink)) : null,
+    h("p", { class: "muted" }, "Advisory on ", osvLink(key),
+      entry.status ? ` · build status: ${STATUS_TEXT[entry.status] || entry.status}` : ""),
+  ];
+  if (typed && typed !== key) nodes.splice(1, 0, h("p", { class: "muted" }, `You searched for ${typed}.`));
+  if (!entry.records.length) {
+    const reason = entry.reason || "no symbol data";
+    nodes.push(h("p", { class: "notice" },
+      `${reason[0].toUpperCase()}${reason.slice(1)}. A scan reports this advisory's alerts as UNKNOWN; ` +
+      "missing data is not evidence of safety."));
+  } else {
+    nodes.push(...entry.records.map((r) => recordCard(key, r, meta.db_version)));
+  }
+  show(key, ...nodes);
+}
+
+async function about() {
+  const meta = await load("data/meta.json");
+  const statuses = Object.entries(meta.statuses).sort((a, b) => b[1] - a[1]);
+  show("About the data",
+    h("h1", {}, "About the data"),
+    h("p", {}, `Database ${meta.db_version}, built ${String(meta.built_at || "").slice(0, 10)} ` +
+      `by ${meta.builder}. It covers ${number(meta.vulnerabilities)} PyPI vulnerabilities from OSV ` +
+      `under ${number(meta.identifiers)} IDs (GHSA, PYSEC, CVE and others).`),
+    h("h2", {}, "Why some vulnerabilities have no record"),
+    h("div", { class: "table-wrap" }, h("table", {},
+      h("thead", {}, h("tr", {}, h("th", {}, "Build status"), h("th", { class: "num" }, "Vulnerabilities"))),
+      h("tbody", {}, statuses.map(([s, n]) =>
+        h("tr", {}, h("td", {}, STATUS_TEXT[s] || s), h("td", { class: "num" }, number(n))))))),
+    h("h2", {}, "How it is made"),
+    h("p", {}, "The offline pipeline resolves each advisory's fix commit on GitHub, maps the " +
+      "changed lines to definitions with tree-sitter, and asks an open-weight model which of " +
+      "them carry the bug. Deterministic checks validate every answer: the model answers with " +
+      "candidate IDs, every pick must cite a changed hunk inside it, and entry points must " +
+      "resolve in the package. Uncertain cases keep every changed definition."),
+    h("ul", {},
+      h("li", {}, h("a", { href: REPO + "#how-it-works" }, "How it works"), ", with the architecture"),
+      h("li", {}, h("a", { href: REPO + "/blob/main/docs/evaluation.md" }, "Evaluation"), ": every target, met or missed"),
+      h("li", {}, h("a", { href: REPO + "/blob/main/docs/dataset_card.md" }, "Dataset card")),
+      h("li", {}, h("a", { href: REPO + "/releases" }, "Database releases"), " and the ",
+        h("a", { href: "https://huggingface.co/datasets/professor3333/patchsight" }, "Hugging Face dataset"))));
+}
+
+async function route() {
+  const hash = location.hash.replace(/^#\/?/, "");
+  const [path, query] = hash.split("?");
+  const [page, ...rest] = path.split("/");
+  const argument = decodeURIComponent(rest.join("/"));
+  const typed = new URLSearchParams(query || "").get("q");
+  status.textContent = "Loading…";
+  try {
+    if (page === "vuln" && argument) await vulnerabilityPage(argument, typed);
+    else if (page === "package" && argument) await packagePage(normalisePackage(argument));
+    else if (page === "search" && argument) await search(argument);
+    else if (page === "id" && argument) await byId(argument);
+    else if (page === "about") await about();
+    else await home();
+  } catch (error) {
+    show("Error", h("h1", {}, "Something went wrong"),
+      h("p", { class: "notice" }, `The data could not be loaded: ${error.message}. Reload to try again.`));
+  }
+}
+
+load("data/meta.json").then((meta) => {
+  document.getElementById("db-version").textContent = meta.db_version;
+}).catch(() => {});
+window.addEventListener("hashchange", route);
+route();

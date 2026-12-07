@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Browse the PatchSight symbol database: which functions carry each PyPI vulnerability, with the evidence from its fix commit.">
+<title>PatchSight explorer</title>
+<link rel="icon" href="assets/patchsight-logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-row">
+    <a class="brand" href="#/">
+      <img src="assets/patchsight-logo.svg" alt="" width="28" height="28">
+      <span>PatchSight <span class="brand-sub">explorer</span></span>
+    </a>
+    <nav aria-label="Site">
+      <a href="#/">Search</a>
+      <a href="#/about">About the data</a>
+      <a href="https://github.com/professor3333/PatchSight">GitHub</a>
+    </nav>
+  </div>
+</header>
+<main id="main" class="wrap" tabindex="-1">
+  <noscript>
+    <p class="notice">The explorer needs JavaScript. The same data is in the
+    <a href="https://github.com/professor3333/PatchSight/releases">database releases</a> and on
+    <a href="https://huggingface.co/datasets/professor3333/patchsight">Hugging Face</a>, and
+    <code>patchsight explain &lt;ID&gt;</code> shows any advisory's record.</p>
+  </noscript>
+  <p class="loading" id="status" role="status" aria-live="polite"></p>
+  <div id="view"></div>
+</main>
+<footer class="foot">
+  <div class="wrap">
+    <p><strong>Data:</strong> the PatchSight symbol database <span id="db-version"></span>,
+    licensed <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Advisory
+    identifiers and affected-package data come from <a href="https://osv.dev">OSV.dev</a>, which
+    aggregates the <a href="https://github.com/github/advisory-database">GitHub Advisory
+    Database</a> and the <a href="https://github.com/pypa/advisory-database">PyPA Advisory
+    Database</a>, all CC BY 4.0. PatchSight resolved each fix commit on GitHub, mapped the changed
+    lines to function names and, where shown, had language models choose the vulnerable ones. It
+    stores names, file paths, line ranges and commit links: no third-party source code.</p>
+    <p>This page loads nothing from other hosts, sets no cookies and sends your searches nowhere.
+    Code: <a href="https://github.com/professor3333/PatchSight/blob/main/LICENSE">Apache-2.0</a>.</p>
+  </div>
+</footer>
+</body>
+</html>

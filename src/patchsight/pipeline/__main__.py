@@ -1943,6 +1943,27 @@ def scorecard_command(
     typer.echo(", ".join(f"{n} {s}" for s, n in sorted(counts.items())) + f" -> {scorecard.PAGE}")
 
 
+@app.command("site-build")
+def site_build_command(
+    database: Annotated[Path, typer.Option("--db", help="The symbol database to show.")],
+    out: Annotated[Path, typer.Option(help="Where the site is written (emptied first).")] = Path(
+        "site/dist"
+    ),
+    root: Root = Path(),
+) -> None:
+    """Build the static explorer for one database release: the page in site/ and the
+    release as JSON beside it. Publishes nothing; the site workflow deploys it."""
+    from patchsight.pipeline import site
+
+    sizes = site.build(root, database, root / out)
+    meta = json.loads((root / out / "data" / "meta.json").read_text("utf-8"))
+    typer.echo(
+        f"database {meta['db_version']}: {meta['vulnerabilities']:,} vulnerabilities, "
+        f"{meta['records']:,} records in {len(sizes)} data files, "
+        f"{sum(sizes.values()) / 1e6:.1f} MB -> {out}"
+    )
+
+
 @app.command("scan-demo")
 def scan_demo_command(
     database: Annotated[Path, typer.Option("--db", help="The symbol database to scan with.")],

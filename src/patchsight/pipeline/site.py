@@ -1,0 +1,185 @@
+"""The explorer: a static site for browsing one symbol database release.
+
+``site-build --db <sqlite>`` copies the page in ``site/`` (HTML, one script, one style sheet)
+to an output directory and writes the release beside it as JSON:
+
+* ``data/meta.json``: the release and its counts.
+* ``data/ids.json``: every advisory ID (GHSA, PYSEC, CVE, ...) -> its vulnerability and the
+  shard that holds it.
+* ``data/packages.json``: each package -> its records, in brief.
+* ``data/v/<shard>.json``: the vulnerabilities, 256 shards by the first byte of the SHA-256
+  of their ID, each as ``patchsight explain`` shows it: records, symbols, the model's
+  rationale with the hunks it cited (linked to the fix commit on GitHub), entry points and
+  stored callers; or, without a record, why there is none.
+
+Everything is the database's own content, which is CC BY 4.0 and holds no third-party source
+code (rule 13): names, paths, line ranges and commit links. The output is a pure function of
+the database, so a rebuild of the same release gives the same files. The page loads nothing
+from another host.
+"""
+
+import hashlib
+import json
+import shutil
+from collections import Counter
+from collections.abc import Mapping
+from pathlib import Path
+from typing import Any
+
+from patchsight.db import Callers, HunkLocation, Record, SymbolDatabase, symbols_digest
+from patchsight.scan.explain import caller_order
+from patchsight.scan.verdicts import no_data_reason
+
+PAGE = Path("site")
+LOGO = Path("docs/assets/patchsight-logo.svg")
+CALLERS_SHOWN = 50  # per record; the count is always given
+
+
+def shard(vulnerability: str) -> str:
+    return hashlib.sha256(vulnerability.encode()).hexdigest()[:2]
+
+
+def diff_anchor(hunk: HunkLocation) -> str:
+    """The fix commit page's anchor for the hunk: GitHub names a file's diff by the SHA-256
+    of its path, and a line by L (before the fix) or R (after)."""
+    side, line = ("L", hunk.old_start) if hunk.old_count else ("R", hunk.new_start)
+    return f"diff-{hashlib.sha256(hunk.path.encode()).hexdigest()}{side}{line}"
+
+
+def _callers(record: Record, callers: Callers | None) -> dict[str, Any] | None:
+    if callers is None:
+        return None
+    names = sorted({c for c, _ in callers.callers}, key=caller_order)
+    return {
+        "status": callers.status,
+        "version": callers.version,
+        "used": callers.status == "ok" and callers.symbols_digest == symbols_digest(record),
+        "count": len(names),
+        "shown": names[:CALLERS_SHOWN],
+    }
+
+
+def _record(record: Record, callers: Callers | None) -> dict[str, Any]:
+    repos = {c.sha: c.repo for c in record.fix_commits}
+    flagged = [
+        {
+            "name": e.qualified_name,
+            "rationale": e.rationale,
+            "hunks": [
+                {
+                    "path": h.path,
+                    "commit": h.commit,
+                    "repo": repos.get(h.commit),
+                    "before": [h.old_start, h.old_count],
+                    "after": [h.new_start, h.new_count],
+                    "anchor": diff_anchor(h),
+                }
+                for h in e.hunks
+            ],
+        }
+        for e in sorted(record.evidence, key=lambda e: e.qualified_name)
+    ]
+    return {
+        "package": record.package,
+        "confidence": record.confidence,
+        "source": record.source,
+        "tier_reason": record.tier_reason,
+        "model": record.model,
+        "second_opinion_model": record.second_opinion_model,
+        "prompt_version": record.prompt_version,
+        "truncated": record.truncated,
+        "advisory_modified": record.advisory_modified.isoformat(),
+        "import_roots": list(record.import_roots),
+        "entry_points": list(record.entry_points),
+        "symbols": [
+            {"name": s.qualified_name, "kind": s.kind, "path": s.path}
+            for s in sorted(record.symbols, key=lambda s: s.qualified_name)
+        ],
+        "flagged": flagged,
+        "fix_commits": [{"repo": c.repo, "sha": c.sha} for c in record.fix_commits],
+        "callers": _callers(record, callers),
+    }
+
+
+def _write_json(path: Path, value: object) -> int:
+    text = json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text + "\n", "utf-8")
+    return len(text) + 1
+
+
+def data(database: SymbolDatabase) -> dict[str, Any]:
+    """The release as the site's files hold it: {relative path: JSON value}."""
+    records = database.all_records()
+    callers = database.callers()
+    ledger = database.build_ledger()
+    aliases = database.alias_map()
+    by_vulnerability: dict[str, list[Record]] = {}
+    for record in records:
+        by_vulnerability.setdefault(record.vulnerability, []).append(record)
+    identifiers: dict[str, list[str]] = {}
+    for identifier, vulnerability in aliases.items():
+        identifiers.setdefault(vulnerability, []).append(identifier)
+    vulnerabilities = sorted(set(ledger) | set(by_vulnerability) | set(identifiers))
+
+    shards: dict[str, dict[str, Any]] = {}
+    for vulnerability in vulnerabilities:
+        found = sorted(by_vulnerability.get(vulnerability, []), key=lambda r: r.package)
+        status = ledger[vulnerability].status if vulnerability in ledger else None
+        entry: dict[str, Any] = {
+            "ids": sorted(identifiers.get(vulnerability, [vulnerability])),
+            "status": status,
+            "records": [_record(r, callers.get((r.vulnerability, r.package))) for r in found],
+        }
+        if not found:
+            entry["reason"] = no_data_reason(vulnerability, status) if status else None
+        shards.setdefault(shard(vulnerability), {})[vulnerability] = entry
+
+    packages: dict[str, list[list[Any]]] = {}
+    for record in sorted(records, key=lambda r: (r.package, r.vulnerability)):
+        packages.setdefault(record.package, []).append(
+            [record.vulnerability, shard(record.vulnerability), record.confidence,
+             len(record.symbols), len(record.evidence), len(record.entry_points)]
+        )  # fmt: skip
+    ids = {
+        identifier: [vulnerability, shard(vulnerability)]
+        for vulnerability in vulnerabilities
+        for identifier in identifiers.get(vulnerability, [vulnerability])
+    }
+    with_callers = sum(
+        1 for r in records if (c := callers.get((r.vulnerability, r.package))) and c.status == "ok"
+    )
+    meta = {
+        **{k: database.meta.get(k) for k in ("db_version", "builder", "built_at")},
+        "vulnerabilities": len(vulnerabilities),
+        "records": len(records),
+        "packages": len(packages),
+        "identifiers": len(ids),
+        "symbols": sum(len(r.symbols) for r in records),
+        "with_picks": sum(1 for r in records if r.evidence),
+        "with_callers": with_callers,
+        "confidence": dict(sorted(Counter(r.confidence for r in records).items())),
+        "statuses": dict(sorted(Counter(e.status for e in ledger.values()).items())),
+    }
+    files: dict[str, Any] = {
+        "data/meta.json": meta,
+        "data/ids.json": ids,
+        "data/packages.json": packages,
+    }
+    files.update({f"data/v/{key}.json": value for key, value in sorted(shards.items())})
+    return files
+
+
+def build(root: Path, database: Path, out: Path) -> Mapping[str, int]:
+    """Write the site for ``database`` into ``out`` (emptied first); {path: bytes}."""
+    opened = SymbolDatabase(database)
+    try:
+        files = data(opened)
+    finally:
+        opened.close()
+    if out.exists():
+        shutil.rmtree(out)
+    shutil.copytree(root / PAGE, out, ignore=shutil.ignore_patterns("dist", ".*"))
+    shutil.copyfile(root / LOGO, out / "assets" / LOGO.name)
+    sizes = {path: _write_json(out / path, value) for path, value in files.items()}
+    return sizes

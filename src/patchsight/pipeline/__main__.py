@@ -1943,6 +1943,24 @@ def scorecard_command(
     typer.echo(", ".join(f"{n} {s}" for s, n in sorted(counts.items())) + f" -> {scorecard.PAGE}")
 
 
+@app.command("scan-demo")
+def scan_demo_command(
+    database: Annotated[Path, typer.Option("--db", help="The symbol database to scan with.")],
+    root: Root = Path(),
+) -> None:
+    """Scan the README's example project (docs/demo/) with the installed CLI and write the
+    output as text, as a terminal-window SVG and into the README. Queries OSV."""
+    from patchsight.pipeline import scan_demo
+
+    try:
+        output = scan_demo.scan(root, database)
+    except scan_demo.DemoError as error:
+        typer.echo(f"error: {error}", err=True)
+        raise typer.Exit(2) from None
+    scan_demo.write(root, output)
+    typer.echo(f"{output.splitlines()[0]} -> {scan_demo.TEXT}, {scan_demo.SVG}, README.md")
+
+
 @app.command("panel-report")
 def panel_report_command(
     database: Annotated[Path, typer.Option("--db", help="The symbol database to scan with.")],

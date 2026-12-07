@@ -1,0 +1,10 @@
+# The small project behind the README's example scan (`python -m patchsight.pipeline
+# scan-demo`). The command writes this lockfile out as requirements.txt in a scratch copy, next
+# to app/, and scans it. It is kept here, not as a requirements.txt file, so that dependency
+# bots never read these deliberately vulnerable pins.
+lockfile = """
+PyYAML==5.3.1
+requests==2.31.0
+h11==0.14.0
+flask>=3.0
+"""

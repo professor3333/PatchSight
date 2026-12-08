@@ -2,7 +2,8 @@ name: site
 
 # The explorer on GitHub Pages: the page in site/ and the database release that db-pointer
 # serves, as JSON. Rebuilt after every successful nightly, so it shows the release users
-# download, and whenever the page or its builder changes. No secret is read.
+# download, and whenever the page or its builder changes. A release published by hand needs
+# `gh workflow run site.yml`. No secret is read.
 on:
   workflow_run:
     workflows: [nightly]
@@ -39,9 +40,26 @@ jobs:
         run: uv sync --locked --all-extras
 
       - name: Download the current database
+        # The CLI reads the pointer from raw.githubusercontent.com, which serves a copy up to
+        # five minutes old, and this job can start a minute after the nightly moves it. So read
+        # the pointer from the branch itself and download until the CLI gets that release.
         env:
+          GH_TOKEN: ${{ github.token }}
           PATCHSIGHT_CACHE: ${{ runner.temp }}/patchsight
-        run: uv run patchsight db update
+        run: |
+          want=$(gh api "repos/${GITHUB_REPOSITORY}/contents/latest.json?ref=db-pointer" \
+            -H "Accept: application/vnd.github.raw" --jq .sha256)
+          for attempt in 1 2 3 4 5 6 7 8; do
+            uv run patchsight db update
+            got=$(jq -r .sha256 "$PATCHSIGHT_CACHE/patchsight.sqlite.json")
+            if [ "$got" = "$want" ]; then
+              exit 0
+            fi
+            echo "attempt $attempt: got $got, the pointer names $want; trying again in a minute"
+            sleep 60
+          done
+          echo "the download never matched the pointer on db-pointer" >&2
+          exit 1
 
       - name: Build the site
         env:

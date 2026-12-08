@@ -66,4 +66,7 @@ cat <<NEXT
 Prepared in $work. Nothing is published. Read notes.md and the gate report, then:
   gh release create db-$version $asset --latest=false --title "Symbol database $version" --notes-file $work/notes.md
   and commit $work/latest.json as latest.json on the db-pointer branch.
+After the pointer moves (the nightly does both itself; a release by hand needs them):
+  gh workflow run hf-publish.yml -f tag=db-$version
+  gh workflow run site.yml
 NEXT

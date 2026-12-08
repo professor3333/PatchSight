@@ -33,6 +33,7 @@ from patchsight.pipeline.attribution import ATTRIBUTION
 
 REPO = "professor3333/patchsight"
 GITHUB = "https://github.com/professor3333/PatchSight"
+EXPLORER = "https://professor3333.github.io/PatchSight/"
 
 
 class Published(BaseModel):
@@ -98,6 +99,10 @@ This is version **{summary.db_version}** (tag `{summary.tag}`), the same as the 
 - **{summary.vulnerabilities:,} vulnerabilities, {summary.records:,} records.** \
 {summary.identifiers:,} advisory IDs and aliases point at them.
 - `{summary.asset}`: SHA-256 `{summary.asset_sha256}`.
+
+To look up one advisory or package without downloading anything, use the \
+[explorer]({EXPLORER}): it shows the newest release, each record as `patchsight explain` \
+does, with links to the lines the model cited in the fix commit.
 
 | Records by source and confidence | Records |
 |---|---:|

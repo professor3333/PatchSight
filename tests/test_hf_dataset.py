@@ -54,6 +54,7 @@ def test_the_folder_holds_records_aliases_the_asset_and_a_card(tmp_path: Path) -
     assert "data_files: records.jsonl" in card
     assert f"SHA-256 `{hf_dataset.asset_sha256(asset)}`" in card
     assert "releases/tag/db-2026.11.21.1" in card
+    assert f"[explorer]({hf_dataset.EXPLORER})" in card
     assert ATTRIBUTION in card  # the same credit and change notice as the release notes
     assert (summary.records, summary.vulnerabilities, summary.identifiers) == (2, 2, 3)
     with pytest.raises(ValueError, match=r"not the release db-2026\.11\.22"):

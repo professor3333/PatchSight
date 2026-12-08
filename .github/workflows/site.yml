@@ -29,6 +29,8 @@ jobs:
     if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    outputs:
+      db_version: ${{ steps.build.outputs.db_version }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -62,11 +64,13 @@ jobs:
           exit 1
 
       - name: Build the site
+        id: build
         env:
           PATCHSIGHT_CACHE: ${{ runner.temp }}/patchsight
         run: |
           uv run python -m patchsight.pipeline site-build \
             --db "$PATCHSIGHT_CACHE/patchsight.sqlite" --out site/dist
+          echo "db_version=$(jq -r .db_version site/dist/data/meta.json)" >> "$GITHUB_OUTPUT"
           {
             echo "### Explorer"
             echo
@@ -88,6 +92,47 @@ jobs:
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
+    outputs:
+      page_url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+  verify:
+    # Deploy verification: the live site serves the release just built, whole. GitHub Pages
+    # caches each file for up to ten minutes (a query string does not bypass it), so wait
+    # for the new release rather than fail at once.
+    needs: [build, deploy]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: The live site shows the release just built
+        env:
+          WANT: ${{ needs.build.outputs.db_version }}
+          PAGE: ${{ needs.deploy.outputs.page_url }}
+        run: |
+          site="${PAGE%/}"
+          got=""
+          for attempt in $(seq 1 24); do
+            got=$(curl -fsS "$site/data/meta.json" | jq -r .db_version || true)
+            if [ "$got" = "$WANT" ]; then
+              break
+            fi
+            echo "attempt $attempt: the live site shows ${got:-nothing}, not $WANT; waiting 30 s"
+            sleep 30
+          done
+          if [ "$got" != "$WANT" ]; then
+            echo "the live site never showed database $WANT" >&2
+            exit 1
+          fi
+          if ! curl -fsS "$site/" | grep -q "<title>PatchSight explorer</title>"; then
+            echo "the live page is not the explorer" >&2
+            exit 1
+          fi
+          ids=$(curl -fsS "$site/data/ids.json" | jq length)
+          expected=$(curl -fsS "$site/data/meta.json" | jq .identifiers)
+          if [ "$ids" != "$expected" ]; then
+            echo "the live site serves $ids advisory IDs; its release has $expected" >&2
+            exit 1
+          fi
+          echo "The live site shows database $WANT, with all $ids advisory IDs." >> "$GITHUB_STEP_SUMMARY"

@@ -1,0 +1,632 @@
+# Python gold set, round 2. Follow docs/labelling-guideline.md.
+# Not labelled as the guideline asks: earlier reviews were visible while labelling, and a
+# language model helped read each fix and affected release. The two keys below say so, and
+# the agreement and score reports repeat it. Agreement with round 1 is descriptive only.
+# entry_points_assessed = false marks the 24 entries whose public entry points were not
+# assessed: their empty list means "not assessed", not "none".
+blind = false
+assisted = true
+
+[[label]]
+advisory = "GHSA-9vxf-mcm6-5m42"
+package = "rdiffweb"
+version = "2.4.5"
+symbols = ["rdiffweb.controller.pref_notification:NotificationPref.render_prefs_panel"]
+entry_points = ["rdiffweb.controller.pref_notification.NotificationPref.render_prefs_panel"]
+status = "labelled"
+note = "The notification panel applied preferences without restricting the update to a form submission."
+round = 2
+
+[[label]]
+advisory = "GHSA-7m8f-hgjq-8gc9"
+package = "aiosend"
+version = "3.0.6"
+symbols = ["aiosend.webhook.base:WebhookHandler.feed_update", "aiosend.webhook.aiohttp_manager:AiohttpManager.register_handler", "aiosend.webhook.fastapi_manager:FastAPIManager.register_handler", "aiosend.webhook.flask_manager:FlaskManager.register_handler"]
+entry_points = ["aiosend.webhook.WebhookHandler.feed_update"]
+status = "labelled"
+note = "Each web adapter parsed the body before the handler authenticated it. The handler also constructed an update model before checking the signature."
+round = 2
+
+[[label]]
+advisory = "GHSA-8fp7-jwv2-49x9"
+package = "paddlepaddle"
+version = "2.5.2"
+symbols = []
+entry_points = []
+status = "no_python_symbol"
+note = "Read the 2.5.2 tag on the affected line instead of the 1.8.5 stub. The repeat-count check belongs to the native kernel. The Python wrapper delegates to that kernel."
+round = 2
+
+[[label]]
+advisory = "GHSA-84m7-p3x7-pcfv"
+package = "mcp"
+version = "1.29.1"
+symbols = ["mcp.server.streamable_http_manager:StreamableHTTPSessionManager._handle_stateful_request"]
+entry_points = ["mcp.server.fastmcp.FastMCP.streamable_http_app"]
+status = "labelled"
+note = "Stateful requests could register sessions without a count limit. The default disabled idle expiry, and normal termination could leave a registration behind."
+round = 2
+
+[[label]]
+advisory = "GHSA-hwvq-6gjx-j797"
+package = "notebook"
+version = "5.7.10"
+symbols = []
+entry_points = []
+status = "no_python_symbol"
+note = "The classic notebook rendered untrusted output using a browser-side HTML sanitizer. The Python changes in the linked fix package the replacement JavaScript dependency."
+round = 2
+
+[[label]]
+advisory = "GHSA-h47f-gmjp-m7rr"
+package = "compliance-trestle"
+version = "4.0.3"
+symbols = ["trestle.core.remote.security:URLSecurityValidator"]
+entry_points = []
+entry_points_assessed = false
+status = "labelled"
+note = "The upstream fix corrects address classification in the existing URL validator."
+round = 2
+
+[[label]]
+advisory = "GHSA-8h88-gxp3-j7pg"
+package = "openssl-encrypt"
+version = "1.4.0b8"
+symbols = ["openssl_encrypt.modules.key_bundle:PublicKeyBundle.from_dict", "openssl_encrypt.modules.key_bundle:PublicKeyBundle.to_identity"]
+entry_points = ["openssl_encrypt.modules.key_bundle.PublicKeyBundle.from_dict", "openssl_encrypt.modules.key_bundle.PublicKeyBundle.to_identity"]
+status = "labelled"
+note = "A deserialized bundle could be converted to an identity without verifying its signature. I retained the beta because the preceding 1.3.5 final lacks this module."
+round = 2
+
+[[label]]
+advisory = "GHSA-989c-m532-p2hv"
+package = "salt"
+version = "3007.3"
+symbols = ["salt.master:AESFuncs.pub_ret"]
+entry_points = ["salt.modules.publish.publish", "salt.modules.publish.full_data"]
+status = "labelled"
+note = "The master used a minion-supplied job identifier in a cache-file read without validating its format."
+round = 2
+
+[[label]]
+advisory = "GHSA-vfgx-5q85-58q3"
+package = "openssl-encrypt"
+version = "1.3.5"
+symbols = ["openssl_encrypt.modules.steganography.stego_core:SteganographyUtils.generate_pseudorandom_sequence", "openssl_encrypt.modules.steganography.stego_image:LSBImageStego.hide_data", "openssl_encrypt.modules.steganography.stego_image:LSBImageStego.extract_data", "openssl_encrypt.modules.steganography.stego_flac:FLACSteganography._hide_in_flac_samples", "openssl_encrypt.modules.steganography.stego_flac:FLACSteganography._extract_from_flac_samples", "openssl_encrypt.modules.steganography.stego_mp3:MP3Steganography._hide_in_mp3_frames", "openssl_encrypt.modules.steganography.stego_mp3:MP3Steganography._extract_from_mp3_frames", "openssl_encrypt.modules.steganography.stego_tiff:TIFFSteganography._hide_in_tiff", "openssl_encrypt.modules.steganography.stego_tiff:TIFFSteganography._extract_from_tiff", "openssl_encrypt.modules.steganography.stego_wav:WAVSteganography._hide_in_wav_samples", "openssl_encrypt.modules.steganography.stego_wav:WAVSteganography._extract_from_wav_samples", "openssl_encrypt.modules.steganography.stego_webp:WEBPSteganography._hide_in_lossless_webp", "openssl_encrypt.modules.steganography.stego_webp:WEBPSteganography._extract_from_lossless_webp"]
+entry_points = ["openssl_encrypt.modules.steganography.stego_image.LSBImageStego.hide_data", "openssl_encrypt.modules.steganography.stego_image.LSBImageStego.extract_data"]
+status = "labelled"
+note = "Read the final 1.3.5 release instead of the beta. Its image and audio implementations used general-purpose random generators for position selection under older module names."
+round = 2
+
+[[label]]
+advisory = "GHSA-f26r-j276-ggg4"
+package = "mcp-atlassian"
+version = "0.21.1"
+symbols = ["mcp_atlassian.confluence.attachments:AttachmentsMixin", "mcp_atlassian.jira.attachments:AttachmentsMixin"]
+entry_points = []
+entry_points_assessed = false
+status = "labelled"
+note = "Both attachment implementations were present in this release. The fix tightened the file-access policy for both."
+round = 2
+
+[[label]]
+advisory = "GHSA-jmp3-39vp-fwg8"
+package = "wagtail"
+version = "6.0.5"
+symbols = ["wagtail.search.utils:separate_filters_from_query"]
+entry_points = ["wagtail.search.utils.parse_query_string"]
+status = "labelled"
+note = "Extracting inline search filters could rescan long stretches of query text. I verified the same behavior in 6.1.2."
+round = 2
+
+[[label]]
+advisory = "GHSA-w9h2-px87-74vx"
+package = "vantage6"
+version = "4.1.3"
+symbols = ["vantage6.cli.node.start:cli_node_start"]
+entry_points = []
+entry_points_assessed = false
+status = "labelled"
+note = "Read final 4.1.3 in place of the release candidate. This distribution supplied the node CLI configuration code. The same upstream fix also changed separately distributed node and algorithm tools."
+round = 2
+
+[[label]]
+advisory = "GHSA-xj96-63gp-2gmr"
+package = "pillow"
+version = "12.2.0"
+symbols = ["PIL.ImageFilter:RankFilter.__init__", "PIL.ImageFilter:RankFilter.filter"]
+entry_points = ["PIL.ImageFilter.RankFilter", "PIL.Image.Image.filter"]
+status = "labelled"
+note = "The constructor accepted the filter size unchecked and filter passed the derived margin into native image expansion. The out-of-bounds write itself was in C."
+round = 2
+
+[[label]]
+advisory = "GHSA-6rrm-xxvh-7r87"
+package = "glance"
+version = "2012.2"
+symbols = ["glance.api.v1.images:Controller"]
+entry_points = []
+entry_points_assessed = false
+status = "labelled"
+note = "The v1 controller handled image deletion in the wrong order. Read the affected Folsom 2012.2 tag and checked the changed ordering in 2012.2.1."
+round = 2
+
+[[label]]
+advisory = "GHSA-74xw-82v7-hmrm"
+package = "python-dbusmock"
+version = "0.15"
+symbols = ["dbusmock.mockobject:load_module"]
+entry_points = []
+entry_points_assessed = false
+status = "labelled"
+note = "The public fix changes the existing template module loader. Verified the loader in the 0.15 source distribution."
+round = 2
+
+[[label]]
+advisory = "GHSA-39ph-wr67-j4xq"
+package = "loguru"
+version = "0.5.2"
+symbols = ["loguru._logger:Logger.add", "loguru._better_exceptions:ExceptionFormatter._extract_frames"]
+entry_points = ["loguru.logger.add", "loguru.logger.exception"]
+status = "labelled"
+note = "Exception diagnostics included local values by default. The advisory gives few details and the linked change documents several risks, so the precise intended exposure is uncertain."
+round = 2
+
+[[label]]
+advisory = "PYSEC-2026-4009"
+package = "local-operator"
+version = "0.47.4"
+symbols = ["local_operator.agents:AgentRegistry"]
+entry_points = []
+entry_points_assessed = false
+status = "labelled"
+note = "Verified the profile import implementation in the upstream 0.47.4 tag. The fix adds validation at the registry boundary."
+round = 2
+
+[[label]]
+advisory = "GHSA-542m-9234-8gvf"
+package = "vllm"
+version = "0.31.0"
+symbols = ["vllm.renderers.hf:safe_apply_chat_template", "vllm.renderers.hf:HfRenderer.render_messages_async"]
+entry_points = ["vllm.renderers.hf.HfRenderer.render_messages_async"]
+status = "labelled"
+note = "The asynchronous renderer ran template evaluation in a shared thread pool without a time limit on that work."
+round = 2
+
+[[label]]
+advisory = "GHSA-3vgw-585j-4m45"
+package = "bbot"
+version = "2.8.4"
+symbols = ["bbot.modules.internal.unarchive:unarchive"]
+entry_points = []
+entry_points_assessed = false
+status = "labelled"
+note = "Read final 2.8.4 rather than the release candidate. The fix adds output-path validation to the archive module."
+round = 2
+
+[[label]]
+advisory = "GHSA-2qfp-q593-8484"
+package = "brotli"
+version = "1.1.0"
+symbols = []
+entry_points = []
+status = "no_python_symbol"
+note = "The Brotli Python module re-exported the native streaming decoder. Its output limit was missing in the C extension. Scrapy has a separate fix in its own package."
+round = 2
+
+[[label]]
+advisory = "GHSA-mffc-9gx5-99g3"
+package = "kerberos"
+version = "1.2.5"
+symbols = []
+entry_points = []
+status = "no_python_symbol"
+note = "Password checking and the decision to accept the returned credentials ran in the native extension. The linked change documented the missing server verification."
+round = 2
+
+[[label]]
+advisory = "GHSA-cm54-3vvf-f5p8"
+package = "nova"
+version = "2012.1.1"
+symbols = ["nova.virt.disk.api:inject_data_into_fs"]
+entry_points = []
+entry_points_assessed = false
+status = "labelled"
+note = "Read the Essex maintenance tags. The old disk customization code is present in 2012.1.1 and the upstream correction is present in 2012.1.2."
+round = 2
+
+[[label]]
+advisory = "GHSA-254f-3936-288h"
+package = "pillow"
+version = "12.3.0"
+symbols = ["PIL.PdfParser:PdfParser.get_value", "PIL.PdfParser:PdfParser.linearize_page_tree"]
+entry_points = ["PIL.Image.Image.save"]
+status = "labelled"
+note = "Appending to an existing PDF could recurse without a depth limit while reading nested objects or walking the page tree."
+round = 2
+
+[[label]]
+advisory = "GHSA-cr45-98w9-gwqx"
+package = "archivebox"
+version = "0.7.4"
+symbols = ["archivebox.core.views:SnapshotView"]
+entry_points = []
+entry_points_assessed = false
+status = "labelled"
+note = "Read final 0.7.4 in place of the release candidate. This release served archived files from the snapshot view. The linked fix reorganized that view and separated archived content from the admin origin."
+round = 2
+
+[[label]]
+advisory = "GHSA-923m-gv2p-w5qp"
+package = "django"
+version = "5.2.14"
+symbols = ["django.utils.cache:has_vary_header"]
+entry_points = ["django.utils.cache.has_vary_header", "django.middleware.cache.UpdateCacheMiddleware.process_response"]
+status = "labelled"
+note = "Whitespace around a Vary field name survived normalization and could change a cache decision."
+round = 2
+
+[[label]]
+advisory = "GHSA-c87f-fq5g-63r2"
+package = "django-unicorn"
+version = "0.35.3"
+symbols = ["django_unicorn.components.unicorn_view:UnicornView.get_frontend_context_variables"]
+entry_points = ["django_unicorn.components.unicorn_view.UnicornView.get_frontend_context_variables"]
+status = "labelled"
+note = "The component serialized string attributes into the frontend context without HTML escaping. The fix escapes strings by default."
+round = 2
+
+[[label]]
+advisory = "GHSA-fvw2-2pf7-77vw"
+package = "apache-airflow"
+version = "2.3.0"
+symbols = ["airflow.models.taskinstance:TaskInstance.get_rendered_template_fields"]
+entry_points = ["airflow.www.views.Airflow.rendered_templates"]
+status = "labelled"
+note = "Read the last affected final release instead of the release candidate. When stored rendered fields were missing, the UI could show freshly rendered values without masking secrets."
+round = 2
+
+[[label]]
+advisory = "GHSA-2ww3-72rp-wpp4"
+package = "semantic-kernel"
+version = "1.39.2"
+symbols = []
+entry_points = []
+status = "no_python_symbol"
+note = "The advisory identifies an agent-callable .NET plugin. The Python release had a download method, but it was not exposed as a kernel function there."
+round = 2
+
+[[label]]
+advisory = "GHSA-c39v-8hrw-h448"
+package = "chainlit"
+version = "2.10.0"
+symbols = ["chainlit.socket:restore_existing_session"]
+entry_points = []
+entry_points_assessed = false
+status = "labelled"
+note = "The upstream fix corrects the ownership check when restoring an existing session."
+round = 2
+
+[[label]]
+advisory = "GHSA-mg2x-mggj-6955"
+package = "apache-airflow"
+version = "2.6.0"
+symbols = ["airflow.models.trigger:Trigger.from_object", "airflow.models.trigger:Trigger.__init__"]
+entry_points = ["airflow.models.trigger.Trigger.from_object"]
+status = "labelled"
+note = "Read final 2.6.0 instead of the release candidate. Trigger arguments were persisted as plain JSON. This tag already used task identifiers in the trigger-start log."
+round = 2
+
+[[label]]
+advisory = "GHSA-2hmp-5wqg-f24h"
+package = "plotai"
+version = "0.0.6"
+symbols = ["plotai.code.executor:Executor"]
+entry_points = []
+entry_points_assessed = false
+status = "labelled"
+note = "The fix changed the policy applied to generated plotting code in the existing executor."
+round = 2
+
+[[label]]
+advisory = "GHSA-37cf-r3w2-gjfw"
+package = "django-nopassword"
+version = "4.0.1"
+symbols = ["nopassword.models:LoginCode.create_code_for_user", "nopassword.models:LoginCode.save"]
+entry_points = ["nopassword.forms.LoginForm.save"]
+status = "labelled"
+note = "Login codes were stored in reusable form. Read 4.0.1, the latest affected version I could verify from an sdist or release tag. The 4.0.2 stub has only a wheel and no matching upstream tag."
+round = 2
+
+[[label]]
+advisory = "GHSA-mffc-9gx5-99g3"
+package = "pykerberos"
+version = "1.1.5"
+symbols = []
+entry_points = []
+status = "no_python_symbol"
+note = "The extension obtained credentials in C without verifying the issuing server. The Python file in the linked change documents the native API."
+round = 2
+
+[[label]]
+advisory = "GHSA-fj7x-q9j7-g6q6"
+package = "black"
+version = "24.2.0"
+symbols = ["black.strings:lines_with_leading_tabs_expanded"]
+entry_points = ["black.format_str"]
+status = "labelled"
+note = "Docstring formatting repeatedly scanned leading whitespace during tab expansion."
+round = 2
+
+[[label]]
+advisory = "GHSA-gh7c-cg3x-pmcr"
+package = "pyftpdlib"
+version = "0.1.0"
+symbols = ["pyftpdlib.FTPServer:passive_dtp.__init__"]
+entry_points = ["pyftpdlib.FTPServer.ftp_handler.ftp_PASV"]
+status = "labelled"
+note = "Read the affected 0.1.0 tag. The passive data listener selected ports sequentially. The linked 0.1.1 commit imports the complete release tree."
+round = 2
+
+[[label]]
+advisory = "GHSA-v9w6-9hq9-33ch"
+package = "lightrag-hku"
+version = "1.3.7"
+symbols = ["lightrag.api.routers.document_routes:create_document_routes"]
+entry_points = []
+entry_points_assessed = false
+status = "labelled"
+note = "Recorded the route factory at component granularity. In 1.3.7 the affected upload handler is nested inside that factory."
+round = 2
+
+[[label]]
+advisory = "GHSA-fp7w-m676-w7gc"
+package = "social-auth-core"
+version = "4.9.1"
+symbols = ["social_core.backends.vend:VendOAuth2"]
+entry_points = []
+entry_points_assessed = false
+status = "labelled"
+note = "The fix changes the Vend backend’s rules for associating a provider identity with a local account."
+round = 2
+
+[[label]]
+advisory = "GHSA-cfqr-cjx5-5jcm"
+package = "sqlparse"
+version = "0.5.5"
+symbols = ["sqlparse.filters.reindent:ReindentFilter._get_offset", "sqlparse.filters.reindent:ReindentFilter._flatten_up_to_token"]
+entry_points = ["sqlparse.format"]
+status = "labelled"
+note = "With reindentation enabled, offset calculations repeatedly rebuilt prefixes of the statement."
+round = 2
+
+[[label]]
+advisory = "GHSA-378x-6p4f-8jgm"
+package = "skops"
+version = "0.12.0"
+symbols = ["skops.card._model_card:Card"]
+entry_points = []
+entry_points_assessed = false
+status = "labelled"
+note = "The upstream fix changes the model card’s policy for loading model data."
+round = 2
+
+[[label]]
+advisory = "GHSA-pg36-wpm5-g57p"
+package = "waitress"
+version = "1.3.1"
+symbols = ["waitress.parser:HTTPRequestParser", "waitress.receiver:ChunkedReceiver"]
+entry_points = []
+entry_points_assessed = false
+status = "labelled"
+note = "The fix tightens HTTP message framing in both the request parser and the chunked-body receiver."
+round = 2
+
+[[label]]
+advisory = "GHSA-p5w8-wqhj-9hhf"
+package = "sqlparse"
+version = "0.4.1"
+symbols = ["sqlparse.filters.others:StripCommentsFilter._process"]
+entry_points = ["sqlparse.format"]
+status = "labelled"
+note = "The comment-stripping pass used an expensive regex in its local replacement-token helper. This only affected formatting with comment removal enabled."
+round = 2
+
+[[label]]
+advisory = "GHSA-rv9x-wmw4-44qj"
+package = "pyload-ng"
+version = "0.5.0b3.dev35"
+symbols = ["pyload.webui.app.helpers:is_authenticated"]
+entry_points = ["pyload.webui.app.helpers.login_required"]
+status = "labelled"
+note = "Sessions could remain valid after account deletion. The advisory lists only prereleases, so I retained and read the affected development release."
+round = 2
+
+[[label]]
+advisory = "GHSA-g67g-hvc3-xmvf"
+package = "omero-web"
+version = "5.10.0"
+symbols = ["omeroweb.webclient.views:load_metadata_preview"]
+entry_points = ["omeroweb.webclient.views.load_metadata_preview"]
+status = "labelled"
+note = "Read the affected 5.10.0 final instead of the 5.11.0 candidate. The Python preview view returned an unescaped owner value. Other changes fixed rendering in JavaScript and templates."
+round = 2
+
+[[label]]
+advisory = "GHSA-fqvv-jvhr-g5jc"
+package = "firefighter-incident"
+version = "0.0.53"
+symbols = ["firefighter.raid.serializers:LandbotIssueRequestSerializer", "firefighter.raid.views:CreateJiraBotView"]
+entry_points = []
+entry_points_assessed = false
+status = "labelled"
+note = "The upstream change adds attachment validation to the existing serializer and revises access control on the corresponding view."
+round = 2
+
+[[label]]
+advisory = "GHSA-hhrp-gw25-jr43"
+package = "ray"
+version = "2.55.1"
+symbols = ["ray.data._internal.datasource.webdataset_datasource:WebDatasetDatasource"]
+entry_points = []
+entry_points_assessed = false
+status = "labelled"
+note = "Read the upstream ray-2.55.1 tag. The WebDataset reader used the earlier decoding policy. Changes to other data formats in the same patch are outside this advisory."
+round = 2
+
+[[label]]
+advisory = "GHSA-mg2x-mggj-6955"
+package = "apache-airflow-providers-cncf-kubernetes"
+version = "6.1.0"
+symbols = ["airflow.providers.cncf.kubernetes.operators.pod:KubernetesPodOperator.execute_async", "airflow.providers.cncf.kubernetes.triggers.pod:KubernetesPodTrigger.serialize"]
+entry_points = ["airflow.providers.cncf.kubernetes.operators.pod.KubernetesPodOperator"]
+status = "labelled"
+note = "Read final 6.1.0 instead of the 7.0.0 candidate. Deferrable execution copied the Kubernetes configuration into the trigger’s serialized arguments."
+round = 2
+
+[[label]]
+advisory = "GHSA-3qmc-cj7q-62hv"
+package = "litestar"
+version = "2.21.1"
+symbols = ["litestar.middleware.allowed_hosts:AllowedHostsMiddleware.__call__"]
+entry_points = ["litestar.Litestar"]
+status = "labelled"
+note = "The host allowlist could be evaluated against untrusted proxy information. The affected path runs when the application enables allowed-host checks."
+round = 2
+
+[[label]]
+advisory = "GHSA-7c4h-w765-6pwg"
+package = "suricata-update"
+version = "1.0.0a1"
+symbols = ["suricata.update.sources:Index", "suricata.update.sources:get_enabled_sources"]
+entry_points = []
+entry_points_assessed = false
+status = "labelled"
+note = "The source index and enabled-source reader used the old YAML loader. OSV lists no affected final release, so I retained the alpha I inspected."
+round = 2
+
+[[label]]
+advisory = "GHSA-m84c-4c34-28gf"
+package = "llama-index-core"
+version = "0.12.40"
+symbols = ["llama_index.core.workflow.context_serializers:JsonPickleSerializer"]
+entry_points = []
+entry_points_assessed = false
+status = "labelled"
+note = "The affected serializer exists in 0.12.40. The linked change clarifies its trust requirements in documentation."
+round = 2
+
+[[label]]
+advisory = "GHSA-jqmf-mx4f-hfr6"
+package = "vibe-trading-ai"
+version = "0.1.6"
+symbols = ["agent.src.tools:build_registry", "agent.src.tools:build_filtered_registry"]
+entry_points = []
+entry_points_assessed = false
+status = "labelled"
+note = "These registry builders governed the default tool set in the affected distribution. This is partial attribution for an advisory that covers several distinct tool implementations."
+round = 2
+
+[[label]]
+advisory = "GHSA-9mwf-mw74-9cv5"
+package = "apache-airflow-providers-apache-hive"
+version = "5.1.2"
+symbols = ["airflow.providers.apache.hive.hooks.hive:HiveCliHook"]
+entry_points = []
+entry_points_assessed = false
+status = "labelled"
+note = "Read the affected final 5.1.2 release in place of the candidate. The public fix adds validation during Hive CLI configuration."
+round = 2
+
+[[label]]
+advisory = "GHSA-7mpr-5m44-h73r"
+package = "markdownify"
+version = "0.14.0"
+symbols = ["markdownify:MarkdownConverter.__getattr__", "markdownify:MarkdownConverter.convert_hn"]
+entry_points = ["markdownify.markdownify", "markdownify.MarkdownConverter.convert"]
+status = "labelled"
+note = "Dynamic heading dispatch accepted levels outside the HTML heading range. The renderer used that level as the size of its output prefix."
+round = 2
+
+[[label]]
+advisory = "GHSA-rxff-vr5r-8cj5"
+package = "streamlit"
+version = "1.36.0"
+symbols = ["streamlit.web.server.app_static_file_handler:AppStaticFileHandler"]
+entry_points = []
+entry_points_assessed = false
+status = "labelled"
+note = "The upstream fix corrects path containment in the static-file handler on Windows."
+round = 2
+
+[[label]]
+advisory = "GHSA-cvcq-gmc3-q6m8"
+package = "apache-airflow"
+version = "1.10.12"
+symbols = ["airflow.utils.cli:_build_metrics"]
+entry_points = ["airflow.bin.cli.create_user", "airflow.bin.cli.connections"]
+status = "labelled"
+note = "Read the final release before 1.10.13. CLI audit metadata retained password arguments during user or connection creation."
+round = 2
+
+[[label]]
+advisory = "GHSA-x8c6-gj59-6rx8"
+package = "libp2p"
+version = "0.2.2"
+symbols = ["libp2p.crypto.rsa:RSAPublicKey.from_bytes", "libp2p.crypto.rsa:RSAPublicKey.__init__"]
+entry_points = ["libp2p.crypto.serialization.deserialize_public_key"]
+status = "labelled"
+note = "The RSA public-key decoder accepted keys beyond the supported size, leaving later signature verification with unbounded work relative to the intended limit."
+round = 2
+
+[[label]]
+advisory = "GHSA-2cp2-2r3c-7p7r"
+package = "hydra-core"
+version = "1.3.3"
+symbols = ["hydra._internal.instantiate._instantiate2:_resolve_target"]
+entry_points = []
+entry_points_assessed = false
+status = "labelled"
+note = "The fix adds policy checks at target resolution in the existing instantiate implementation."
+round = 2
+
+[[label]]
+advisory = "GHSA-j36m-hv43-7w7m"
+package = "keystone"
+version = "9.3.0"
+symbols = ["keystone.assignment.core:Manager"]
+entry_points = []
+entry_points_assessed = false
+status = "labelled"
+note = "Read the affected 9.3.0 tag. The public backports correct role attribution in the assignment manager."
+round = 2
+
+[[label]]
+advisory = "GHSA-hfgr-h3vc-p6c2"
+package = "dockerspawner"
+version = "12.1.0"
+symbols = ["dockerspawner.dockerspawner:DockerSpawner.check_allowed"]
+entry_points = ["dockerspawner.DockerSpawner.start"]
+status = "labelled"
+note = "Under the default empty image list, the spawner accepted a user-selected image instead of restricting the choice to its configured image."
+round = 2
+
+[[label]]
+advisory = "GHSA-cwqr-hh33-gh44"
+package = "filelock"
+version = "4.2.0"
+symbols = ["filelock._read_write:ReadWriteLock._configure_and_begin", "filelock._read_write:_connect"]
+entry_points = ["filelock.ReadWriteLock.acquire_read", "filelock.ReadWriteLock.acquire_write"]
+status = "labelled"
+note = "The SQLite lock opened an existing database and loaded its schema during acquisition. The lock wait timeout did not bound that work."
+round = 2
+
+[[label]]
+advisory = "GHSA-g2jx-37x6-6438"
+package = "arcade-mcp-server"
+version = "1.8.0"
+symbols = ["arcade_mcp_server.settings:ArcadeSettings", "arcade_mcp_server.worker:create_arcade_mcp"]
+entry_points = ["arcade_mcp_server.worker.create_arcade_mcp"]
+status = "labelled"
+note = "The HTTP worker accepted a shared default credential when deployment-specific authentication settings were absent."
+round = 2

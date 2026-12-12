@@ -49,3 +49,15 @@ This checks every file against the database and stores the overrides in it. It r
 and writes nothing, if any file has a problem: an unknown ID or key, an `add` with no record
 to add to, a name outside the package's import names, a second file for the same record, or
 no reason or reviewer. The release gate fails if an override no longer applies.
+
+## From a report to an override
+
+Most overrides start as a [wrong symbol data](https://github.com/professor3333/PatchSight/issues/new?template=wrong_symbols.yml)
+report, often drafted by `patchsight report <advisory-id>`.
+
+1. **Check the claim** against the fix commit and an affected release, not against the
+   database or a model's answer.
+2. **Write the file** from the report's correction field. Add `reason`, `reviewed_by`,
+   `reviewed_on` and `issue` (the report's number).
+3. **Run `overrides`** on a copy of the current release to see that the file applies, then
+   open a pull request that closes the report. The next nightly release carries it.

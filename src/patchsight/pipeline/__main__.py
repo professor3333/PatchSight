@@ -2722,13 +2722,17 @@ def overrides_command(
         typer.echo(f"{len(problems)} problems in {directory}; nothing written", err=True)
         raise typer.Exit(code=1)
     corrections = {(o.vulnerability, o.package): o for o in resolved}
+    modes = Counter(o.mode for o in resolved)
+    summary = f"{len(resolved)} overrides ({modes['replace']} replace, {modes['add']} add)"
+    if before == corrections:
+        typer.echo(f"{summary}; unchanged, nothing written")
+        return
     effective = db.effective(records, corrections)
     kept = callers_step.carried(stored, effective)
     meta.pop("schema_version", None)  # db.write sets it
     meta.pop("callers", None)
     if kept:
         meta["callers"] = callers_step.summary(effective, kept)
-    modes = Counter(o.mode for o in resolved)
     meta.pop("overrides", None)
     if resolved:
         meta["overrides"] = json.dumps(dict(sorted(modes.items())))
@@ -2736,11 +2740,7 @@ def overrides_command(
     db.write(staged, records, aliases, meta, builds=builds, import_names=names, callers=kept,
              overrides=resolved)  # fmt: skip
     staged.replace(target)
-    same = before == corrections
-    typer.echo(
-        f"{len(resolved)} overrides ({modes['replace']} replace, {modes['add']} add)"
-        + ("; unchanged" if same else f"; the database had {len(before)} before")
-    )
+    typer.echo(f"{summary}; the database had {len(before)} before")
 
 
 @app.command("overrides-changed")

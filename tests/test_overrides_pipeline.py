@@ -159,6 +159,24 @@ def test_the_command_stores_them_and_keeps_callers_of_the_overridden_record(
         database.close()
 
 
+def test_no_change_writes_nothing(tmp_path: Path) -> None:
+    path = _database(tmp_path)
+    before = path.read_bytes()
+    runner = CliRunner()
+    result = runner.invoke(app, ["overrides", "current.sqlite", "--root", str(tmp_path)])
+    assert result.exit_code == 0, result.output
+    assert "0 overrides (0 replace, 0 add); unchanged, nothing written" in result.output
+    assert path.read_bytes() == before
+    _files(tmp_path, yaml=ADD)
+    assert (
+        runner.invoke(app, ["overrides", "current.sqlite", "--root", str(tmp_path)]).exit_code == 0
+    )
+    stored = path.read_bytes()
+    again = runner.invoke(app, ["overrides", "current.sqlite", "--root", str(tmp_path)])
+    assert "1 overrides (0 replace, 1 add); unchanged, nothing written" in again.output
+    assert path.read_bytes() == stored
+
+
 def test_a_problem_writes_nothing(tmp_path: Path) -> None:
     _files(tmp_path, yaml=ADD.replace("yaml.full_load", "ruamel.load"))
     path = _database(tmp_path)

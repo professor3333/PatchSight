@@ -64,6 +64,7 @@ Each record carries: vulnerability ID and aliases, package (PEP 503 name) and it
 - **Third-party source code.** Only names, paths, line ranges and commit SHAs.
 - **Affected version ranges.** Version matching is left to OSV at scan time.
 - **Line ranges for fallback symbols.** Only model-picked symbols record the hunks they rest on.
+- **Upstream symbol data.** The two PyPI advisories that already name their symbols upstream (PYSEC-2026-4009 and PYSEC-2026-4010) are built from their fix commits like the rest. They are gold-set items, and only a reviewed override can bring their data in ([ADR 0024](adr/0024-upstream-symbol-data-stays-out-of-records.md)).
 
 ## Evaluation
 

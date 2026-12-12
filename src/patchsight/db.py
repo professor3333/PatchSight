@@ -16,13 +16,18 @@ rationale and cited hunk locations; ``builds`` is the ledger of every vulnerabil
 considered, with its input hash, for incremental updates. Readers that predate them never
 query them, so they keep working; this reader treats a database without them as having no
 such data. Evidence holds commit SHAs, paths and line ranges only, never code (rule 13).
+
+Manual overrides (design rule 10, ADR 0021) sit in their own ``overrides`` table, created only
+in a database that has one, and are applied over a record wherever it is read
+(``apply_override``, ``SymbolDatabase.effective_record``). The stored record stays as the
+pipeline built it, so changing or removing an override takes effect with the next release.
 """
 
 import hashlib
 import json
 import sqlite3
 from collections.abc import Iterable
-from datetime import datetime
+from datetime import UTC, date, datetime, time
 from pathlib import Path
 from typing import Any, Literal
 
@@ -126,6 +131,25 @@ CREATE TABLE callers_collisions (
     package TEXT NOT NULL,
     name TEXT NOT NULL,
     PRIMARY KEY (vulnerability, package, name)
+);
+"""
+
+
+# Created only in a database that has overrides (ADR 0021).
+_OVERRIDES_SCHEMA = """
+CREATE TABLE overrides (
+    vulnerability TEXT NOT NULL,
+    package TEXT NOT NULL,
+    mode TEXT NOT NULL CHECK (mode IN ('replace', 'add')),
+    symbols TEXT NOT NULL,
+    entry_points TEXT NOT NULL,
+    import_roots TEXT NOT NULL,
+    reason TEXT NOT NULL,
+    reviewed_by TEXT NOT NULL,
+    reviewed_on TEXT NOT NULL,
+    issue INTEGER,
+    file_sha256 TEXT NOT NULL,
+    PRIMARY KEY (vulnerability, package)
 );
 """
 
@@ -257,6 +281,94 @@ class Record(BaseModel):
     evidence: tuple[SymbolEvidence, ...] = ()
 
 
+class Override(BaseModel):
+    """A person's correction of one record's symbol data (design rule 10, ADR 0021), from a
+    file in ``overrides/`` that was reviewed in a pull request.
+
+    * ``replace`` gives the complete symbol data: the record's symbols and entry points
+      become exactly these, and a vulnerability without a record gets one.
+    * ``add`` adds symbols and entry points to an existing record, so it can only raise an
+      alert.
+
+    Either way the result is low confidence: an override never makes a record high
+    (ADR 0008), so it can mark an alert CALLED but never IMPORTED, NOT CALLED."""
+
+    model_config = ConfigDict(frozen=True)
+
+    vulnerability: str  # the database's key for the vulnerability
+    package: str  # PEP 503
+    mode: Literal["replace", "add"]
+    symbols: tuple[str, ...]  # module:Qualified.name, as the gold set and fixtures write them
+    entry_points: tuple[str, ...]
+    import_roots: tuple[str, ...]  # used when the override creates the record
+    reason: str
+    reviewed_by: str
+    reviewed_on: date
+    issue: int | None = None  # the report it answers, if any
+    file_sha256: str  # the override file it was read from
+
+    @property
+    def note(self) -> str:
+        """The tier reason an overridden record carries."""
+        issue = f", #{self.issue}" if self.issue is not None else ""
+        return (
+            f"override ({self.mode}): {self.reason} (reviewed by {self.reviewed_by} on "
+            f"{self.reviewed_on.isoformat()}{issue})"
+        )
+
+
+def override_symbol(written: str) -> Symbol:
+    """A symbol written ``module:Qualified.name``. Its path in the package is not recorded."""
+    module, _, name = written.partition(":")
+    return Symbol(qualified_name=f"{module}.{name}", module=module, name=name, kind="override",
+                  path="")  # fmt: skip
+
+
+def apply_override(record: Record | None, override: Override) -> Record:
+    """The record as the scanner and ``explain`` see it once ``override`` is applied."""
+    named = [override_symbol(s) for s in override.symbols]
+    if record is None:
+        if override.mode != "replace":
+            raise ValueError(f"{override.vulnerability}/{override.package}: no record to add to")
+        at = datetime.combine(override.reviewed_on, time(), tzinfo=UTC)
+        return Record(
+            vulnerability=override.vulnerability, package=override.package, confidence="low",
+            source="override", import_roots=override.import_roots,
+            entry_points=tuple(dict.fromkeys(override.entry_points)),
+            symbols=tuple(sorted(named, key=lambda s: s.qualified_name)), fix_commits=(),
+            model=None, prompt_version=None, input_hash=f"override:{override.file_sha256}",
+            advisory_modified=at, truncated=False, extracted_at=at, tier_reason=override.note,
+        )  # fmt: skip
+    known = {s.qualified_name: s for s in record.symbols}
+    if override.mode == "replace":
+        # Names the record already holds keep their path and kind; the model's evidence is
+        # kept only for them, and nothing claims the model chose the set.
+        symbols = [known.get(s.qualified_name, s) for s in named]
+        entry_points = tuple(dict.fromkeys(override.entry_points))
+        update: dict[str, Any] = {
+            "model": None,
+            "prompt_version": None,
+            "second_opinion_model": None,
+            "tier_reason": override.note,
+        }
+    else:
+        symbols = [*record.symbols, *(s for s in named if s.qualified_name not in known)]
+        entry_points = tuple(dict.fromkeys([*record.entry_points, *override.entry_points]))
+        before = f"; {record.tier_reason}" if record.tier_reason else ""
+        update = {"tier_reason": override.note + before}
+    kept = {s.qualified_name for s in symbols}
+    return record.model_copy(
+        update={
+            **update,
+            "confidence": "low",
+            "source": "override",
+            "symbols": tuple(sorted(symbols, key=lambda s: s.qualified_name)),
+            "entry_points": entry_points,
+            "evidence": tuple(e for e in record.evidence if e.qualified_name in kept),
+        }
+    )
+
+
 def symbols_digest(record: Record) -> str:
     """Names the record symbols and entry points stored callers were computed for
     (``Callers``): the closure follows the symbols, the collisions the entry points too.
@@ -275,6 +387,7 @@ def write(
     builds: Iterable[BuildEntry] = (),
     import_names: Iterable[ImportNames] = (),
     callers: Iterable[Callers] = (),
+    overrides: Iterable[Override] = (),
 ) -> int:
     """Write a fresh database file. Returns the number of records written."""
     if path.exists():
@@ -318,6 +431,16 @@ def write(
                 "INSERT INTO callers_collisions VALUES (?, ?, ?)",
                 [(c.vulnerability, c.package, name) for name in c.collisions],
             )
+        corrections = sorted(overrides, key=lambda o: (o.vulnerability, o.package))
+        if corrections:
+            connection.executescript(_OVERRIDES_SCHEMA)
+            connection.executemany(
+                "INSERT INTO overrides VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                [(o.vulnerability, o.package, o.mode, json.dumps(list(o.symbols)),
+                  json.dumps(list(o.entry_points)), json.dumps(list(o.import_roots)), o.reason,
+                  o.reviewed_by, o.reviewed_on.isoformat(), o.issue, o.file_sha256)
+                 for o in corrections],
+            )  # fmt: skip
         for record in records:
             count += 1
             connection.execute(
@@ -412,6 +535,7 @@ class SymbolDatabase:
         self._has_callers = {
             "callers", "callers_source", "callers_names", "callers_collisions"
         } <= tables  # fmt: skip
+        self._has_overrides = "overrides" in tables
 
     def close(self) -> None:
         self._connection.close()
@@ -544,6 +668,58 @@ class SymbolDatabase:
             ((str(n), str(t)) for n, t in names),
             (str(n) for (n,) in collisions),
         )
+
+    _OVERRIDES = (
+        "SELECT vulnerability, package, mode, symbols, entry_points, import_roots, reason, "
+        "reviewed_by, reviewed_on, issue, file_sha256 FROM overrides"
+    )
+
+    @staticmethod
+    def _override(row: tuple[Any, ...]) -> Override:
+        return Override(
+            vulnerability=row[0], package=row[1], mode=row[2], symbols=tuple(json.loads(row[3])),
+            entry_points=tuple(json.loads(row[4])), import_roots=tuple(json.loads(row[5])),
+            reason=row[6], reviewed_by=row[7], reviewed_on=date.fromisoformat(row[8]),
+            issue=row[9], file_sha256=row[10],
+        )  # fmt: skip
+
+    def overrides(self) -> dict[tuple[str, str], Override]:
+        """Every override, by (vulnerability, package); empty for a database without any."""
+        if not self._has_overrides:
+            return {}
+        rows = self._connection.execute(f"{self._OVERRIDES} ORDER BY 1, 2")
+        return {(r[0], r[1]): self._override(r) for r in rows}
+
+    def override_for(self, vulnerability: str, package: str) -> Override | None:
+        if not self._has_overrides:
+            return None
+        row = self._connection.execute(
+            f"{self._OVERRIDES} WHERE vulnerability = ? AND package = ?", (vulnerability, package)
+        ).fetchone()
+        return self._override(row) if row else None
+
+    def effective_record(self, vulnerability: str, package: str) -> Record | None:
+        """The record as a scan uses it: the stored record with its override applied, or the
+        record an override creates. ``record`` gives the stored record alone, as the
+        pipeline built it."""
+        record = self.record(vulnerability, package)
+        override = self.override_for(vulnerability, package)
+        if override is None or (record is None and override.mode != "replace"):
+            return record
+        return apply_override(record, override)
+
+    def effective_records_for(self, vulnerability: str) -> list[Record]:
+        """The vulnerability's records as a scan uses them, one per package."""
+        packages = {r.package for r in self.records_for(vulnerability)}
+        packages |= {p for (v, p) in self.overrides() if v == vulnerability}
+        found = (self.effective_record(vulnerability, p) for p in sorted(packages))
+        return [r for r in found if r is not None]
+
+    def effective_records(self) -> list[Record]:
+        """Every record as a scan uses it, ordered by vulnerability and package."""
+        keys = {(r.vulnerability, r.package) for r in self.all_records()} | set(self.overrides())
+        found = (self.effective_record(v, p) for v, p in sorted(keys))
+        return [r for r in found if r is not None]
 
     def build_status(self, vulnerability: str) -> str | None:
         """Why the builder made a vulnerability's records, or none: its ledger status."""

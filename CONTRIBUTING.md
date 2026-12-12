@@ -8,8 +8,10 @@ Thanks for helping. Bug reports, wrong symbol data and pull requests are all wel
   [bug report form](https://github.com/professor3333/PatchSight/issues/new?template=bug_report.yml).
 - **Wrong or missing symbols for an advisory:** use the
   [wrong symbol data form](https://github.com/professor3333/PatchSight/issues/new?template=wrong_symbols.yml).
-  Paste the output of `patchsight explain <advisory-id>`; confirmed corrections become test
-  cases and database overrides.
+  Paste the output of `patchsight explain <advisory-id>` (or run `patchsight report
+  <advisory-id>`, which drafts the issue for you). A confirmed correction becomes a reviewed
+  file in [`overrides/`](overrides/README.md), which every later release applies over the
+  model's answer, and a candidate for the gold set.
 - **A security problem:** report it privately, as described in [SECURITY.md](SECURITY.md).
 
 ## Development setup

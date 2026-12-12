@@ -378,3 +378,42 @@ def test_the_committed_agreement_report_renders_from_the_committed_rounds() -> N
     )  # fmt: skip
     assert gold.render_agreement(result) == report.read_text()
     assert result.model_dump_json(indent=2) + "\n" == report.with_suffix(".json").read_text()
+
+
+def test_published_records_are_scored_as_built_never_with_overrides(tmp_path: Path) -> None:
+    from datetime import UTC, datetime
+
+    from patchsight import db
+
+    now = datetime(2026, 12, 12, tzinfo=UTC)
+    record = db.Record(
+        vulnerability="PYSEC-2026-4009", package="pkg", confidence="low", source="fallback",
+        import_roots=("pkg",), entry_points=("pkg.api.load",),
+        symbols=(db.Symbol(qualified_name="pkg.core.parse", module="pkg.core", name="parse",
+                           kind="function", path="pkg/core.py"),),
+        fix_commits=(db.FixCommitRef(repo="o/pkg", sha="a" * 40),), model=None,
+        prompt_version=None, input_hash="h", advisory_modified=now, truncated=False,
+        extracted_at=now,
+    )  # fmt: skip
+
+    def override(vulnerability: str, mode: str) -> db.Override:
+        return db.Override.model_validate({
+            "vulnerability": vulnerability, "package": "pkg", "mode": mode,
+            "symbols": ("pkg.core:Parser.feed",), "entry_points": (), "import_roots": ("pkg",),
+            "reason": "the upstream advisory names it", "reviewed_by": "o",
+            "reviewed_on": "2026-12-12", "file_sha256": "f" * 64,
+        })  # fmt: skip
+
+    path = tmp_path / "db.sqlite"
+    db.write(path, [record], {"PYSEC-2026-4009": "PYSEC-2026-4009",
+                              "PYSEC-2026-4010": "PYSEC-2026-4010"}, {"db_version": "x"},
+             overrides=[override("PYSEC-2026-4009", "add"),
+                        override("PYSEC-2026-4010", "replace")])  # fmt: skip
+    database = db.SymbolDatabase(path)
+    try:
+        assert len(database.effective_records()) == 2  # what a scan sees
+        assert gold.published_symbols(database) == {
+            "PYSEC-2026-4009/pkg": {"pkg.core.parse", "pkg.api.load"}  # as built, nothing added
+        }
+    finally:
+        database.close()

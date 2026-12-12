@@ -25,6 +25,7 @@ from typing import Literal
 from packaging.version import InvalidVersion, Version
 from pydantic import BaseModel, ConfigDict, field_validator
 
+from patchsight.db import SymbolDatabase
 from patchsight.eval.metrics import Interval, SetScores, jaccard, score
 from patchsight.eval.safety import SafetyScores, safety
 from patchsight.pipeline.ingest.aliases import AliasGroup
@@ -480,6 +481,17 @@ class GoldScores(BaseModel):
     system: str
     strict: SetScores  # exact names, as the database writes them
     lenient: SafetyScores  # names matched on a dotted boundary (module layouts differ)
+
+
+def published_symbols(database: SymbolDatabase) -> dict[str, set[str]]:
+    """Each record's symbols and entry points, keyed ``vulnerability/package``, as the
+    pipeline built them. Manual overrides never count (ADR 0024): a person's correction may
+    rest on the very labels being scored, so the score measures the pipeline alone."""
+    return {
+        f"{r.vulnerability}/{r.package}": {s.qualified_name for s in r.symbols}
+        | set(r.entry_points)
+        for r in database.all_records()
+    }
 
 
 def score_against(

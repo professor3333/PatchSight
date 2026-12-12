@@ -3500,11 +3500,11 @@ def gold_eval_command(
         for key, run in llm_records.load(root / source).items():
             for package in run.packages:
                 extractor[f"{key}/{package}"] = {s.qualified_name for s in run.vulnerable_symbols}
-    published: dict[str, set[str]] = {}
-    for record in db.SymbolDatabase(database).all_records():
-        published[f"{record.vulnerability}/{record.package}"] = {
-            s.qualified_name for s in record.symbols
-        } | set(record.entry_points)
+    opened = db.SymbolDatabase(root / database)
+    try:
+        published = gold.published_symbols(opened)
+    finally:
+        opened.close()
     scores = gold.score_against(final, {"Extractor alone": extractor,
                                         "Published records": published})  # fmt: skip
     labelled = sum(label.status == "labelled" for label in final)

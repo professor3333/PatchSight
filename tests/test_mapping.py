@@ -129,6 +129,40 @@ def test_new_file_maps_only_the_post_side() -> None:
     new = b"def created():\n    return 1\n"
     mapping = map_hunks("m.py", "python", None, new, diff_hunks(None, new.decode()))
     assert [(c.name, c.sides) for c in mapping.changed] == [("created", ("post",))]
+    assert (mapping.known_names, mapping.vulnerable_names) == (("created",), ())
+
+
+def test_vulnerable_names_are_the_definitions_before_the_fix() -> None:
+    # "touched" gains a line only (post side alone) but exists before the fix; "Handler" and
+    # its method are new; "View.dispatch" is a method the fix adds to an existing class.
+    old = b"def touched():\n    return 1\n\nclass View(Base):\n    x = 1\n"
+    new = (
+        b"def touched():\n    check()\n    return 1\n\nclass View(Base):\n    x = 1\n\n"
+        b"    def dispatch(self):\n        check()\n\n"
+        b"class Handler:\n    def get(self):\n        return touched()\n\n"
+        b"def fresh():\n    return 2\n"
+    )
+    mapping = map_hunks("m.py", "python", old, new, diff_hunks(old.decode(), new.decode()))
+    assert ("touched", ("post",)) in {(c.name, c.sides) for c in mapping.changed}
+    every = ("Handler", "Handler.get", "View", "View.dispatch", "fresh", "touched")
+    assert mapping.known_names == every
+    assert mapping.vulnerable_names == ("View", "touched")
+    # Rule 5 (#193): new functions and classes are not entry points at the vulnerable
+    # version; a method added to an existing class may override an inherited name (rule 3).
+    assert mapping.entry_point_names(vulnerable_side=False) == every
+    assert mapping.entry_point_names(vulnerable_side=True) == ("View", "View.dispatch", "touched")
+
+
+def test_a_method_added_to_an_existing_go_type_may_be_an_entry_point() -> None:
+    # Go has no definition for the type itself; its other methods show it existed.
+    old = b"package p\n\nfunc (p *Pool) Add() {}\n"
+    new = (
+        b"package p\n\nfunc (p *Pool) Add() { check() }\n\nfunc (p *Pool) Report() {}\n\n"
+        b"func (c *Cache) Get() {}\n\nfunc Validate() {}\n"
+    )
+    mapping = map_hunks("p.go", "go", old, new, diff_hunks(old.decode(), new.decode()))
+    assert mapping.vulnerable_names == ("Pool.Add",)
+    assert mapping.entry_point_names(vulnerable_side=True) == ("Pool.Add", "Pool.Report")
 
 
 def test_syntax_errors_are_flagged_not_fatal() -> None:

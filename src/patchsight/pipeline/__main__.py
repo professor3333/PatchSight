@@ -3152,6 +3152,12 @@ def pypi_extract_command(
         return
     make_client = cache_only_client if cache_only else client_for
     llm, model_id = make_client(llm_config, role, root / cache / "llm", counter)
+    # Entry points checked against an affected release need its files (the callers cache).
+    fetcher = None
+    if llm_config.validation.entry_point_definitions == "affected_release":
+        from patchsight.pipeline.callers import DistFetcher
+
+        fetcher = DistFetcher(root / cache / "http" / "dists", offline=offline)
     try:
         with _run_trace(
             root, f"pypi-extract-{role}{suffix}", "pypi-extract", llm, role=role, model=model_id,
@@ -3163,7 +3169,7 @@ def pypi_extract_command(
                 groups, by_id, github, pypi, llm, llm_config, role, template, counter,
                 progress=lambda done, total: typer.echo(f"extracted {done}/{total}", err=True),
                 deadline=None if max_minutes is None else started + 60 * max_minutes,
-                keep_order=priority,
+                keep_order=priority, fetcher=fetcher,
             )  # fmt: skip
             end.update(
                 outcome="complete" if summary.complete else "time budget",
@@ -3179,6 +3185,8 @@ def pypi_extract_command(
     finally:
         github.close()
         pypi.close()
+        if fetcher is not None:
+            fetcher.close()
     target = root / out
     target.parent.mkdir(parents=True, exist_ok=True)
     stem = f"{target.name}-{role}{suffix}"
@@ -3550,7 +3558,9 @@ def regression_freeze_command(
     from patchsight.pipeline.benchmarks import pypi_regression as regression
     from patchsight.pipeline.benchmarks.extraction import candidate_inputs
     from patchsight.pipeline.benchmarks.replay import _Recorder
+    from patchsight.pipeline.callers import DistFetcher
     from patchsight.pipeline.extract.extractor import extract_attempts
+    from patchsight.pipeline.release_names import release_names
 
     outcomes = {k: v for source in sources for k, v in llm_records.load(root / source).items()}
     if keep_cases:
@@ -3570,13 +3580,21 @@ def regression_freeze_command(
     counter = HfTokenizer(llm_config.tokenizer, root / cache / "tokenizer")
     github = GitHubClient(root / cache / "http" / "github", offline=True)
     pypi = PyPIClient(root / cache / "http" / "pypi", offline=True)
+    fetcher = DistFetcher(root / cache / "http" / "dists", offline=True)
     frozen_at = manifest.file(DUMP).retrieved_at
     cases = []
     try:
         for key, stratum in chosen:
             group, run = by_key[key], outcomes[key]
             fixes = build_db.fix_mappings(group, by_id, github, pypi)
-            inputs, known = candidate_inputs(fixes.mappings, pypi_extract.PYTHON_KINDS)
+            side = llm_config.validation.entry_point_definitions
+            release = None
+            if side == "affected_release":
+                advisories = [by_id[i] for i in group.advisory_ids]
+                release = release_names(advisories, fixes.packages, pypi, fetcher)
+            inputs, known = candidate_inputs(
+                fixes.mappings, pypi_extract.PYTHON_KINDS, side, release
+            )
             recorder = _Recorder(root / cache / "llm", counter)
             # The attempts the live loop makes, answered from the cache: the prompt, and the
             # second one with fewer candidates when the first got no valid answer.
@@ -3593,7 +3611,7 @@ def regression_freeze_command(
             for answer in recorder.answers:
                 with contextlib.suppress(json.JSONDecodeError, AttributeError, TypeError):
                     proposed |= set(json.loads(answer or "{}").get("public_entry_points") or ())
-            paths = pypi_extract.defining_paths(fixes.mappings)
+            paths = pypi_extract.defining_paths(fixes.mappings, side, release)
             in_prompt = {(c.path, c.name) for p, _ in attempts for c in p.candidates}
             # Only names a proposal can resolve to matter: those it matches exactly or, with
             # dotted entry points on, on a dotted boundary. Keeping every such name keeps the
@@ -3631,6 +3649,7 @@ def regression_freeze_command(
     finally:
         github.close()
         pypi.close()
+        fetcher.close()
     strata = Counter(c.stratum for c in cases)
     regression_set = regression.RegressionSet(
         name=regression.NAME, model=model.model, prompt_version=template.version,

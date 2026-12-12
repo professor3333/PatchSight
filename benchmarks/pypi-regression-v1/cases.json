@@ -2,7 +2,7 @@
  "name": "pypi-regression-v1",
  "model": "ggml-org/Qwen3.8-27B-GGUF@c1869413:Q4_K_M",
  "prompt_version": "extract-v1",
- "source": "data/interim/pypi-extract-cap-retry-promotion-kaggle_extractor-shard1of4.jsonl, data/interim/pypi-extract-cap-retry-promotion-kaggle_extractor-shard2of4.jsonl, data/interim/pypi-extract-cap-retry-promotion-kaggle_extractor-shard3of4.jsonl",
+ "source": "data/interim/pypi-extract-affected-release-promotion-kaggle_extractor-shard1of4.jsonl, data/interim/pypi-extract-affected-release-promotion-kaggle_extractor-shard2of4.jsonl, data/interim/pypi-extract-affected-release-promotion-kaggle_extractor-shard3of4.jsonl",
  "seed": 20261120,
  "strata": {
   "dead_letter": 5,
@@ -1686,10 +1686,6 @@
     "Request.get_json": [
      "flask/wrappers.py"
     ],
-    "detect_encoding": [
-     "flask/json.py",
-     "flask/json/__init__.py"
-    ],
     "loads": [
      "flask/json.py",
      "flask/json/__init__.py"
@@ -2888,9 +2884,6 @@
     ],
     "_HTTPMove.__call__": [
      "src/webob/exc.py"
-    ],
-    "urljoin": [
-     "src/webob/util.py"
     ]
    },
    "kinds": [
@@ -7145,9 +7138,6 @@
     ],
     "_to_pil": [
      "vllm/transformers_utils/processors/kimi_k25_vision_fused.py"
-    ],
-    "open_image": [
-     "vllm/multimodal/image.py"
     ]
    },
    "kinds": [
@@ -7536,17 +7526,7 @@
     ]
    },
    "known_names": [],
-   "definitions": {
-    "SsrfPinningAdapter": [
-     "src/mcp_atlassian/utils/ssrf_adapter.py"
-    ],
-    "_PinnedHTTPSConnection": [
-     "src/mcp_atlassian/utils/ssrf_adapter.py"
-    ],
-    "mount_ssrf_pinning": [
-     "src/mcp_atlassian/utils/ssrf_adapter.py"
-    ]
-   },
+   "definitions": {},
    "kinds": [
     [
      "src/mcp_atlassian/utils/ssrf_adapter.py",
@@ -11405,9 +11385,6 @@
    "definitions": {
     "read_records": [
      "scripts/playground/replay_request_dump.py"
-    ],
-    "safe_pickle_load": [
-     "python/sglang/srt/utils/common.py"
     ]
    },
    "kinds": [
@@ -17294,7 +17271,10 @@
    ],
    "definitions": {
     "Agent": [
-     "src/upsonic/client/level_two/agent.py"
+     "src/upsonic/__init__.py",
+     "src/upsonic/client/level_two/agent.py",
+     "src/upsonic/client/team/team.py",
+     "src/upsonic/server/level_two/agent.py"
     ],
     "EditTool": [
      "src/upsonic/server/level_utilized/cu/edit.py"
@@ -20861,7 +20841,10 @@
      "upsonic.client.level_two.agent.Agent"
     ],
     "entry_points": [
-     "upsonic.client.level_two.agent.Agent"
+     "upsonic.Agent",
+     "upsonic.client.level_two.agent.Agent",
+     "upsonic.client.team.team.Agent",
+     "upsonic.server.level_two.agent.Agent"
     ],
     "evidence": [
      {
@@ -21387,7 +21370,10 @@
        "upsonic.utils.printing.call_retry"
       ],
       "entry_points": [
-       "upsonic.client.level_two.agent.Agent"
+       "upsonic.Agent",
+       "upsonic.client.level_two.agent.Agent",
+       "upsonic.client.team.team.Agent",
+       "upsonic.server.level_two.agent.Agent"
       ],
       "evidence": [
        "upsonic.client.level_two.agent.Agent"

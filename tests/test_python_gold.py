@@ -359,3 +359,18 @@ def test_only_the_declared_entries_must_be_finished_or_are_compared() -> None:
     final, unresolved = gold.final_labels(labels, later, scope=chosen)
     assert (len(final), unresolved) == (gold.DECLARED, [])
     assert "| ✓ |" in gold.worksheet(sample)
+
+
+def test_the_committed_agreement_report_renders_from_the_committed_rounds() -> None:
+    root = Path(__file__).resolve().parents[1]
+    report = root / "docs" / "reports" / f"{gold.NAME}-agreement.md"
+    if not report.exists():
+        pytest.skip("no agreement report yet")
+    sample = gold.Sample.model_validate_json((root / gold.SAMPLE).read_text())
+    rounds = {n: root / gold.DIRECTORY / f"round{n}.toml" for n in (1, 2)}
+    result = gold.agreement(
+        gold.load_labels(rounds[1]), gold.load_labels(rounds[2]), scope=gold.declared(sample),
+        notes=gold.caveats({n: gold.load_conditions(p) for n, p in rounds.items()}),
+    )  # fmt: skip
+    assert gold.render_agreement(result) == report.read_text()
+    assert result.model_dump_json(indent=2) + "\n" == report.with_suffix(".json").read_text()

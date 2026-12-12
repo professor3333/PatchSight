@@ -58,6 +58,13 @@ jobs:
         id: changes
         run: |
           changed=$(uv run python -c "from pathlib import Path; from patchsight.pipeline import update_db as u; r = u.UpdateReport.model_validate_json(Path('data/build/nightly-update.json').read_text()); print(str(u.changed(r)).lower())")
+          # A reviewed override added, edited or removed is a change too (ADR 0021).
+          overrides=$(uv run python -m patchsight.pipeline overrides-changed \
+            "$RUNNER_TEMP/previous/patchsight.sqlite")
+          echo "overrides changed: $overrides"
+          if [ "$overrides" = true ]; then
+            changed=true
+          fi
           echo "changed=$changed" >> "$GITHUB_OUTPUT"
           echo "changed: $changed"
 
@@ -115,6 +122,12 @@ jobs:
         run: >
           uv run python -m patchsight.pipeline import-names data/build/nightly.sqlite
           --previous "$RUNNER_TEMP/previous/patchsight.sqlite"
+
+      - name: Apply the reviewed overrides
+        # ADR 0021: overrides/ into the database's own table, which every reader applies over
+        # the records; the records stay as built. Before the callers, which follow them.
+        if: steps.changes.outputs.changed == 'true' || steps.merge.outputs.picks == 'true'
+        run: uv run python -m patchsight.pipeline overrides data/build/nightly.sqlite
 
       - name: Callers of new and changed records
         # ADR 0017: update-db, merge-llm and import-names keep the callers of every record

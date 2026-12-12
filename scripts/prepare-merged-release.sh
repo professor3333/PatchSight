@@ -8,7 +8,8 @@
 #
 # Steps: download the current release as users get it (SHA-256 checked); merge-llm into a
 # new version; import-names again, because a merge writes the records without that table
-# (the wheel cache answers, so no network is needed); callers, which the merge keeps for
+# (the wheel cache answers, so no network is needed); the reviewed overrides in overrides/
+# (ADR 0021), which the merge carries but which may have changed; callers, which the merge keeps for
 # every record whose symbols and entry points did not change and computes here for the rest
 # (ADR 0017); the release gate against the current release; package-db; release-notes with
 # the merge and gate reports.
@@ -45,6 +46,9 @@ candidate="$work/patchsight-$version.sqlite"
 
 echo "== Import names"
 "${pipeline[@]}" import-names "$candidate" --root "$root"
+
+echo "== Manual overrides"
+"${pipeline[@]}" overrides "$candidate" --root "$root"
 
 echo "== Callers"
 "${pipeline[@]}" callers "$candidate" --jobs 4 --root "$root"

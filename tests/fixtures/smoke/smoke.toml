@@ -1,0 +1,14 @@
+# The end-to-end smoke check (scripts/smoke_scan.py). The script writes this lockfile out as
+# requirements.txt in a scratch copy of project/, so dependency bots never read the
+# deliberately vulnerable pin.
+lockfile = """
+PyYAML==5.3.1
+"""
+
+# What the scan of project/ with the tiny database must say about CVE-2020-14343.
+[expected]
+advisory = "GHSA-8q59-q68h-6hv4"
+verdict = "CALLED"
+evidence = "app/config.py:8"
+matched = "yaml.full_load"
+path_ends = "yaml.constructor.FullConstructor"

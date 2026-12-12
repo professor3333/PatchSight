@@ -1,0 +1,238 @@
+{
+ "_comment": "One record of PatchSight's symbol database db-2026.12.11, with its callers. Built by scripts/smoke_scan.py into a tiny database. See README.md for the attribution.",
+ "meta": {
+  "db_version": "smoke-2026.12.11",
+  "builder": "smoke",
+  "built_at": "2026-12-11T19:31:41+00:00"
+ },
+ "aliases": {
+  "CVE-2020-14343": "GHSA-8q59-q68h-6hv4",
+  "GHSA-8q59-q68h-6hv4": "GHSA-8q59-q68h-6hv4",
+  "PYSEC-2021-142": "GHSA-8q59-q68h-6hv4"
+ },
+ "builds": [
+  {
+   "vulnerability": "GHSA-8q59-q68h-6hv4",
+   "input_hash": "ef99c4b4f1f45143035e705c6f30f196a64e94cb40058e7c355deb30d366d7fb",
+   "status": "module_level_references"
+  }
+ ],
+ "import_names": [
+  {
+   "package": "pyyaml",
+   "names": [
+    "_yaml",
+    "yaml"
+   ],
+   "source": "pyyaml-6.0.3-cp313-cp313-win32.whl, PyYAML-3.12-cp35-cp35m-win32.whl"
+  }
+ ],
+ "records": [
+  {
+   "vulnerability": "GHSA-8q59-q68h-6hv4",
+   "package": "pyyaml",
+   "confidence": "low",
+   "source": "fallback",
+   "import_roots": [
+    "_yaml",
+    "yaml"
+   ],
+   "entry_points": [],
+   "symbols": [
+    {
+     "qualified_name": "yaml.constructor.FullConstructor",
+     "module": "yaml.constructor",
+     "name": "FullConstructor",
+     "kind": "class",
+     "path": "lib/yaml/constructor.py"
+    },
+    {
+     "qualified_name": "yaml.constructor.FullConstructor.construct_python_module",
+     "module": "yaml.constructor",
+     "name": "FullConstructor.construct_python_module",
+     "kind": "method",
+     "path": "lib/yaml/constructor.py"
+    },
+    {
+     "qualified_name": "yaml.constructor.FullConstructor.construct_python_object",
+     "module": "yaml.constructor",
+     "name": "FullConstructor.construct_python_object",
+     "kind": "method",
+     "path": "lib/yaml/constructor.py"
+    },
+    {
+     "qualified_name": "yaml.constructor.FullConstructor.construct_python_object_new",
+     "module": "yaml.constructor",
+     "name": "FullConstructor.construct_python_object_new",
+     "kind": "method",
+     "path": "lib/yaml/constructor.py"
+    },
+    {
+     "qualified_name": "yaml.constructor.UnsafeConstructor",
+     "module": "yaml.constructor",
+     "name": "UnsafeConstructor",
+     "kind": "class",
+     "path": "lib/yaml/constructor.py"
+    }
+   ],
+   "fix_commits": [
+    {
+     "repo": "yaml/pyyaml",
+     "sha": "a001f2782501ad2d24986959f0239a354675f9dc"
+    }
+   ],
+   "model": null,
+   "prompt_version": null,
+   "input_hash": "ef99c4b4f1f45143035e705c6f30f196a64e94cb40058e7c355deb30d366d7fb",
+   "advisory_modified": "2026-02-04T03:33:10.792778Z",
+   "truncated": false,
+   "extracted_at": "2026-11-19T11:31:58.584636Z",
+   "second_opinion_model": null,
+   "tier_reason": null,
+   "evidence": []
+  }
+ ],
+ "callers": [
+  {
+   "vulnerability": "GHSA-8q59-q68h-6hv4",
+   "package": "pyyaml",
+   "symbols_digest": "4527c184badedfc0169aa44900dd09ff7d21dc08fc78e3c6519598f78953355c",
+   "version": "5.3.1",
+   "filename": "PyYAML-5.3.1-cp35-cp35m-win32.whl",
+   "sha256": "4f4b913ca1a7319b33cfb1369e91e50354d6f07a135f3b901aca02aa95940bd2",
+   "status": "ok",
+   "seeds": 5,
+   "seeds_found": 5,
+   "graph_revision": 5,
+   "callers": [
+    [
+     "yaml.YAMLObject",
+     "yaml.loader.FullLoader"
+    ],
+    [
+     "yaml.compose",
+     "yaml.loader.Loader"
+    ],
+    [
+     "yaml.compose_all",
+     "yaml.loader.Loader"
+    ],
+    [
+     "yaml.constructor.Constructor",
+     "yaml.constructor.UnsafeConstructor"
+    ],
+    [
+     "yaml.constructor.UnsafeConstructor.find_python_module",
+     "yaml.constructor.UnsafeConstructor"
+    ],
+    [
+     "yaml.constructor.UnsafeConstructor.find_python_name",
+     "yaml.constructor.UnsafeConstructor"
+    ],
+    [
+     "yaml.constructor.UnsafeConstructor.make_python_instance",
+     "yaml.constructor.UnsafeConstructor"
+    ],
+    [
+     "yaml.constructor.UnsafeConstructor.set_python_instance_state",
+     "yaml.constructor.UnsafeConstructor"
+    ],
+    [
+     "yaml.cyaml.CFullLoader",
+     "yaml.constructor.FullConstructor"
+    ],
+    [
+     "yaml.cyaml.CLoader",
+     "yaml.constructor.Constructor"
+    ],
+    [
+     "yaml.cyaml.CUnsafeLoader",
+     "yaml.constructor.UnsafeConstructor"
+    ],
+    [
+     "yaml.full_load",
+     "yaml.loader.FullLoader"
+    ],
+    [
+     "yaml.full_load_all",
+     "yaml.loader.FullLoader"
+    ],
+    [
+     "yaml.load",
+     "yaml.loader.FullLoader"
+    ],
+    [
+     "yaml.load_all",
+     "yaml.loader.FullLoader"
+    ],
+    [
+     "yaml.loader.FullLoader",
+     "yaml.constructor.FullConstructor"
+    ],
+    [
+     "yaml.loader.Loader",
+     "yaml.constructor.Constructor"
+    ],
+    [
+     "yaml.loader.UnsafeLoader",
+     "yaml.constructor.Constructor"
+    ],
+    [
+     "yaml.parse",
+     "yaml.loader.Loader"
+    ],
+    [
+     "yaml.scan",
+     "yaml.loader.Loader"
+    ],
+    [
+     "yaml.unsafe_load",
+     "yaml.loader.UnsafeLoader"
+    ],
+    [
+     "yaml.unsafe_load_all",
+     "yaml.loader.UnsafeLoader"
+    ]
+   ],
+   "names": [
+    [
+     "yaml.CFullLoader",
+     "yaml.cyaml.CFullLoader"
+    ],
+    [
+     "yaml.CLoader",
+     "yaml.cyaml.CLoader"
+    ],
+    [
+     "yaml.CUnsafeLoader",
+     "yaml.cyaml.CUnsafeLoader"
+    ],
+    [
+     "yaml.Constructor",
+     "yaml.constructor.Constructor"
+    ],
+    [
+     "yaml.FullConstructor",
+     "yaml.constructor.FullConstructor"
+    ],
+    [
+     "yaml.FullLoader",
+     "yaml.loader.FullLoader"
+    ],
+    [
+     "yaml.Loader",
+     "yaml.loader.Loader"
+    ],
+    [
+     "yaml.UnsafeConstructor",
+     "yaml.constructor.UnsafeConstructor"
+    ],
+    [
+     "yaml.UnsafeLoader",
+     "yaml.loader.UnsafeLoader"
+    ]
+   ],
+   "collisions": []
+  }
+ ]
+}

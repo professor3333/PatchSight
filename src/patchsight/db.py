@@ -26,7 +26,7 @@ pipeline built it, so changing or removing an override takes effect with the nex
 import hashlib
 import json
 import sqlite3
-from collections.abc import Iterable
+from collections.abc import Iterable, Mapping
 from datetime import UTC, date, datetime, time
 from pathlib import Path
 from typing import Any, Literal
@@ -367,6 +367,23 @@ def apply_override(record: Record | None, override: Override) -> Record:
             "evidence": tuple(e for e in record.evidence if e.qualified_name in kept),
         }
     )
+
+
+def effective(
+    records: Iterable[Record], overrides: Mapping[tuple[str, str], Override]
+) -> list[Record]:
+    """Records as a scan uses them, ordered by vulnerability and package: each with its
+    override applied, plus the records ``replace`` overrides create. An ``add`` override
+    without a record changes nothing."""
+    stored = {(r.vulnerability, r.package): r for r in records}
+    seen = []
+    for key in sorted(set(stored) | set(overrides)):
+        record, override = stored.get(key), overrides.get(key)
+        if override is not None and (record is not None or override.mode == "replace"):
+            seen.append(apply_override(record, override))
+        elif record is not None:
+            seen.append(record)
+    return seen
 
 
 def symbols_digest(record: Record) -> str:
@@ -717,9 +734,7 @@ class SymbolDatabase:
 
     def effective_records(self) -> list[Record]:
         """Every record as a scan uses it, ordered by vulnerability and package."""
-        keys = {(r.vulnerability, r.package) for r in self.all_records()} | set(self.overrides())
-        found = (self.effective_record(v, p) for v, p in sorted(keys))
-        return [r for r in found if r is not None]
+        return effective(self.all_records(), self.overrides())
 
     def build_status(self, vulnerability: str) -> str | None:
         """Why the builder made a vulnerability's records, or none: its ledger status."""

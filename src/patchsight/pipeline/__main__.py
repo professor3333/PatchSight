@@ -2362,6 +2362,7 @@ def update_db_command(
     prior = db.SymbolDatabase(root / previous)
     prior_meta = dict(prior.meta)
     prior_callers = prior.callers()
+    prior_overrides = prior.overrides()
     github = GitHubClient(root / cache / "github", token=token, wait_for_rate_limit=3900)
     pypi = PyPIClient(root / cache / "pypi")
     try:
@@ -2398,13 +2399,14 @@ def update_db_command(
         "code_commit": commit,
         "updated_from": prior_meta.get("db_version", "?"),
     }
-    kept = callers_step.carried(prior_callers, records)
+    # Callers were computed for each record as overridden (ADR 0021), so compare with that.
+    kept = callers_step.carried(prior_callers, db.effective(records, prior_overrides))
     if kept:
         meta["callers"] = callers_step.summary(records, kept)
     target = root / out
     db.write(
         target.with_name(target.name + ".sqlite"), records, aliases, meta, builds=builds,
-        callers=kept,
+        callers=kept, overrides=prior_overrides.values(),
     )  # fmt: skip
     target.with_name(target.name + "-update.json").write_text(
         report.model_dump_json(indent=2) + "\n", "utf-8"
@@ -2440,7 +2442,7 @@ def merge_llm_command(
     try:
         records, aliases = source.all_records(), source.alias_map()
         builds, meta = list(source.build_ledger().values()), dict(source.meta)
-        stored = source.callers()
+        stored, corrections = source.callers(), source.overrides()
     finally:
         source.close()
     if not builds:
@@ -2476,14 +2478,14 @@ def merge_llm_command(
         }
     )
     meta.pop("schema_version", None)  # db.write sets it
-    kept = callers_step.carried(stored, merged)
+    kept = callers_step.carried(stored, db.effective(merged, corrections))
     meta.pop("callers", None)
     if kept:
         meta["callers"] = callers_step.summary(merged, kept)
     target = root / out
     db.write(
         target.with_name(target.name + ".sqlite"), merged, aliases, meta, builds=builds,
-        callers=kept,
+        callers=kept, overrides=corrections.values(),
     )  # fmt: skip
     target.with_name(target.name + "-merge.json").write_text(
         report.model_dump_json(indent=2) + "\n", "utf-8"
@@ -2560,7 +2562,7 @@ def import_names_command(
     try:
         records, aliases = source.all_records(), source.alias_map()
         builds, meta = list(source.build_ledger().values()), dict(source.meta)
-        stored = source.callers()
+        stored, corrections = source.callers(), source.overrides()
     finally:
         source.close()
     earlier: dict[str, db.ImportNames] = {}
@@ -2582,12 +2584,13 @@ def import_names_command(
         {"packages": report.packages, "with_names": report.packages - len(report.without_names)}
     )
     # A relabelled record has other symbol names, so its callers go with them.
-    kept = callers_step.carried(stored, relabelled)
+    kept = callers_step.carried(stored, db.effective(relabelled, corrections))
     meta.pop("callers", None)
     if kept:
         meta["callers"] = callers_step.summary(relabelled, kept)
     staged = target.with_name(target.name + ".tmp")
-    db.write(staged, relabelled, aliases, meta, builds=builds, import_names=names, callers=kept)
+    db.write(staged, relabelled, aliases, meta, builds=builds, import_names=names, callers=kept,
+             overrides=corrections.values())  # fmt: skip
     staged.replace(target)
     target.with_name(target.stem + "-import-names.json").write_text(
         report.model_dump_json(indent=2) + "\n", "utf-8"
@@ -2634,8 +2637,11 @@ def callers_command(
         records, aliases = source.all_records(), source.alias_map()
         builds, meta = list(source.build_ledger().values()), dict(source.meta)
         names, existing = list(source.import_names().values()), source.callers()
+        corrections = source.overrides()
     finally:
         source.close()
+    # Callers follow each record as a scan sees it, with its override applied (ADR 0021).
+    effective = db.effective(records, corrections)
     reuse = dict(existing)
     if previous is not None:
         prior = db.SymbolDatabase(root / previous)
@@ -2644,7 +2650,7 @@ def callers_command(
         finally:
             prior.close()
     wanted = {i.strip() for i in ids.split(",") if i.strip()} if ids else None
-    chosen = [r for r in records if wanted is None or r.vulnerability in wanted]
+    chosen = [r for r in effective if wanted is None or r.vulnerability in wanted]
     _, dump = _load_verified(root)
     by_id, groups, _ = _fix_groups(dump)
     by_key = {g.key: g for g in groups}
@@ -2668,9 +2674,10 @@ def callers_command(
     kept = [existing[k] for k in sorted(existing) if k not in done]
     meta.pop("schema_version", None)  # db.write sets it
     stored = [*computed, *kept]
-    meta["callers"] = callers.summary(records, stored)
+    meta["callers"] = callers.summary(effective, stored)
     staged = target.with_name(target.name + ".tmp")
-    db.write(staged, records, aliases, meta, builds=builds, import_names=names, callers=stored)
+    db.write(staged, records, aliases, meta, builds=builds, import_names=names, callers=stored,
+             overrides=corrections.values())  # fmt: skip
     staged.replace(target)
     target.with_name(target.stem + "-callers.json").write_text(
         report.model_dump_json(indent=2) + "\n", "utf-8"
@@ -2683,6 +2690,77 @@ def callers_command(
         f"{report.downloads} downloaded ({report.downloaded_bytes:,} bytes), {report.seconds} s"
         + (f"; {report.deferred} records wait for a later run" if report.deferred else "")
     )
+
+
+@app.command("overrides")
+def overrides_command(
+    database: Annotated[Path, typer.Argument(help="The database to annotate, in place.")],
+    root: Root = Path(),
+    directory: Annotated[Path, typer.Option("--dir", help="The reviewed override files.")] = Path(
+        "overrides"
+    ),
+) -> None:
+    """Store the reviewed overrides (ADR 0021) in the database, in place: every reader then
+    applies them over the records, which stay as built. Run after import-names and before
+    callers. Exits 1, writing nothing, if any file has a problem."""
+    from patchsight.pipeline import overrides as overrides_step
+
+    target = root / database
+    source = db.SymbolDatabase(target)
+    try:
+        records, aliases = source.all_records(), source.alias_map()
+        builds, meta = list(source.build_ledger().values()), dict(source.meta)
+        names, stored, before = list(source.import_names().values()), source.callers(), (
+            source.overrides()
+        )  # fmt: skip
+        resolved, problems = overrides_step.resolve(root / directory, source)
+    finally:
+        source.close()
+    for problem in problems:
+        typer.echo(f"  {problem}", err=True)
+    if problems:
+        typer.echo(f"{len(problems)} problems in {directory}; nothing written", err=True)
+        raise typer.Exit(code=1)
+    corrections = {(o.vulnerability, o.package): o for o in resolved}
+    effective = db.effective(records, corrections)
+    kept = callers_step.carried(stored, effective)
+    meta.pop("schema_version", None)  # db.write sets it
+    meta.pop("callers", None)
+    if kept:
+        meta["callers"] = callers_step.summary(effective, kept)
+    modes = Counter(o.mode for o in resolved)
+    meta.pop("overrides", None)
+    if resolved:
+        meta["overrides"] = json.dumps(dict(sorted(modes.items())))
+    staged = target.with_name(target.name + ".tmp")
+    db.write(staged, records, aliases, meta, builds=builds, import_names=names, callers=kept,
+             overrides=resolved)  # fmt: skip
+    staged.replace(target)
+    same = before == corrections
+    typer.echo(
+        f"{len(resolved)} overrides ({modes['replace']} replace, {modes['add']} add)"
+        + ("; unchanged" if same else f"; the database had {len(before)} before")
+    )
+
+
+@app.command("overrides-changed")
+def overrides_changed_command(
+    previous: Annotated[Path, typer.Argument(help="The release to compare with.")],
+    root: Root = Path(),
+    directory: Annotated[Path, typer.Option("--dir", help="The reviewed override files.")] = Path(
+        "overrides"
+    ),
+) -> None:
+    """Print true if the override files differ from those the release stores, else false:
+    the nightly publishes a release for a changed override even on a night OSV is quiet."""
+    from patchsight.pipeline import overrides as overrides_step
+
+    release = db.SymbolDatabase(root / previous)
+    try:
+        stored = release.overrides().values()
+    finally:
+        release.close()
+    typer.echo(str(overrides_step.changed(root / directory, stored)).lower())
 
 
 @app.command("db-diff")

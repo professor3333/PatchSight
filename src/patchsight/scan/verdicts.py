@@ -77,6 +77,9 @@ def no_data_reason(advisory: str, status: str | None) -> str:
     return f"no symbol data: {NO_DATA.get(status, status.replace('_', ' '))}"
 
 
+# The verdicts in the order the proposal defines them, for evaluation reports' tables: fixed,
+# so committed reports render byte for byte whatever order the scan reports use.
+VERDICTS: tuple[Verdict, ...] = ("CALLED", "IMPORTED_NOT_CALLED", "NOT_IMPORTED", "UNKNOWN")
 DISPLAY_ORDER: tuple[Verdict, ...] = ("CALLED", "IMPORTED_NOT_CALLED", "NOT_IMPORTED", "UNKNOWN")
 
 

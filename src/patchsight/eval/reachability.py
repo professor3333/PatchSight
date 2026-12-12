@@ -33,7 +33,7 @@ from pydantic import BaseModel, ConfigDict, computed_field
 from patchsight.db import Callers, FixCommitRef, Record, Symbol, SymbolDatabase
 from patchsight.names import canonical_package_name
 from patchsight.scan.ast_scanner import scan
-from patchsight.scan.verdicts import DISPLAY_ORDER, Verdict, decide
+from patchsight.scan.verdicts import VERDICTS, Verdict, decide
 
 FIXTURES = Path("tests/fixtures/reachability")
 MANIFEST = "cases.toml"
@@ -208,12 +208,12 @@ def run_database(fixtures: Fixtures, directory: Path, database: Path) -> Fixture
 def _confusion(outcomes: Iterable[Outcome]) -> list[str]:
     counts = Counter((o.calls, o.verdict) for o in outcomes)
     lines = [
-        "| Program | " + " | ".join(f"`{v}`" for v in DISPLAY_ORDER) + " |",
-        "|---|" + "---:|" * len(DISPLAY_ORDER),
+        "| Program | " + " | ".join(f"`{v}`" for v in VERDICTS) + " |",
+        "|---|" + "---:|" * len(VERDICTS),
     ]
     for calls, label in ((True, "calls the vulnerable code"), (False, "does not")):
         cells = []
-        for verdict in DISPLAY_ORDER:
+        for verdict in VERDICTS:
             n = counts[(calls, verdict)]
             bold = calls and verdict in SUPPRESSING and n
             cells.append(f"**{n}**" if bold else str(n))

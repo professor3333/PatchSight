@@ -28,7 +28,7 @@ from pydantic import BaseModel, ConfigDict
 from patchsight.scan import ast_scanner
 from patchsight.scan.ast_scanner import TEMPLATE_SUFFIXES
 from patchsight.scan.run import run_scan
-from patchsight.scan.verdicts import DISPLAY_ORDER
+from patchsight.scan.verdicts import VERDICTS
 
 PANEL = Path("benchmarks/panel-v1.toml")
 SPARSE = (
@@ -152,7 +152,7 @@ def measure(repo: Repo, path: Path, database: Path, runs: int) -> RepoResult:
         python_files=usage.files,
         alerts=len(alerts),
         with_data=sum(1 for a in alerts if a.confidence is not None),
-        verdicts={v: verdicts[v] for v in DISPLAY_ORDER},
+        verdicts={v: verdicts[v] for v in VERDICTS},
         unknown_reasons=dict(
             Counter(unknown_reason(a.reason) for a in alerts if a.verdict == "UNKNOWN")
         ),
@@ -240,7 +240,7 @@ def render_markdown(report: PanelReport) -> str:
         "",
         "| Verdict | Alerts |",
         "|---|---:|",
-        *(f"| `{v}` | {totals[v]:,} |" for v in DISPLAY_ORDER),
+        *(f"| `{v}` | {totals[v]:,} |" for v in VERDICTS),
         "",
         "### Why alerts are `UNKNOWN`",
         "",
@@ -260,15 +260,15 @@ def render_markdown(report: PanelReport) -> str:
         "## Every repository",
         "",
         "| Repository | Lockfile | Dependencies | Alerts | With data | "
-        + " | ".join(f"`{v}`" for v in DISPLAY_ORDER)
+        + " | ".join(f"`{v}`" for v in VERDICTS)
         + " | Scan (median) | Code only |",
-        "|---|---|---:|---:|---:|" + "---:|" * len(DISPLAY_ORDER) + "---:|---:|",
+        "|---|---|---:|---:|---:|" + "---:|" * len(VERDICTS) + "---:|---:|",
     ]
     for r in report.results:
         lines.append(
             f"| {r.name} (`{r.commit[:8]}`) | `{r.lockfile}` | {r.dependencies} | {r.alerts} | "
             f"{r.with_data} | "
-            + " | ".join(str(r.verdicts[v]) for v in DISPLAY_ORDER)
+            + " | ".join(str(r.verdicts[v]) for v in VERDICTS)
             + f" | {statistics.median(r.seconds):.2f} s | {r.code_scan_seconds:.2f} s |"
         )
     lines += [

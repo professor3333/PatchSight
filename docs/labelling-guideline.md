@@ -46,6 +46,8 @@ note = "Only reached when strict=False."
 round = 1                              # 1, or 2 for the repeat a week later
 ```
 
+If you did not assess an entry's public entry points, add `entry_points_assessed = false` and leave `entry_points` empty. The empty list then means "not assessed", not "none", and `gold-check` refuses a list marked unassessed.
+
 ## Working through the set
 
 The sample is frozen in `annotations/python-gold-v1/sample.json`: 120 advisories, seed 20261120, the two with upstream symbol data and a draw from the 3,505 whose fixes change Python definitions. [`worksheet.md`](../annotations/python-gold-v1/worksheet.md) links each advisory and its fixes.
@@ -66,3 +68,11 @@ Each round's file goes in through its own pull request. Once a round is complete
 - **Choose the advisories before labelling,** by a recorded random seed, and keep them out of every prompt and few-shot example.
 - **A label joins the gold set only after review,** through a pull request (design rule 9).
 - **Self-agreement is reported per advisory,** comparing the two rounds as the exact-match share and the mean Jaccard overlap of the symbol sets, with a bootstrap interval. Disagreements are resolved in a third pass, and the resolution is recorded.
+- **A round labelled any other way says so.** If a round was not blind, or a language model helped read the fixes, its file sets `blind = false` or `assisted = true` above the first entry. `gold-check` prints the caveats, the agreement report calls itself descriptive rather than self-agreement, and the score report lists them above the scores.
+
+## How `python-gold-v1` was labelled
+
+- **Round 1** was labelled on 2026-11-21, by the rules above.
+- **Round 2** was labelled on 2026-12-09, and not by the rules above. Earlier reviews were visible while labelling, and a language model helped read each fix and affected release. Its file says so (`blind = false`, `assisted = true`), and 24 of its entries mark their entry points as not assessed.
+- **Agreement is therefore descriptive only:** exact match 41.7% (95% interval 29.0% to 55.0%), mean Jaccard overlap 0.514, over 60 entries ([report](reports/python-gold-v1-agreement.md)). It is not a measure of how repeatable one annotator's labels are.
+- **Round 3** resolves the 35 disagreements. Scores come after it, with the same caveats.

@@ -147,6 +147,8 @@ The scan makes two kinds of network call: the OSV query, and the database downlo
 | No vector database ([ADR 0003](adr/0003-no-vector-database.md)) | BM25 only, in `extract/prompt.py` |
 | Two model families for high confidence ([ADR 0005](adr/0005-two-model-families.md)) | `eval/confidence.py` |
 | Determinism | temperature 0, fixed seeds, deterministic BM25 ties, cached responses |
+| Rank alerts; never hide one ([ADR 0022](adr/0022-unknown-ranks-second.md)) | `verdicts.order` (CALLED, UNKNOWN, then the verdicts that say "not called"); every report counts every alert, and a pull-request comment over GitHub's limit says how many rows it left out (`tests/test_sarif.py`, `tests/test_markdown_report.py`) |
+| Manual overrides beat model output ([ADR 0021](adr/0021-manual-overrides.md)) | `SymbolDatabase.effective_record`, the one place every reader applies them; `pipeline/overrides.py` refuses a file it cannot apply; the gate's `overrides` check; an override is always low confidence, so it can raise an alert but never say "not called" (`tests/test_overrides.py`) |
 | VEX only after a person approves it ([ADR 0019](adr/0019-openvex-only-for-approved-statements.md)) | `vex.py`: no statement without `approved_by` and `approved_on`, none for a CALLED alert, all or nothing |
 
 Measured results, including the ones that lost, are in [`experiments.md`](experiments.md) and [`reports/`](reports/). The model and the data are described in the [model card](model_card.md) and the [dataset card](dataset_card.md).

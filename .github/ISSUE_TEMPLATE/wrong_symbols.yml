@@ -5,7 +5,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thanks: corrections like this become test cases and database overrides. Low-confidence data can raise an alert but never hide one, so this is a data-quality report, not a security issue.
+        Thanks: a confirmed correction becomes a reviewed [override](https://github.com/professor3333/PatchSight/blob/main/overrides/README.md), which every later release applies over the model's answer, and a test case. Low-confidence data can raise an alert but never hide one, so this is a data-quality report, not a security issue.
   - type: input
     id: advisory
     attributes:
@@ -40,3 +40,19 @@ body:
       description: Which symbols are right, and why. Links to the fix commit or the advisory help most.
     validations:
       required: true
+  - type: textarea
+    id: correction
+    attributes:
+      label: The correct symbol data (optional)
+      description: >-
+        In the form an override uses: the package, then each vulnerable symbol as
+        module:Qualified.name and each entry point as a dotted name. Say whether these should
+        be added to the record or replace its symbols.
+      placeholder: |
+        package: PyYAML
+        mode: add
+        symbols: yaml.constructor:FullConstructor.construct_python_object_apply
+        entry points: yaml.full_load
+      render: text
+    validations:
+      required: false

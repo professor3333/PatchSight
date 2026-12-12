@@ -81,6 +81,14 @@
       "what": "Python gold set: the owner's round 1 labels for the declared 60"
     },
     {
+      "name": "python-gold-v1-round2",
+      "path": "annotations/python-gold-v1/round2.toml",
+      "kind": "file",
+      "sha256": "04d6a5894dc5f7696592ed3053d1cb8d869aa8bc5b79841780f25c9ad4acc25c",
+      "frozen": "2026-12-12",
+      "what": "Python gold set: the owner's round 2 labels for the declared 60 (not blind, with a language model's help; the file's keys say so)"
+    },
+    {
       "name": "reachability-fixtures",
       "path": "tests/fixtures/reachability",
       "kind": "folder",

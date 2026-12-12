@@ -279,7 +279,9 @@ function recordCard(vulnerability, record, dbVersion) {
         : null,
       callersSection(record),
       h("h3", {}, "Fix commits"),
-      h("ul", { class: "plain" }, record.fix_commits.map((c) => h("li", {}, commitLink(c.repo, c.sha)))),
+      record.fix_commits.length
+        ? h("ul", { class: "plain" }, record.fix_commits.map((c) => h("li", {}, commitLink(c.repo, c.sha))))
+        : h("p", { class: "muted" }, "None: this symbol data comes from a manual override a person reviewed."),
       h("p", { class: "report" }, h("a", { href: reportUrl }, "Report wrong symbol data"),
         " (opens a draft issue on GitHub; nothing is sent until you submit it)")));
 }

@@ -109,8 +109,9 @@ def _write_json(path: Path, value: object) -> int:
 
 
 def data(database: SymbolDatabase) -> dict[str, Any]:
-    """The release as the site's files hold it: {relative path: JSON value}."""
-    records = database.all_records()
+    """The release as the site's files hold it: {relative path: JSON value}. Each record is
+    shown as a scan uses it, with any manual override applied (ADR 0021)."""
+    records = database.effective_records()
     callers = database.callers()
     ledger = database.build_ledger()
     aliases = database.alias_map()

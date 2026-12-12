@@ -152,6 +152,28 @@ def test_stale_callers_are_marked_unused_and_long_lists_cut(tmp_path: Path) -> N
     assert len(callers["shown"]) == site.CALLERS_SHOWN
 
 
+def test_a_record_is_shown_with_its_override(database: Path, tmp_path: Path) -> None:
+    override = db.Override.model_validate({
+        "vulnerability": YAML, "package": "pyyaml", "mode": "add", "symbols": (),
+        "entry_points": ("yaml.unsafe_load",), "import_roots": ("yaml",),
+        "reason": "unsafe_load reaches it too.", "reviewed_by": "Niroj33",
+        "reviewed_on": "2026-12-12", "issue": None, "file_sha256": "f" * 64,
+    })  # fmt: skip
+    opened = db.SymbolDatabase(database)
+    try:
+        records, aliases = opened.all_records(), opened.alias_map()
+        ledger, meta = list(opened.build_ledger().values()), dict(opened.meta)
+    finally:
+        opened.close()
+    path = tmp_path / "overridden.sqlite"
+    db.write(path, records, aliases, meta, builds=ledger, overrides=[override])
+    files = _build(path, tmp_path / "out")
+    (shown,) = files[f"data/v/{site.shard(YAML)}.json"][YAML]["records"]  # type: ignore[index]
+    assert shown["source"] == "override"
+    assert shown["entry_points"] == ["yaml.full_load", "yaml.unsafe_load"]
+    assert shown["tier_reason"].startswith("override (add): unsafe_load reaches it too.")
+
+
 def test_the_build_is_a_pure_function_of_the_database(database: Path, tmp_path: Path) -> None:
     first, second = tmp_path / "a", tmp_path / "b"
     site.build(ROOT, database, first)

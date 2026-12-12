@@ -45,6 +45,12 @@ jobs:
           # The published CLI must not pull in the offline pipeline's LLM dependencies.
           /tmp/smoke/bin/python -c "import importlib.util as u, sys; sys.exit(bool(u.find_spec('openai') or u.find_spec('tree_sitter')))"
 
+      - name: Smoke scan with the installed wheel
+        # tests/fixtures/smoke: a project calling yaml.full_load on PyYAML 5.3.1 and the
+        # CVE-2020-14343 record. The real OSV API answers; the verdict must be CALLED through
+        # its call path, and explain must show the fix commit and callers.
+        run: /tmp/smoke/bin/python -I scripts/smoke_scan.py
+
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: dist

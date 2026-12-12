@@ -365,6 +365,8 @@ make reproduce          # rebuild the benchmark tables from committed files
 
 Tests never call a model or a live API. Design decisions are recorded in [`docs/adr/`](docs/adr/), and the full design is in [`docs/proposal.md`](docs/proposal.md).
 
+An end-to-end smoke check scans a small project pinned to PyYAML 5.3.1 with a one-record database ([`tests/fixtures/smoke/`](tests/fixtures/smoke/)) and expects CVE-2020-14343 to be CALLED through `yaml.full_load`. CI runs it with OSV stubbed. Every CLI release runs it against the built wheel and the real OSV API, and so can you: `uv run python -I scripts/smoke_scan.py`.
+
 The pipeline also comes as a container image, built from the [`Dockerfile`](Dockerfile) with base images pinned by digest and dependencies from `uv.lock`. It holds no data, so mount a working copy:
 
 ```bash

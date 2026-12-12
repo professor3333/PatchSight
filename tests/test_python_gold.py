@@ -220,6 +220,49 @@ def test_the_commands_check_a_round_and_measure_agreement(tmp_path: Path) -> Non
     )
     report = (tmp_path / "docs" / "reports" / f"{gold.NAME}-agreement.md").read_text()
     assert "**Exact match:** 0.0%" in report
+    second = directory / "round2.toml"
+    second.write_text("blind = false\n" + second.read_text())
+    checked = runner.invoke(app, ["gold-check", "--round", "2", "--root", str(tmp_path)])
+    assert checked.exit_code == 0
+    assert "note: Round 2 was not labelled blind" in checked.output
+    described = runner.invoke(app, ["gold-agreement", "--root", str(tmp_path)])
+    assert "2 to resolve (descriptive, not self-agreement)" in described.output
+
+
+def test_a_round_file_says_how_it_was_labelled(tmp_path: Path) -> None:
+    path = tmp_path / "round2.toml"
+    path.write_text(gold.stub_round(_sample(), 2))
+    assert gold.load_conditions(path) == gold.Conditions()  # blind, without help
+    assert gold.caveats({1: gold.Conditions(), 2: gold.Conditions()}) == ()
+    path.write_text("blind = false\nassisted = true\n" + gold.stub_round(_sample(), 2))
+    conditions = gold.load_conditions(path)
+    assert (conditions.blind, conditions.assisted) == (False, True)
+    notes = gold.caveats({1: gold.Conditions(), 2: conditions})
+    assert [n.split(" was ")[0] for n in notes] == ["Round 2", "Round 2"]
+    assert "not labelled blind" in notes[0]
+    assert "language model" in notes[1]
+    for text in ("blnd = false\n", 'blind = "no"\n'):  # a typo or a string is never ignored
+        path.write_text(text)
+        with pytest.raises(ValueError, match="validation error for Conditions"):
+            gold.load_conditions(path)
+
+
+def test_agreement_with_caveats_is_descriptive_not_self_agreement() -> None:
+    first, second = [_label("A", 1, "pkg:x")], [_label("A", 2, "pkg:x")]
+    clean = gold.agreement(first, second, bootstrap=50)
+    assert clean.self_agreement
+    assert "self-agreement between rounds 1 and 2" in gold.render_agreement(clean)
+    note = "Round 2 was not labelled blind: earlier reviews were visible while labelling."
+    flagged = gold.agreement(first, second, bootstrap=50, notes=[note])
+    assert not flagged.self_agreement
+    report = gold.render_agreement(flagged)
+    assert "# Python gold set: agreement between rounds 1 and 2" in report
+    assert "descriptive only" in report
+    assert f"- {note}" in report
+    assert flagged.exact_match == clean.exact_match  # the numbers are the same; the claim differs
+    scores = gold.score_against([_label("A", 1, "pkg:x")], {"s": {"A/pkg": {"pkg.x"}}}, 50)
+    assert f"- {note}" in gold.render_scores(scores, 1, 0, [note])
+    assert "guideline" not in gold.render_scores(scores, 1, 0)
 
 
 def test_the_scores_report_names_each_system() -> None:

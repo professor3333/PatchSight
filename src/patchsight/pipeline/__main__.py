@@ -3350,13 +3350,16 @@ def gold_check_command(
     from patchsight.pipeline.benchmarks import python_gold as gold
 
     sample = gold.Sample.model_validate_json((root / gold.SAMPLE).read_text("utf-8"))
-    labels = gold.load_labels(_gold_round(root, round_))
+    path = _gold_round(root, round_)
+    labels = gold.load_labels(path)
     scope = gold.declared(sample)
     mine = [lb for lb in labels if (lb.advisory, lb.package) in scope]
     done = Counter(label.status for label in mine)
     finished = len(mine) - done.get("todo", 0)
     typer.echo(f"round {round_}: {finished} of {len(mine)} declared entries finished; "
                f"{dict(sorted(done.items()))}")  # fmt: skip
+    for note in gold.caveats({round_: gold.load_conditions(path)}):
+        typer.echo(f"  note: {note}")
     problems = gold.check_labels(labels, sample, round_, scope)
     if round_ == 3:  # resolutions cover the disagreements only
         problems = [p for p in problems if not p.endswith(": missing")]
@@ -3368,19 +3371,22 @@ def gold_check_command(
 
 @app.command("gold-agreement")
 def gold_agreement_command(root: Root = Path()) -> None:
-    """Self-agreement between rounds 1 and 2, written to docs/reports."""
+    """Agreement between rounds 1 and 2, written to docs/reports: self-agreement when both
+    were labelled as the guideline asks, descriptive otherwise."""
     from patchsight.pipeline.benchmarks import python_gold as gold
 
     sample = gold.Sample.model_validate_json((root / gold.SAMPLE).read_text("utf-8"))
+    notes = gold.caveats({n: gold.load_conditions(_gold_round(root, n)) for n in (1, 2)})
     result = gold.agreement(gold.load_labels(_gold_round(root, 1)),
                             gold.load_labels(_gold_round(root, 2)),
-                            scope=gold.declared(sample))  # fmt: skip
+                            scope=gold.declared(sample), notes=notes)  # fmt: skip
     target = root / "docs" / "reports" / f"{gold.NAME}-agreement"
     target.with_suffix(".md").write_text(gold.render_agreement(result), "utf-8")
     target.with_suffix(".json").write_text(result.model_dump_json(indent=2) + "\n", "utf-8")
     typer.echo(
         f"{result.compared} entries in both rounds: exact match {result.exact_match:.1%}, "
         f"mean Jaccard {result.mean_jaccard:.3f}; {len(result.disagreements)} to resolve"
+        + ("" if result.self_agreement else " (descriptive, not self-agreement)")
     )
 
 
@@ -3395,6 +3401,8 @@ def gold_eval_command(
     from patchsight.pipeline.benchmarks import python_gold as gold
 
     third = _gold_round(root, 3)
+    rounds = [n for n in (1, 2, 3) if _gold_round(root, n).exists()]
+    notes = gold.caveats({n: gold.load_conditions(_gold_round(root, n)) for n in rounds})
     sample = gold.Sample.model_validate_json((root / gold.SAMPLE).read_text("utf-8"))
     final, unresolved = gold.final_labels(
         gold.load_labels(_gold_round(root, 1)), gold.load_labels(_gold_round(root, 2)),
@@ -3415,7 +3423,7 @@ def gold_eval_command(
     labelled = sum(label.status == "labelled" for label in final)
     target = root / "docs" / "reports" / f"{gold.NAME}-eval"
     target.with_suffix(".md").write_text(
-        gold.render_scores(scores, labelled, len(unresolved)), "utf-8"
+        gold.render_scores(scores, labelled, len(unresolved), notes), "utf-8"
     )
     target.with_suffix(".json").write_text(
         json.dumps([s.model_dump(mode="json") for s in scores], indent=2) + "\n", "utf-8"

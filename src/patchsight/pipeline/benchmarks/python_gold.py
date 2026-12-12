@@ -143,6 +143,9 @@ class Label(BaseModel):
     version: str
     symbols: tuple[str, ...] = ()
     entry_points: tuple[str, ...] = ()
+    # False when the annotator did not assess the entry points: the empty list then means
+    # "not assessed", not "none", and no entry-point measure may count the entry.
+    entry_points_assessed: bool = True
     status: Status
     note: str = ""
     round: int
@@ -211,6 +214,10 @@ def check_labels(
             problems.append(f"{label.advisory} {label.package}: labelled with no symbol")
         if label.status != "labelled" and label.symbols:
             problems.append(f"{label.advisory} {label.package}: {label.status} but lists symbols")
+        if not label.entry_points_assessed and label.entry_points:
+            problems.append(
+                f"{label.advisory} {label.package}: entry points not assessed but listed"
+            )
     problems += [f"{a} {p}: missing" for a, p in sorted(expected - seen)]
     return problems
 

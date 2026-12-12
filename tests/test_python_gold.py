@@ -112,6 +112,20 @@ def test_label_checks_name_every_problem() -> None:
     assert labels[0].qualified == frozenset({"pkg.core.load"})
 
 
+def test_unassessed_entry_points_are_marked_and_never_listed() -> None:
+    sample = _sample()
+    base = {"package": "pkg", "version": "1.10", "symbols": ("pkg.core:load",),
+            "status": "labelled", "round": 1}  # fmt: skip
+    unassessed = gold.Label(advisory="GHSA-a", entry_points_assessed=False, **base)
+    assert unassessed.entry_points == ()  # "not assessed", not "none"
+    contradicted = gold.Label(advisory="GHSA-b", entry_points=("pkg.load",),
+                              entry_points_assessed=False, **base)  # fmt: skip
+    assert gold.check_labels([unassessed, contradicted], sample, 1) == [
+        "GHSA-b pkg: entry points not assessed but listed"
+    ]
+    assert gold.Label(advisory="GHSA-a", **base).entry_points_assessed  # assessed by default
+
+
 @pytest.mark.parametrize("symbol", ["pkg.core.load", ":load", "pkg:", "pkg: load"])
 def test_a_symbol_is_written_module_colon_name(symbol: str) -> None:
     with pytest.raises(ValueError, match=r"module:Qualified\.name"):

@@ -192,7 +192,7 @@ def run_database(fixtures: Fixtures, directory: Path, database: Path) -> Fixture
         def lookup(advisory: Advisory) -> Record | None:
             key = symbols.vulnerability_for(advisory.id)
             package = canonical_package_name(advisory.package)
-            return symbols.record(key, package) if key else None
+            return symbols.effective_record(key, package) if key else None  # as a scan does
 
         def stored(advisory: Advisory) -> Callers | None:
             key = symbols.vulnerability_for(advisory.id)

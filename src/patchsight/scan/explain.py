@@ -5,7 +5,8 @@ confidence and the reason for it, which models and prompt produced it, the symbo
 model flagged with their one-sentence rationale and the changed lines they cite, and links
 to the fix commits. Line ranges and commit links stand in for code, which the database
 never holds. Where the database stores a record's callers (ADR 0017), it says how many
-there are and names a few: a reference to one marks an alert CALLED too.
+there are and names a few: a reference to one marks an alert CALLED too. A record a person
+corrected (ADR 0021) is shown as corrected, with who reviewed it and why.
 """
 
 import json
@@ -28,7 +29,8 @@ def normalise_identifier(identifier: str) -> str:
 
 
 def lookup(database: SymbolDatabase, identifier: str) -> tuple[str, list[str], list[Record]]:
-    """(vulnerability, its identifiers, its records); records are empty when unknown."""
+    """(vulnerability, its identifiers, its records as a scan uses them: with any manual
+    override applied); records are empty when unknown."""
     canonical = normalise_identifier(identifier)
     vulnerability = database.vulnerability_for(canonical)
     if vulnerability is None:
@@ -36,7 +38,7 @@ def lookup(database: SymbolDatabase, identifier: str) -> tuple[str, list[str], l
     return (
         vulnerability,
         database.identifiers_for(vulnerability),
-        database.records_for(vulnerability),
+        database.effective_records_for(vulnerability),
     )
 
 
@@ -119,6 +121,9 @@ def _record_text(record: Record, callers: Callers | None = None) -> list[str]:
         lines.append(f"  entry points: {', '.join(record.entry_points)}")
     if callers is not None:
         lines.append(f"  {_callers_text(record, callers)}")
+    if not record.fix_commits:
+        lines.append("  fix commits: none; the symbol data comes from the manual override")
+        return lines
     lines.append("  fix commits:")
     lines.extend(f"    https://github.com/{c.repo}/commit/{c.sha}" for c in record.fix_commits)
     return lines

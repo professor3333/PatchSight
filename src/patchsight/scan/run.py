@@ -38,7 +38,8 @@ def run_scan(
             for key, ids in sorted(groups.items()):
                 ordered = sorted(ids, key=lambda i: (not i.startswith("GHSA-"), i))
                 known = symbols.vulnerability_for(ids[0]) is not None
-                record = symbols.record(key, package) if known else None
+                # With its manual override applied (ADR 0021), if it has one.
+                record = symbols.effective_record(key, package) if known else None
                 status = symbols.build_status(key) if known and record is None else None
                 callers = symbols.callers_for(key, package) if record else None
                 alert = decide(ordered[0], package, version, record, usage, status, callers)

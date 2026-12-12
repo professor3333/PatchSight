@@ -135,3 +135,86 @@ def test_an_add_override_without_a_record_changes_nothing(tmp_path: Path) -> Non
     assert database.effective_record(VULN, "pyyaml") is None
     assert database.effective_records() == []
     database.close()
+
+
+# --- The scan and explain use the record as overridden ------------------------------------
+
+
+def _scan(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, code: str, records: list[db.Record],
+    overrides: list[db.Override], builds: tuple[db.BuildEntry, ...] = (),
+) -> dict[str, str]:  # fmt: skip
+    from patchsight.scan import run
+
+    project = tmp_path / "project"
+    (project / "app").mkdir(parents=True)
+    (project / "requirements.txt").write_text("PyYAML==5.3.1\n")
+    (project / "app" / "main.py").write_text(code)
+    database = tmp_path / "db.sqlite"
+    db.write(database, records, {VULN: VULN}, {"built_at": datetime.now(UTC).isoformat()},
+             builds=builds, overrides=overrides)  # fmt: skip
+    monkeypatch.setattr(
+        run.osv_client, "query", lambda packages, client=None: {key: [VULN] for key in packages}
+    )
+    alerts, _, _ = run.run_scan(project, project / "requirements.txt", database)
+    return {"verdict": alerts[0].verdict, "reason": alerts[0].reason}
+
+
+def test_an_added_entry_point_marks_the_alert_called(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    code = "import yaml\n\ndef read(s):\n    return yaml.full_load(s)\n"
+    record = _record(entry_points=())
+    before = _scan(tmp_path / "a", monkeypatch, code, [record], [])
+    assert before["verdict"] == "UNKNOWN"  # low confidence, no hit
+    after = _scan(tmp_path / "b", monkeypatch, code, [record], [_override(mode="add")])
+    assert after["verdict"] == "CALLED"
+
+
+def test_a_replacement_beats_the_model_output(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    code = "import yaml\n\ndef read(s):\n    return yaml.reader.Reader.peek(s)\n"
+    record = _record()
+    assert _scan(tmp_path / "a", monkeypatch, code, [record], [])["verdict"] == "CALLED"
+    # A reviewer found Reader.peek does not carry the flaw: the override wins.
+    after = _scan(tmp_path / "b", monkeypatch, code, [record], [_override()])
+    assert after["verdict"] == "UNKNOWN"
+
+
+def test_a_replacement_gives_a_vulnerability_without_a_record_its_data(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    code = "import yaml\n\ndef read(s):\n    return yaml.full_load(s)\n"
+    ledger = (db.BuildEntry(vulnerability=VULN, input_hash="h", status="no_github_fix"),)
+    before = _scan(tmp_path / "a", monkeypatch, code, [], [], ledger)
+    assert before["reason"].startswith("no symbol data")
+    after = _scan(tmp_path / "b", monkeypatch, code, [], [_override()], ledger)
+    assert after["verdict"] == "CALLED"
+
+
+def test_an_override_never_lets_a_record_say_not_called(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    code = "import yaml\n\nprint(yaml.__version__)\n"
+    high = _record(confidence="high", entry_points=())
+    base = _scan(tmp_path / "a", monkeypatch, code, [high], [])
+    assert base["verdict"] == "IMPORTED_NOT_CALLED"
+    after = _scan(tmp_path / "b", monkeypatch, code, [high], [_override(mode="add")])
+    assert after["verdict"] == "UNKNOWN"  # the override's record is low confidence
+
+
+def test_explain_shows_the_correction_and_who_made_it(tmp_path: Path) -> None:
+    from patchsight.scan import explain
+
+    path = tmp_path / "db.sqlite"
+    db.write(path, [], {VULN: VULN}, {"db_version": "2026.12.12"}, overrides=[_override()])
+    database = db.SymbolDatabase(path)
+    vulnerability, identifiers, records = explain.lookup(database, VULN)
+    text = explain.render_text(VULN, vulnerability, identifiers, records, database.meta)
+    database.close()
+    assert "pyyaml: LOW confidence (override (replace): The fix only re-registers" in text
+    assert "reviewed by Niroj33 on 2026-12-12, #7" in text
+    assert "symbols (2): yaml.constructor.FullConstructor.make, yaml.full_load" in text
+    assert "fix commits: none; the symbol data comes from the manual override" in text
+    assert "extracted by" not in text  # no model chose this set

@@ -73,7 +73,9 @@ def test_every_alert_is_a_valid_result() -> None:
     _assert_valid(log)
     results = log["runs"][0]["results"]
     assert len(results) == len(ALERTS)  # rank, never hide
-    assert [r["properties"]["verdict"] for r in results] == ["CALLED", "NOT_IMPORTED", "UNKNOWN"]
+    # Most urgent first (ADR 0022), as the levels rank them: error, warning, note.
+    assert [r["properties"]["verdict"] for r in results] == ["CALLED", "UNKNOWN", "NOT_IMPORTED"]
+    assert [r["level"] for r in results] == ["error", "warning", "note"]
 
 
 def test_levels_rank_called_first_and_never_drop_an_alert() -> None:

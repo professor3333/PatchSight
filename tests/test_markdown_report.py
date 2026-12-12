@@ -24,7 +24,7 @@ def _alert(advisory: str, verdict: str, reason: str = "r", **extra: object) -> A
     )  # fmt: skip
 
 
-def test_the_report_counts_every_verdict_and_lists_called_first() -> None:
+def test_the_report_counts_every_verdict_and_lists_called_then_unknown() -> None:
     alerts = [
         _alert("GHSA-u", "UNKNOWN", "symbol data is low confidence"),
         _alert("GHSA-c", "CALLED", aliases=("CVE-2020-14343",), matched=("yaml.full_load",),
@@ -40,7 +40,8 @@ def test_the_report_counts_every_verdict_and_lists_called_first() -> None:
     assert (
         "| GHSA-c (CVE-2020-14343) | pyyaml 5.3.1 | `yaml.full_load` | `app/config.py:4` |" in text
     )
-    assert text.index("### 🔴") < text.index("<details><summary>⚪") < text.index("<summary>🟡")
+    # ADR 0022: what may be called comes before what was checked and found not called.
+    assert text.index("### 🔴") < text.index("<details><summary>🟡") < text.index("<summary>⚪")
     assert "Not checked, no exact pin: flask" in text
     assert "no alert is hidden" in text
 
@@ -65,6 +66,20 @@ def test_a_long_list_stays_under_the_limit_and_says_what_it_left_out() -> None:
     assert 0 < listed < 300
     assert f"| … | {300 - listed} more | | |" in text
     assert f"{300 - listed} alerts are counted above but not listed" in text
+
+
+def test_alerts_that_may_be_called_are_listed_before_transitive_ones() -> None:
+    # ADR 0022: posthog's comment once left out 18 UNKNOWN rows and listed all 51 NOT_IMPORTED.
+    unknown = [_alert(f"GHSA-u{i:03d}", "UNKNOWN", "x" * 200) for i in range(20)]
+    transitive = [_alert(f"GHSA-n{i:03d}", "NOT_IMPORTED", "y" * 200) for i in range(20)]
+    text = render_markdown(transitive + unknown, DEPENDENCIES, "requirements.txt", META,
+                           now=NOW, limit=6_500)  # fmt: skip
+    assert len(text) <= 6_500
+    lines = text.splitlines()
+    assert sum(line.startswith("| GHSA-u") for line in lines) == 20  # every UNKNOWN row
+    listed = sum(line.startswith("| GHSA-n") for line in lines)
+    assert listed < 20
+    assert f"| … | {20 - listed} more | | |" in text
 
 
 def test_a_stale_database_is_flagged() -> None:

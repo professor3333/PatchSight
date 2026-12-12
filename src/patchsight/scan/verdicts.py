@@ -80,7 +80,10 @@ def no_data_reason(advisory: str, status: str | None) -> str:
 # The verdicts in the order the proposal defines them, for evaluation reports' tables: fixed,
 # so committed reports render byte for byte whatever order the scan reports use.
 VERDICTS: tuple[Verdict, ...] = ("CALLED", "IMPORTED_NOT_CALLED", "NOT_IMPORTED", "UNKNOWN")
-DISPLAY_ORDER: tuple[Verdict, ...] = ("CALLED", "IMPORTED_NOT_CALLED", "NOT_IMPORTED", "UNKNOWN")
+# Most urgent first (ADR 0022): what may be called comes before what was checked and found
+# not called directly. Every report lists alerts in this order, and a pull-request comment that
+# must leave rows out leaves out the last ones.
+DISPLAY_ORDER: tuple[Verdict, ...] = ("CALLED", "UNKNOWN", "IMPORTED_NOT_CALLED", "NOT_IMPORTED")
 
 
 class Alert(BaseModel):

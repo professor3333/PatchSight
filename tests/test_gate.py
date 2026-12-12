@@ -285,3 +285,37 @@ def test_callers_of_an_unchanged_record_must_survive_a_rewrite(tmp_path: Path) -
     finally:
         for opened in (previous, fine, lost):
             opened.close()
+
+
+def _override(vulnerability: str, mode: str = "add") -> db.Override:
+    return db.Override.model_validate({
+        "vulnerability": vulnerability, "package": "pkg", "mode": mode, "symbols": ("pkg:g",),
+        "entry_points": (), "import_roots": ("pkg",), "reason": "r", "reviewed_by": "o",
+        "reviewed_on": "2026-12-12", "file_sha256": "f" * 64,
+    })  # fmt: skip
+
+
+def test_every_override_must_still_apply(tmp_path: Path) -> None:
+    records = [_record("GHSA-0001"), _record("GHSA-0002")]
+    keys = {r.vulnerability: r.vulnerability for r in records} | {"GHSA-0003": "GHSA-0003"}
+    builds = [BuildEntry(vulnerability=k, input_hash="h", status="built") for k in keys]
+    names = [db.ImportNames(package="pkg", names=("pkg",), source="pkg-1.0.whl")]
+
+    def check(*corrections: db.Override) -> gate.Check:
+        path = tmp_path / f"c{len(list(tmp_path.iterdir()))}.sqlite"
+        db.write(path, records, keys, {"db_version": "c"}, builds=builds, import_names=names,
+                 overrides=corrections)  # fmt: skip
+        candidate = db.SymbolDatabase(path)
+        previous = db.SymbolDatabase(_write(tmp_path / "old.sqlite", records))
+        try:
+            return next(c for c in gate.run(candidate, previous).checks if c.name == "overrides")
+        finally:
+            candidate.close()
+            previous.close()
+
+    assert check().passed
+    fine = check(_override("GHSA-0001"), _override("GHSA-0003", mode="replace"))
+    assert (fine.passed, fine.detail) == (True, "2 manual overrides (1 replace, 1 add)")
+    stale = check(_override("GHSA-0003"), _override("GHSA-0009", mode="replace"))
+    assert not stale.passed  # nothing to add to; a vulnerability the build no longer knows
+    assert stale.detail.endswith("no longer apply: GHSA-0003/pkg, GHSA-0009/pkg")

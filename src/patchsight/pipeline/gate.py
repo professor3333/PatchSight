@@ -21,12 +21,17 @@ workflow then opens an issue with this report instead.
   build that skipped ``import-names`` fails here.
 * ``callers_kept``: a record that had stored callers in the previous release, and still has
   the symbols and entry points they were computed for, has them still (ADR 0017). A rewrite
-  that dropped the callers tables fails here.
+  that dropped the callers tables fails here. Callers follow the record as a scan sees it,
+  with its manual override applied (ADR 0021).
+* ``overrides``: every manual override still applies to the candidate: its vulnerability is
+  in the ledger, and an ``add`` override has a record to add to (ADR 0021).
 """
+
+from collections import Counter
 
 from pydantic import BaseModel, ConfigDict
 
-from patchsight.db import SymbolDatabase, symbols_digest
+from patchsight.db import SymbolDatabase, effective, symbols_digest
 from patchsight.pipeline.build_db import MAX_SYMBOLS
 from patchsight.pipeline.llm_records import PUBLISH_HIGH
 
@@ -175,8 +180,10 @@ def run(candidate: SymbolDatabase, previous: SymbolDatabase) -> GateReport:
             + (f"; records not using them: {_sample(stale)}" if stale else ""),
         )
     )
+    corrections = candidate.overrides()
+    stored = [r for rs in records.values() for r in rs]
     old_callers, new_callers = previous.callers(), candidate.callers()
-    current = {(r.vulnerability, r.package): r for rs in records.values() for r in rs}
+    current = {(r.vulnerability, r.package): r for r in effective(stored, corrections)}
     dropped = sorted(
         f"{v}/{p}" for (v, p), c in old_callers.items()
         if (v, p) in current and c.symbols_digest == symbols_digest(current[(v, p)])
@@ -191,6 +198,21 @@ def run(candidate: SymbolDatabase, previous: SymbolDatabase) -> GateReport:
     if dropped:
         detail += f"; dropped although unchanged: {_sample(dropped)}"
     checks.append(Check(name="callers_kept", passed=not dropped, detail=detail))
+
+    with_records = {(r.vulnerability, r.package) for r in stored}
+    stale = sorted(
+        f"{v}/{p}" for (v, p), o in corrections.items()
+        if v not in ledger or (o.mode == "add" and (v, p) not in with_records)
+    )  # fmt: skip
+    modes = Counter(o.mode for o in corrections.values())
+    checks.append(
+        Check(
+            name="overrides",
+            passed=not stale,
+            detail=f"{len(corrections)} manual overrides ({modes['replace']} replace, "
+            f"{modes['add']} add)" + (f"; no longer apply: {_sample(stale)}" if stale else ""),
+        )
+    )
     return GateReport(
         candidate_version=candidate.meta.get("db_version", "?"),
         previous_version=previous.meta.get("db_version", "?"),

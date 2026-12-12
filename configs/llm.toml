@@ -95,3 +95,8 @@ sha256 = "0997f410c57a1f4e53b09e4be8f4a172d90edd9564368fb0847030937229b9f3"
 # dotted boundary is kept as that definition's name (Go holdout: no high-confidence miss).
 # Promoted through shadow-then-promote (docs/experiments.md, "Dotted entry points alone").
 dotted_entry_points = true
+# #193 (experiment E18, the affected-release variant): an entry point is kept only when it names
+# something its changed module defines in the newest affected release (release_names.py, read
+# from the callers cache) or before the fix; both sides of the fix where no release can be
+# read or matched. Through shadow-then-promote (docs/experiments.md, E18).
+entry_point_definitions = "affected_release"

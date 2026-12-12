@@ -45,7 +45,7 @@ from patchsight.pipeline.pypi_extract import PyPIExtraction, qualify_with, symbo
 NAME = "pypi-regression-v1"
 FROZEN = Path("benchmarks/pypi-regression-v1/cases.json")
 # Re-freezing changes this on purpose, in a commit that says why.
-FROZEN_SHA256 = "b59c65f2fdca062bae777644502f08e06fb1dcc1953de66e17ca501a30e02643"
+FROZEN_SHA256 = "3df1eef4586abe32f6fc56fd288c985a422e038550f1d2361028bb24b8d958ec"
 
 
 class ExpectedRecord(BaseModel):

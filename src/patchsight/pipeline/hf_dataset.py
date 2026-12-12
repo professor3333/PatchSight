@@ -132,10 +132,11 @@ records = load_dataset("{REPO}", "records", revision="{summary.tag}", split="tra
 
 ## Files
 
-- `records.jsonl`: one record per line: vulnerability, package, confidence, source, import \
-roots, symbols, entry points, fix commits, model and prompt version, input hash, the \
-advisory's `modified` time, truncation, the tier reason and, for model picks, each symbol's \
-rationale and cited hunks (commit, path and line ranges).
+- `records.jsonl`: one record per line, as the CLI uses it: vulnerability, package, \
+confidence, source, import roots, symbols, entry points, fix commits, model and prompt \
+version, input hash, the advisory's `modified` time, truncation, the tier reason and, for \
+model picks, each symbol's rationale and cited hunks (commit, path and line ranges). A record \
+with source `override` carries a correction a person reviewed; its tier reason says why.
 - `aliases.jsonl`: every advisory ID and alias (GHSA, PYSEC, CVE, ...) with the \
 vulnerability it belongs to.
 - `{summary.asset}`: the SQLite database the CLI downloads.
@@ -157,7 +158,8 @@ def build(asset: Path, tag: str, target: Path) -> Published:
         database = db.SymbolDatabase(sqlite_path)
         try:
             version = database.meta["db_version"]
-            records = sorted(database.all_records(), key=lambda r: (r.vulnerability, r.package))
+            # As the CLI uses them: each with its manual override applied (ADR 0021).
+            records = database.effective_records()
             aliases = sorted(database.alias_map().items())
         finally:
             database.close()

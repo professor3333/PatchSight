@@ -31,8 +31,15 @@ def _asset(tmp_path: Path, version: str = "2026.11.21.1") -> Path:
         for n, source in (("b", "fallback"), ("a", "llm"))
     ]  # fmt: skip
     sqlite = tmp_path / "p.sqlite"
-    db.write(sqlite, records, {"GHSA-a": "GHSA-a", "CVE-1": "GHSA-a", "GHSA-b": "GHSA-b"},
-             {"db_version": version})  # fmt: skip
+    created = db.Override.model_validate({
+        "vulnerability": "GHSA-c", "package": "pyyaml", "mode": "replace",
+        "symbols": ("yaml:load",), "entry_points": (), "import_roots": ("yaml",),
+        "reason": "The fix is not on GitHub.", "reviewed_by": "Niroj33",
+        "reviewed_on": "2026-11-21", "issue": None, "file_sha256": "f" * 64,
+    })  # fmt: skip
+    db.write(sqlite, records, {"GHSA-a": "GHSA-a", "CVE-1": "GHSA-a", "GHSA-b": "GHSA-b",
+                               "GHSA-c": "GHSA-c"},
+             {"db_version": version}, overrides=[created])  # fmt: skip
     asset = tmp_path / f"patchsight-db-{version}.sqlite.gz"
     asset.write_bytes(gzip.compress(sqlite.read_bytes(), mtime=0))
     return asset
@@ -44,7 +51,9 @@ def test_the_folder_holds_records_aliases_the_asset_and_a_card(tmp_path: Path) -
     folder = tmp_path / "hf"
     assert sorted(p.name for p in folder.iterdir()) == sorted(summary.files)
     records = [json.loads(line) for line in (folder / "records.jsonl").read_text().splitlines()]
-    assert [r["vulnerability"] for r in records] == ["GHSA-a", "GHSA-b"]  # sorted, every field
+    # Sorted, every field, as the CLI uses them: GHSA-c exists only as an override.
+    assert [r["vulnerability"] for r in records] == ["GHSA-a", "GHSA-b", "GHSA-c"]
+    assert records[2]["source"] == "override"
     assert records[0]["symbols"][0]["qualified_name"] == "yaml.load"
     aliases = (folder / "aliases.jsonl").read_text().splitlines()
     assert json.loads(aliases[0]) == {"identifier": "CVE-1", "vulnerability": "GHSA-a"}
@@ -56,7 +65,7 @@ def test_the_folder_holds_records_aliases_the_asset_and_a_card(tmp_path: Path) -
     assert "releases/tag/db-2026.11.21.1" in card
     assert f"[explorer]({hf_dataset.EXPLORER})" in card
     assert ATTRIBUTION in card  # the same credit and change notice as the release notes
-    assert (summary.records, summary.vulnerabilities, summary.identifiers) == (2, 2, 3)
+    assert (summary.records, summary.vulnerabilities, summary.identifiers) == (3, 3, 4)
     with pytest.raises(ValueError, match=r"not the release db-2026\.11\.22"):
         hf_dataset.build(asset, "db-2026.11.22", tmp_path / "hf2")
 

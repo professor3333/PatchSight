@@ -296,6 +296,10 @@ def test_a_new_round_starts_fresh_and_round_three_holds_the_disagreements(tmp_pa
     assert third.exit_code == 0, third.output
     stubs = gold.load_labels(directory / "round3.toml")
     assert [(s.advisory, s.status, s.round) for s in stubs] == [("GHSA-b", "todo", 3)]
+    header = (directory / "round3.toml").read_text().split("[[label]]")[0]
+    assert "Read both rounds' labels" in header  # a resolution compares the rounds...
+    assert "another round" not in header  # ...so it is not told to avoid them
+    assert gold.load_conditions(directory / "round3.toml") == gold.Conditions()
 
 
 def test_the_committed_sample_and_rounds_are_consistent() -> None:

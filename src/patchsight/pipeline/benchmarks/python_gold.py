@@ -268,12 +268,21 @@ def stub_round(sample: Sample, round_: int, only: Set[Entry] | None = None) -> s
     ``only``), in the round's own order. Round 1's file marks where the declared set ends."""
     entries = [(i, p) for i, p in round_order(sample, round_)
                if only is None or (i.advisory, p.name) in only]  # fmt: skip
-    lines = [
-        f"# Python gold set, round {round_}. Follow docs/labelling-guideline.md.",
-        "# Fill each entry, then set status: labelled, no_python_symbol or no_fix.",
-        "# Never look at a model's answer, a database record or another round while labelling.",
-        "",
-    ]
+    if round_ == 3:  # a resolution reads both rounds' labels, and nothing else
+        lines = [
+            "# Python gold set, round 3: resolve each disagreement between rounds 1 and 2.",
+            f"# Read both rounds' labels (docs/reports/{NAME}-agreement.md), settle each entry,",
+            "# and say why in its note. Never look at a model's answer or a database record.",
+            "# If a language model helps, add assisted = true above the first entry.",
+            "",
+        ]
+    else:
+        lines = [
+            f"# Python gold set, round {round_}. Follow docs/labelling-guideline.md.",
+            "# Fill each entry, then set status: labelled, no_python_symbol or no_fix.",
+            "# Never look at a model's answer, a database record or another round while labelling.",
+            "",
+        ]
     for index, (item, package) in enumerate(entries):
         if round_ == 1 and only is None and index == DECLARED:
             lines += [

@@ -131,7 +131,8 @@ def test_release_notes_carry_changes_gate_provenance_and_attribution(tmp_path: P
              {"db_version": "2026.11.18", "updated_from": "2026.11.17", "builder": "llm-v1",
               "code_commit": "abc", "snapshot_sha256": "def",
               "import_names": json.dumps({"packages": 4, "with_names": 3}),
-              "callers": json.dumps({"records": 2, "with_callers": 1})})  # fmt: skip
+              "callers": json.dumps({"records": 2, "with_callers": 1}),
+              "overrides": json.dumps({"add": 1})})  # fmt: skip
     (tmp_path / "latest.json").write_text(json.dumps({
         "db_version": "2026.11.18", "schema_version": db.SCHEMA_VERSION, "url": "https://x/y.gz",
         "sha256": "f" * 64, "size": 1, "built_at": NOW.isoformat(), "records": 2,
@@ -156,6 +157,7 @@ def test_release_notes_carry_changes_gate_provenance_and_attribution(tmp_path: P
     assert "## Release gate: passed" in notes
     assert "wheels on PyPI for 3 of 4 packages. The rest keep names derived" in notes
     assert "- **Callers** for 1 of 2 records" in notes
+    assert "- **Manual overrides** for 1 record (0 replace, 1 add)" in notes
     assert "IDs**" not in notes  # every vulnerability here has a record
     assert f"Asset SHA-256: `{'f' * 64}`" in notes
     assert "CC BY 4.0" in notes

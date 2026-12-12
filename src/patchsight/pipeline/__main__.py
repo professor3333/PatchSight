@@ -2999,6 +2999,15 @@ def release_notes_command(
             "advisory affects. A reference to one marks an alert CALLED, with the call path "
             "(ADR 0017; PatchSight 0.9.0 and earlier ignore them)."
         )
+    if "overrides" in meta:
+        modes = json.loads(meta["overrides"])
+        total = sum(modes.values())
+        lines.append(
+            f"- **Manual overrides** for {total:,} record{'s' if total != 1 else ''} "
+            f"({modes.get('replace', 0)} replace, {modes.get('add', 0)} add): corrections a "
+            "person reviewed, from `overrides/`, applied over the records wherever they are "
+            "read (ADR 0021; PatchSight 0.11.1 and earlier ignore them)."
+        )
     if update is not None:
         report = UpdateReport.model_validate_json((root / update).read_text("utf-8"))
         lines += [

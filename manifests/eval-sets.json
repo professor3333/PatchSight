@@ -41,6 +41,14 @@
       "what": "Robustness on real inputs: per Dunlap report, fix commits, files, candidates, renames, add-only fixes and new definitions"
     },
     {
+      "name": "dunlap-v1-added",
+      "path": "benchmarks/dunlap-v1/added.json",
+      "kind": "file",
+      "sha256": "bbe15e288390b096ff60d2392b748f9b1d3bff8d27aa2f1dc195a1125e03a42d",
+      "frozen": "2026-12-01",
+      "what": "E19: per Dunlap report, the candidate names no changed file defines at the fix commit's parent"
+    },
+    {
       "name": "go-holdout-v1",
       "path": "benchmarks/go-holdout-v1/reports.json",
       "kind": "file",

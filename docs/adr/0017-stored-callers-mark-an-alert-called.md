@@ -91,7 +91,7 @@ The rule would also need each caller's kind stored. The better fix is the follow
 - **More alerts carry their real priority.** An alert whose project calls the vulnerable code through the package's public functions now comes first, with the path that shows why. Before, it had UNKNOWN.
 - **Some new CALLED alerts are noise:** 3 to 5 in the sample of 40.
   - **Collisions of names under the re-export rule,** such as `default_storage.save` against `LayerMapping.save` or `django.db.backends.postgresql.base.DatabaseWrapper` against GeoDjango's MySQL one.
-  - **The graph does not see arguments.** `yaml.load(f, Loader=yaml.SafeLoader)` is CALLED, because `yaml.load` reaches `FullConstructor` with its default loader. This is how the scanner already treats vulnerabilities that depend on arguments: it matches the bare name.
+  - **The graph does not see arguments.** `yaml.load(f, Loader=yaml.SafeLoader)` is CALLED, because `yaml.load` reaches `FullConstructor` with its default loader. This is how the scanner already treats vulnerabilities that depend on arguments: it matches the bare name ([ADR 0023](0023-argument-dependent-vulnerabilities-match-by-name.md)).
   - **The callers come from one affected release,** not necessarily the user's version. A path can differ at that version, which again errs towards noise.
 - **What it misses changes nothing.** These are not followed:
   - dispatch through registries and plugins (`Image.open` choosing a decoder);

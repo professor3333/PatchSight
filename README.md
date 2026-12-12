@@ -413,3 +413,4 @@ docs/                   proposal, ADRs, generated reports
 - **"Not called" is a static claim.** Python is dynamic, and use through other packages isn't analysed. Templates are read only inside the scanned directory, and only for names in their tags.
 - **Patch-based extraction has a ceiling.** A vulnerable function the fix left unchanged can't be found from the patch alone. PyYAML's CVE-2020-14343, whose fix only edits module-level registration calls, is one example.
 - **GitHub-hosted fixes only.** Advisories whose fix lives elsewhere get no symbol data, so their alerts stay UNKNOWN.
+- **Arguments are not read.** A vulnerability that depends on its arguments, such as `yaml.load` with an unsafe `Loader`, is matched by name, so a safe call such as `yaml.load(text, Loader=yaml.SafeLoader)` is still CALLED ([ADR 0023](docs/adr/0023-argument-dependent-vulnerabilities-match-by-name.md)).

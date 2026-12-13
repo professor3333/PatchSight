@@ -1,9 +1,9 @@
 {
-  "production": "2026.12.04.2",
-  "shadow": "2026.12.05-shadow-affected-release",
-  "records_before": 3828,
-  "records_after": 3828,
-  "unchanged": 3800,
+  "production": "2026.12.12",
+  "shadow": "2026.12.13-shadow-affected-release",
+  "records_before": 3899,
+  "records_after": 3899,
+  "unchanged": 3871,
   "kinds": {
     "changed": 28
   },

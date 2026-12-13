@@ -184,7 +184,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: professor3333/PatchSight@v0.11.1
+      - uses: professor3333/PatchSight@v0.12.0
         with:
           fail-on: called   # fail the job if any alert is CALLED
           comment: "true"   # keep one pull-request comment up to date
@@ -209,9 +209,11 @@ The Action keeps the symbol database between runs with `actions/cache`, under a 
 | | Verdict | Meaning |
 |:---:|:---|:---|
 | 🔴 | **CALLED** | A reference in your code resolves to a vulnerable function, its class, or an entry point that reaches it, or to one of the package's own functions that calls the vulnerable code: then the alert shows the call path. **Fix these first.** |
+| 🟡 | **UNKNOWN** | No symbol data (the alert says why, for example "the fix changes no Python code"), only low-confidence data, or code the scanner can't follow: dynamic imports, a vulnerable method called on an object of unknown type, a template filter, a package whose import name isn't known, or a package your project runs as a command (`exec gunicorn app.wsgi`). |
 | 🟢 | **IMPORTED, NOT CALLED** | The package is imported, but no vulnerable symbol is referenced. Given only for high-confidence data, which is [withheld for now](docs/adr/0008-withhold-high-confidence.md). |
 | ⚪ | **NOT IMPORTED** | Your code never imports the package directly, and no file that starts processes names it (a Dockerfile, Procfile, start script or CI workflow). It may still be used through other dependencies. |
-| 🟡 | **UNKNOWN** | No symbol data (the alert says why, for example "the fix changes no Python code"), only low-confidence data, or code the scanner can't follow: dynamic imports, a vulnerable method called on an object of unknown type, a template filter, a package whose import name isn't known, or a package your project runs as a command (`exec gunicorn app.wsgi`). |
+
+Reports list alerts in this order, so an alert that may be called comes before one the data says is not ([ADR 0022](docs/adr/0022-unknown-ranks-second.md)).
 
 > [!NOTE]
 > **The safety rule: fail towards noise, never towards silence.** A wrong "not called" could hide a real vulnerability, so:
@@ -221,7 +223,8 @@ The Action keeps the symbol database between runs with `actions/cache`, under a 
 > - so does a vulnerable symbol's name used where the scanner can't tell what it belongs to: a method of an untyped object, or a filter in a template;
 > - a package whose import name isn't known is never **not imported**;
 > - low-confidence data can raise an alert to **called**, but never lower it;
-> - a call into the package that reaches the vulnerable code only ever raises an alert, and naming a class in a type hint or an `isinstance` test is not a call.
+> - a call into the package that reaches the vulnerable code only ever raises an alert, and naming a class in a type hint or an `isinstance` test is not a call;
+> - a correction a person reviewed (a [manual override](overrides/README.md)) beats the model's answer, and is low confidence too, so it can raise an alert but never lower it ([ADR 0021](docs/adr/0021-manual-overrides.md)).
 >
 > PatchSight supports triage. It doesn't judge whether your deployment is vulnerable.
 
@@ -337,9 +340,10 @@ The offline pipeline is `python -m patchsight.pipeline <command>`.
 - [x] Every success target from the proposal, set against what was measured, with each miss explained ([evaluation page](docs/evaluation.md))
 - [x] Tracing of every model run, and an operations dashboard: Kaggle sessions, quota against each daily cap, and what the database holds ([report](docs/reports/operations.md))
 - [x] **On PyPI:** [`pip install patchsight`](https://pypi.org/project/patchsight/), published from CI with Trusted Publishing and a required approval
-- [x] **SARIF output and a GitHub Action, with a pull-request comment** (`professor3333/PatchSight@v0.11.1`), with a [smoke test](.github/workflows/action-smoke.yml) on every change
+- [x] **SARIF output and a GitHub Action, with a pull-request comment** (`professor3333/PatchSight@v0.12.0`), with a [smoke test](.github/workflows/action-smoke.yml) on every change
 - [ ] Python gold set: 60 advisories, frozen and labelled twice. The second round was not blind and had a language model's help, so agreement between the rounds is descriptive only ([report](docs/reports/python-gold-v1-agreement.md)). It is scored after the 35 disagreements are resolved ([guideline](docs/labelling-guideline.md))
 - [ ] Fix-commit locator agent: built, bounded and evaluated ([ADR 0011](docs/adr/0011-fix-commit-locator-agent.md#result-2026-11-30)): 40.0% exact and 11.5% wrong against targets of 70% and 5%. A second evaluation on a fresh sample ([ADR 0020](docs/adr/0020-locator-agent-v2-declared.md#result-2026-12-01)) found 54.0% and was wrong on 9.0%, counting a commit that makes the linked fix's change. Both missed, so it builds no records
+- [x] **Manual overrides:** reviewed corrections in [`overrides/`](overrides/README.md) beat the model's answer wherever a record is read, and a [wrong-symbol report](https://github.com/professor3333/PatchSight/issues/new?template=wrong_symbols.yml) asks for the correction in their terms ([ADR 0021](docs/adr/0021-manual-overrides.md))
 - [x] OpenVEX output, written only for statements a person reviewed and approved (`patchsight vex`, [ADR 0019](docs/adr/0019-openvex-only-for-approved-statements.md))
 - [x] **[Explorer](https://professor3333.github.io/PatchSight/)** on GitHub Pages: every advisory in the current release, with its symbols, the model's reasons and cited lines, entry points and callers, rebuilt after each nightly
 

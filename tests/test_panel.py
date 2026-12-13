@@ -10,6 +10,7 @@ import pytest
 from patchsight import db
 from patchsight.eval import panel
 from patchsight.scan import run
+from patchsight.scan.verdicts import VERDICTS
 
 REPO = Path(__file__).resolve().parents[1]
 NOW = datetime(2026, 11, 18, tzinfo=UTC)
@@ -149,3 +150,26 @@ def test_the_panel_fetches_the_files_that_start_processes(tmp_path: Path) -> Non
     assert present == set(wanted)
     reason = "your project may run gunicorn as a command (bin/x names gunicorn); its code ..."
     assert unknown_reason(reason) == "the project runs the package as a command"
+
+
+def test_the_report_says_how_busy_the_machine_was() -> None:
+    def result(name: str, load: float | None) -> panel.RepoResult:
+        return panel.RepoResult(name=name, commit="c" * 40, lockfile="requirements.txt",
+                                dependencies=10, pinned=10, python_files=3, alerts=1,
+                                with_data=1, verdicts={**dict.fromkeys(VERDICTS, 0), "CALLED": 1},
+                                seconds=(1.0,), code_scan_seconds=0.5, load=load)  # fmt: skip
+
+    def report(*results: panel.RepoResult) -> panel.PanelReport:
+        return panel.PanelReport(panel="benchmarks/panel-v1.toml", db_version="x",
+                                 machine="m, 8 CPUs", measured_at="2026-12-13", runs=1,
+                                 results=results)  # fmt: skip
+
+    busy = panel.render_markdown(report(result("a", 14.8), result("b", 9.5), result("c", 12.0)))
+    assert (
+        "Load average (1 minute) as each project's scans began: median 12.0, from 9.5 to 14.8"
+        in busy
+    )
+    older = panel.render_markdown(report(result("a", None)))
+    assert "Load average" not in older  # reports from before it was kept render as they did
+    load = panel.load_average()
+    assert load is None or load >= 0

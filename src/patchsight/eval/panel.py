@@ -131,9 +131,21 @@ class RepoResult(BaseModel):
     unknown_reasons: dict[str, int] = {}
     seconds: tuple[float, ...]  # each full scan, OSV query included
     code_scan_seconds: float  # the local part alone: reading and resolving the code
+    # The 1-minute load average when its timed scans began: other programs on the machine
+    # slow the scans, so a timing is read with it. None in reports from before it was kept.
+    load: float | None = None
+
+
+def load_average() -> float | None:
+    """The machine's 1-minute load average, where the system reports one."""
+    try:
+        return round(os.getloadavg()[0], 2)
+    except (AttributeError, OSError):
+        return None
 
 
 def measure(repo: Repo, path: Path, database: Path, runs: int) -> RepoResult:
+    load = load_average()
     seconds = []
     for _ in range(runs):
         start = time.perf_counter()
@@ -158,6 +170,7 @@ def measure(repo: Repo, path: Path, database: Path, runs: int) -> RepoResult:
         ),
         seconds=tuple(seconds),
         code_scan_seconds=code_scan,
+        load=load,
     )
 
 
@@ -201,6 +214,18 @@ class PanelReport(BaseModel):
         return statistics.median(times), p95, len(times)
 
 
+def _load_line(report: PanelReport) -> list[str]:
+    loads = sorted(r.load for r in report.results if r.load is not None)
+    if not loads:
+        return []
+    return [
+        f"- Load average (1 minute) as each project's scans began: median "
+        f"{statistics.median(loads):.1f}, from {loads[0]:.1f} to {loads[-1]:.1f}. Above the CPU "
+        "count, other programs were competing for the machine, and the timings are slower than "
+        "on an idle one."
+    ]
+
+
 def render_markdown(report: PanelReport) -> str:
     share = report.with_data / report.alerts if report.alerts else 0.0
     p50, p95, _ = report.latency()
@@ -223,6 +248,7 @@ def render_markdown(report: PanelReport) -> str:
         f"{sum(r.python_files for r in report.results):,} Python files",
         f"- Machine: {report.machine}. Measured {report.measured_at}, {report.runs} scans per "
         "repository, with the database already downloaded.",
+        *_load_line(report),
         "",
         "## Result",
         "",

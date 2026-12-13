@@ -93,3 +93,29 @@ Every request had the pinned key. `GHSA-4vqv` alternates between the same two an
 **Cost.** About 2 more calls on a night with a flip; none on a night without one.
 
 **Consequence.** A model change that flips decisions only some of the time, on few prompts, is now counted as `unstable` rather than drift on some nights. It still shows as a note every night it happens, and the dashboard shows the unstable count. The pinned set and its answers are unchanged.
+
+## Amendment, 2026-12-13: an answer seen on earlier nights is known, not changed
+
+**Context.** 15 nightly checks, 2026-11-27 to 2026-12-12, all on the pinned request keys:
+
+| Prompt | Pinned decisions | Other decisions seen | Nights |
+|---|---|---|---|
+| `GHSA-4vqv-7265-gm2w` | F1 to F9 | F9 only | 9 of 15 (counted changed on 7, unstable on 2) |
+| `GHSA-4v28-j6q3-5m4r` | F1 and F2 | F2 only | 5 of 15 (counted changed on 4, unstable on 1) |
+| `GHSA-799x-qp47-8qwq` | as pinned | F3, F6, F7 with 3 entry points | 2 (unstable both times) |
+| `GHSA-fc2g-4w5p-6whm` | as pinned | F1, F2, F3 | 1 (unstable) |
+| the other 6 | as pinned | none | 0 |
+
+Each of the first two prompts has exactly one other answer, and the model gives it again and again; no third answer has appeared. On 4 nights (2026-11-29, 12-03, 12-04, 12-12) both prompts counted as changed, so the check reported drift: issues #182, #198, #199 and #219. On 2026-12-12 each gave its other answer on both asks; asking twice (the amendment of 2026-11-30) cannot absorb an alternation this frequent. None of the other 8 prompts was ever counted as changed.
+
+**Decision.**
+- **A decision the model gave a pinned request on 3 or more distinct earlier nights is *known*** (`drift.KNOWN_AFTER = 3`, declared before the file was first written). An answer with a known decision is compared, but it is neither changed nor a note, and it is not asked again. A second ask that gives a known decision makes the prompt `unstable`, as the pinned decisions do.
+- **Known answers live in a committed file**, [`benchmarks/drift/pypi-extractor-v1-known.json`](../../benchmarks/drift/pypi-extractor-v1-known.json), written by `drift-known` from the fetched nightly reports (`fetch-nightly`). It lists each answer's request key, decisions, candidate names and the nights it was seen, and the nightly checks it read. It is pinned in `manifests/eval-sets.json`.
+- **The check never writes the file.** It changes only through a reviewed commit. A model that changed would otherwise teach the check its new answers.
+- **The file belongs to one set of pins** (their SHA-256) and to each answer's request key. Re-pinning the prompts, or a prompt whose request changes, leaves its answers unused until they are learned again.
+
+**First file.** From the 15 checks: `GHSA-4vqv` → F9 only (9 nights) and `GHSA-4v28` → F2 only (5 nights). `GHSA-799x` (2 nights) and `GHSA-fc2g` (1) stay below the threshold.
+
+**What it would have said.** Re-reading the 15 checks with this file, the 4 drift nights become ok, and 3 of the 6 notes stay notes. This is not an independent test: the file was learned from those nights. The nights after this change are the test.
+
+**Consequence.** If the model changed so that these two prompts settled on their other answers, the check would not count them. The other 8 prompts still would, and 2 changed prompts still make drift. A third answer to either prompt still counts as changed. Reports already written are not changed.

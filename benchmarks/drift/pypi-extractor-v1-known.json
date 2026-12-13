@@ -1,0 +1,69 @@
+{
+ "name": "drift-pypi-extractor-v1-known",
+ "pinned": "drift-pypi-extractor-v1",
+ "pinned_sha256": "7367ef6875414417b426d46d2f7a262b1759939925493d81bd903562bc04d34c",
+ "min_nights": 3,
+ "reports": [
+  "2026-11-27",
+  "2026-11-28",
+  "2026-11-29",
+  "2026-11-30",
+  "2026-12-01",
+  "2026-12-03",
+  "2026-12-04",
+  "2026-12-05",
+  "2026-12-06",
+  "2026-12-07",
+  "2026-12-08",
+  "2026-12-09",
+  "2026-12-10",
+  "2026-12-11",
+  "2026-12-12"
+ ],
+ "answers": [
+  {
+   "vulnerability": "GHSA-4v28-j6q3-5m4r",
+   "request_key": "af063ad31cda27031ee209a4ebff056d2f8d9ba5ea35491f8971c9db7eab5c38",
+   "decisions": {
+    "vulnerable": [
+     "F2"
+    ],
+    "entry_points": []
+   },
+   "nights": [
+    "2026-11-29",
+    "2026-12-03",
+    "2026-12-04",
+    "2026-12-09",
+    "2026-12-12"
+   ],
+   "names": {
+    "F2": "backend/open_webui/retrieval/web/utils.py:SafePlaywrightURLLoader"
+   }
+  },
+  {
+   "vulnerability": "GHSA-4vqv-7265-gm2w",
+   "request_key": "94e70e681f1927034b24a789b8931d3b427f215860f0a6ce0504fa018d31f45c",
+   "decisions": {
+    "vulnerable": [
+     "F9"
+    ],
+    "entry_points": []
+   },
+   "nights": [
+    "2026-11-27",
+    "2026-11-29",
+    "2026-12-03",
+    "2026-12-04",
+    "2026-12-05",
+    "2026-12-06",
+    "2026-12-07",
+    "2026-12-09",
+    "2026-12-12"
+   ],
+   "names": {
+    "F9": "pypdf/generic/_data_structures.py:DictionaryObject.read_from_stream"
+   }
+  }
+ ]
+}

@@ -127,6 +127,14 @@
       "sha256": "7367ef6875414417b426d46d2f7a262b1759939925493d81bd903562bc04d34c",
       "frozen": "2026-11-27",
       "what": "Live drift check: 10 PyPI prompts the nightly model answered, with its decisions (ADR 0016)"
+    },
+    {
+      "name": "drift-pypi-extractor-v1-known",
+      "path": "benchmarks/drift/pypi-extractor-v1-known.json",
+      "kind": "file",
+      "sha256": "8489d5f5328fab03d6ad4a4b60d6ccfc061b899b45814c8cd5e791c179262992",
+      "frozen": "2026-12-13",
+      "what": "Live drift check: decisions the nightly model gave a pinned prompt on 3 or more nights besides the pinned ones (ADR 0016, amendment of 2026-12-13)"
     }
   ]
 }

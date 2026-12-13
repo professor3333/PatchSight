@@ -318,3 +318,22 @@ def test_a_known_answer_is_not_asked_again(tmp_path: Path) -> None:
     text = drift.render_markdown(drift.report(pinned, "a" * 64, "2026-12-13", results), pinned)
     assert "| `V0` | known | a known answer: vulnerable: F2 `pkg/m.py:f_F2`" in text
 
+
+def test_the_committed_known_answers_belong_to_the_committed_pins() -> None:
+    import hashlib
+
+    root = Path(__file__).resolve().parents[1]
+    raw = (root / drift.PINNED).read_bytes()
+    pins = drift.Pinned.model_validate_json(raw)
+    known = drift.Known.model_validate_json((root / drift.KNOWN).read_bytes())
+    assert known.pinned_sha256 == hashlib.sha256(raw).hexdigest()
+    assert known.min_nights == drift.KNOWN_AFTER
+    cases = {c.vulnerability: c for c in pins.cases}
+    for a in known.answers:
+        assert a.request_key == cases[a.vulnerability].request_key
+        assert a.decisions != cases[a.vulnerability].expected
+        assert len(set(a.nights)) >= known.min_nights
+        assert set(a.nights) <= set(known.reports)
+    assert drift.known_decisions(known, pins, known.pinned_sha256).keys() == {
+        a.vulnerability for a in known.answers
+    }

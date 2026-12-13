@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-12T03:23:05Z",
+  "generated_at": "2026-12-13T03:27:04Z",
   "sessions": [
     {
       "name": "patchsight-kaggle-run",
@@ -683,20 +683,20 @@
     }
   ],
   "database": {
-    "db_version": "2026.12.11",
+    "db_version": "2026.12.12",
     "records": {
-      "llm, low": 3813,
+      "llm, low": 3825,
       "fallback, low": 74
     },
     "tier_reasons": {
-      "no valid second opinion": 3813,
+      "no valid second opinion": 3825,
       "fallback: extraction by qwen/qwen3.8-27b (prompt extract-v1) failed: no valid answer after one repair": 3
     },
     "second_opinions": 0,
     "builds": {
-      "built": 3653,
+      "built": 3665,
       "no_github_fix": 2312,
-      "no_python_fix": 1090,
+      "no_python_fix": 1091,
       "module_level_references": 71,
       "no_resolvable_commit": 64,
       "module_level_only": 53,
@@ -3286,6 +3286,249 @@
       "latency_p50": null,
       "latency_p90": null,
       "completion_tokens_per_second": null
+    },
+    {
+      "trace": "pypi-extract-kaggle_extractor-shard1of4-20261212T034114Z.jsonl",
+      "command": "pypi-extract",
+      "role": "kaggle_extractor",
+      "model": "ggml-org/Qwen3.8-27B-GGUF@c1869413:Q4_K_M",
+      "started": "2026-12-12T03:41:14.534000Z",
+      "outcome": "complete",
+      "seconds": 159.1,
+      "calls": 917,
+      "network_calls": 0,
+      "cache_hits": 917,
+      "rejections": 4,
+      "extractions": {
+        "dead_letter": 7,
+        "ok": 901,
+        "repaired": 1
+      },
+      "latency_p50": null,
+      "latency_p90": null,
+      "completion_tokens_per_second": null
+    },
+    {
+      "trace": "pypi-extract-kaggle_extractor-shard2of4-20261212T034401Z.jsonl",
+      "command": "pypi-extract",
+      "role": "kaggle_extractor",
+      "model": "ggml-org/Qwen3.8-27B-GGUF@c1869413:Q4_K_M",
+      "started": "2026-12-12T03:44:01.183000Z",
+      "outcome": "complete",
+      "seconds": 152.8,
+      "calls": 901,
+      "network_calls": 0,
+      "cache_hits": 901,
+      "rejections": 0,
+      "extractions": {
+        "dead_letter": 8,
+        "ok": 885
+      },
+      "latency_p50": null,
+      "latency_p90": null,
+      "completion_tokens_per_second": null
+    },
+    {
+      "trace": "pypi-extract-kaggle_extractor-shard3of4-20261212T034639Z.jsonl",
+      "command": "pypi-extract",
+      "role": "kaggle_extractor",
+      "model": "ggml-org/Qwen3.8-27B-GGUF@c1869413:Q4_K_M",
+      "started": "2026-12-12T03:46:39.190000Z",
+      "outcome": "complete",
+      "seconds": 135.5,
+      "calls": 849,
+      "network_calls": 0,
+      "cache_hits": 849,
+      "rejections": 4,
+      "extractions": {
+        "dead_letter": 5,
+        "ok": 839
+      },
+      "latency_p50": null,
+      "latency_p90": null,
+      "completion_tokens_per_second": null
+    },
+    {
+      "trace": "pypi-extract-kaggle_extractor-shard4of4-20261212T034857Z.jsonl",
+      "command": "pypi-extract",
+      "role": "kaggle_extractor",
+      "model": "ggml-org/Qwen3.8-27B-GGUF@c1869413:Q4_K_M",
+      "started": "2026-12-12T03:48:57.988000Z",
+      "outcome": "complete",
+      "seconds": 114.2,
+      "calls": 884,
+      "network_calls": 0,
+      "cache_hits": 884,
+      "rejections": 0,
+      "extractions": {
+        "dead_letter": 5,
+        "ok": 874
+      },
+      "latency_p50": null,
+      "latency_p90": null,
+      "completion_tokens_per_second": null
+    },
+    {
+      "trace": "pypi-extract-kaggle_extractor-shard1of4-20261212T100024Z.jsonl",
+      "command": "pypi-extract",
+      "role": "kaggle_extractor",
+      "model": "ggml-org/Qwen3.8-27B-GGUF@c1869413:Q4_K_M",
+      "started": "2026-12-12T10:00:24.427000Z",
+      "outcome": "complete",
+      "seconds": 123.9,
+      "calls": 917,
+      "network_calls": 0,
+      "cache_hits": 917,
+      "rejections": 4,
+      "extractions": {
+        "dead_letter": 7,
+        "ok": 901,
+        "repaired": 1
+      },
+      "latency_p50": null,
+      "latency_p90": null,
+      "completion_tokens_per_second": null
+    },
+    {
+      "trace": "pypi-extract-kaggle_extractor-shard2of4-20261212T100231Z.jsonl",
+      "command": "pypi-extract",
+      "role": "kaggle_extractor",
+      "model": "ggml-org/Qwen3.8-27B-GGUF@c1869413:Q4_K_M",
+      "started": "2026-12-12T10:02:31.513000Z",
+      "outcome": "complete",
+      "seconds": 98.1,
+      "calls": 901,
+      "network_calls": 0,
+      "cache_hits": 901,
+      "rejections": 0,
+      "extractions": {
+        "dead_letter": 8,
+        "ok": 885
+      },
+      "latency_p50": null,
+      "latency_p90": null,
+      "completion_tokens_per_second": null
+    },
+    {
+      "trace": "pypi-extract-kaggle_extractor-shard3of4-20261212T100413Z.jsonl",
+      "command": "pypi-extract",
+      "role": "kaggle_extractor",
+      "model": "ggml-org/Qwen3.8-27B-GGUF@c1869413:Q4_K_M",
+      "started": "2026-12-12T10:04:13.039000Z",
+      "outcome": "complete",
+      "seconds": 110.0,
+      "calls": 849,
+      "network_calls": 0,
+      "cache_hits": 849,
+      "rejections": 4,
+      "extractions": {
+        "dead_letter": 5,
+        "ok": 839
+      },
+      "latency_p50": null,
+      "latency_p90": null,
+      "completion_tokens_per_second": null
+    },
+    {
+      "trace": "pypi-extract-kaggle_extractor-shard1of4-20261213T030310Z.jsonl",
+      "command": "pypi-extract",
+      "role": "kaggle_extractor",
+      "model": "ggml-org/Qwen3.8-27B-GGUF@c1869413:Q4_K_M",
+      "started": "2026-12-13T03:03:10.823000Z",
+      "outcome": "complete",
+      "seconds": 118.0,
+      "calls": 917,
+      "network_calls": 0,
+      "cache_hits": 917,
+      "rejections": 4,
+      "extractions": {
+        "dead_letter": 7,
+        "ok": 901,
+        "repaired": 1
+      },
+      "latency_p50": null,
+      "latency_p90": null,
+      "completion_tokens_per_second": null
+    },
+    {
+      "trace": "pypi-extract-kaggle_extractor-shard2of4-20261213T030512Z.jsonl",
+      "command": "pypi-extract",
+      "role": "kaggle_extractor",
+      "model": "ggml-org/Qwen3.8-27B-GGUF@c1869413:Q4_K_M",
+      "started": "2026-12-13T03:05:12.733000Z",
+      "outcome": "complete",
+      "seconds": 112.4,
+      "calls": 901,
+      "network_calls": 0,
+      "cache_hits": 901,
+      "rejections": 0,
+      "extractions": {
+        "dead_letter": 8,
+        "ok": 885
+      },
+      "latency_p50": null,
+      "latency_p90": null,
+      "completion_tokens_per_second": null
+    },
+    {
+      "trace": "pypi-extract-kaggle_extractor-shard3of4-20261213T030708Z.jsonl",
+      "command": "pypi-extract",
+      "role": "kaggle_extractor",
+      "model": "ggml-org/Qwen3.8-27B-GGUF@c1869413:Q4_K_M",
+      "started": "2026-12-13T03:07:08.756000Z",
+      "outcome": "complete",
+      "seconds": 115.1,
+      "calls": 849,
+      "network_calls": 0,
+      "cache_hits": 849,
+      "rejections": 4,
+      "extractions": {
+        "dead_letter": 5,
+        "ok": 839
+      },
+      "latency_p50": null,
+      "latency_p90": null,
+      "completion_tokens_per_second": null
+    },
+    {
+      "trace": "pypi-extract-kaggle_extractor-shard4of4-20261213T030907Z.jsonl",
+      "command": "pypi-extract",
+      "role": "kaggle_extractor",
+      "model": "ggml-org/Qwen3.8-27B-GGUF@c1869413:Q4_K_M",
+      "started": "2026-12-13T03:09:07.227000Z",
+      "outcome": "complete",
+      "seconds": 121.9,
+      "calls": 884,
+      "network_calls": 0,
+      "cache_hits": 884,
+      "rejections": 0,
+      "extractions": {
+        "dead_letter": 5,
+        "ok": 874
+      },
+      "latency_p50": null,
+      "latency_p90": null,
+      "completion_tokens_per_second": null
+    },
+    {
+      "trace": "pypi-extract-kaggle_extractor-shard4of4-20261213T031807Z.jsonl",
+      "command": "pypi-extract",
+      "role": "kaggle_extractor",
+      "model": "ggml-org/Qwen3.8-27B-GGUF@c1869413:Q4_K_M",
+      "started": "2026-12-13T03:18:07.419000Z",
+      "outcome": "complete",
+      "seconds": 142.5,
+      "calls": 884,
+      "network_calls": 0,
+      "cache_hits": 884,
+      "rejections": 0,
+      "extractions": {
+        "dead_letter": 5,
+        "ok": 874
+      },
+      "latency_p50": null,
+      "latency_p90": null,
+      "completion_tokens_per_second": null
     }
   ],
   "nightly": [
@@ -4938,6 +5181,93 @@
           "completion_tokens_per_second": 344.4
         }
       ]
+    },
+    {
+      "run_id": 49007378613,
+      "event": "schedule",
+      "conclusion": "success",
+      "started": "2026-12-12T18:01:49Z",
+      "db_version": "2026.12.12",
+      "previous_version": "2026.12.11",
+      "carried": 4960,
+      "rebuilt": 1,
+      "new": 13,
+      "removed": 0,
+      "to_extract": 12,
+      "backlog": 0,
+      "gate_passed": true,
+      "published": true,
+      "extraction": {
+        "ok": 10,
+        "repaired": 2
+      },
+      "extraction_model": "qwen/qwen3.8-27b",
+      "prompt_tokens": 34238,
+      "completion_tokens": 5014,
+      "drift": "drift",
+      "drift_counts": {
+        "changed": 2,
+        "same": 8
+      },
+      "runs": [
+        {
+          "trace": "pypi-extract-extractor-20261212T180250Z.jsonl",
+          "command": "pypi-extract",
+          "role": "extractor",
+          "model": "qwen/qwen3.8-27b",
+          "started": "2026-12-12T18:02:50.728000Z",
+          "outcome": "complete",
+          "seconds": 783.5,
+          "calls": 14,
+          "network_calls": 14,
+          "cache_hits": 0,
+          "rejections": 0,
+          "extractions": {
+            "ok": 10,
+            "repaired": 2
+          },
+          "latency_p50": 1.7,
+          "latency_p90": 3.9,
+          "completion_tokens_per_second": 189.0
+        },
+        {
+          "trace": "pypi-extract-extractor-20261212T181559Z.jsonl",
+          "command": "pypi-extract",
+          "role": "extractor",
+          "model": "qwen/qwen3.8-27b",
+          "started": "2026-12-12T18:15:59.301000Z",
+          "outcome": "complete",
+          "seconds": 0.8,
+          "calls": 14,
+          "network_calls": 0,
+          "cache_hits": 14,
+          "rejections": 0,
+          "extractions": {
+            "ok": 10,
+            "repaired": 2
+          },
+          "latency_p50": null,
+          "latency_p90": null,
+          "completion_tokens_per_second": null
+        },
+        {
+          "trace": "drift-check-extractor-20261212T181715Z.jsonl",
+          "command": "drift-check",
+          "role": "extractor",
+          "model": "qwen/qwen3.8-27b",
+          "started": "2026-12-12T18:17:15.139000Z",
+          "outcome": "complete",
+          "seconds": 668.0,
+          "calls": 12,
+          "network_calls": 12,
+          "cache_hits": 0,
+          "rejections": 0,
+          "extractions": {},
+          "latency_p50": 2.2,
+          "latency_p90": 4.7,
+          "completion_tokens_per_second": 177.1
+        }
+      ]
     }
   ],
   "pricing_source": "https://console.groq.com/docs/models",
@@ -4953,12 +5283,12 @@
       "unit": "vulnerability"
     },
     {
-      "what": "Nightly extraction (16 nights)",
+      "what": "Nightly extraction (17 nights)",
       "priced_as": "qwen/qwen3.8-27b",
-      "prompt_tokens": 771469,
-      "completion_tokens": 67569,
-      "usd": 0.89,
-      "units": 16,
+      "prompt_tokens": 805707,
+      "completion_tokens": 72583,
+      "usd": 0.93,
+      "units": 17,
       "unit": "night"
     }
   ]

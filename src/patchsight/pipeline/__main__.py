@@ -3286,6 +3286,9 @@ def drift_freeze_command(
 def drift_check_command(
     root: Root = Path(),
     pinned: Annotated[Path, typer.Option(help="The pinned prompts.")] = drift.PINNED,
+    known: Annotated[
+        Path, typer.Option(help="Known answers to the pinned prompts (drift-known).")
+    ] = drift.KNOWN,
     config: Annotated[Path, typer.Option(help="LLM config.")] = Path("configs/llm.toml"),
     prompt: Annotated[Path, typer.Option(help="Prompt template.")] = Path("prompts/extract_v1.md"),
     cache: Annotated[Path, typer.Option(help="Cache root (HTTP and LLM).")] = Path(".cache"),
@@ -3306,12 +3309,19 @@ def drift_check_command(
     token = _github_token()
     raw = (root / pinned).read_bytes()
     pins = drift.Pinned.model_validate_json(raw)
+    pins_sha256 = hashlib.sha256(raw).hexdigest()
     llm_config = load_config(root / config)
     model = llm_config.models[pins.role]
     if model.model != pins.model:
         raise typer.BadParameter(
             f"the config's {pins.role} is {model.model}, the pins are {pins.model}: pin again"
         )
+    alternatives: dict[str, frozenset[drift.Decisions]] = {}
+    if (root / known).is_file():
+        answers = drift.Known.model_validate_json((root / known).read_bytes())
+        alternatives = drift.known_decisions(answers, pins, pins_sha256)
+        if answers.pinned_sha256 != pins_sha256:
+            typer.echo(f"{known} belongs to other pins: no known answers used", err=True)
     _, dump = _load_verified(root)
     by_id, groups = _github_fix_groups(dump, ",".join(c.vulnerability for c in pins.cases), None, 0)
     by_key = {g.key: g for g in groups}
@@ -3342,7 +3352,7 @@ def drift_check_command(
             vulnerabilities=len(pins.cases),
         ) as end:  # fmt: skip
             results, stopped = drift.check(
-                pins.cases, render, lambda p: first_request(model, p), llm
+                pins.cases, render, lambda p: first_request(model, p), llm, alternatives
             )
             end.update(outcome="stopped" if stopped else "complete",
                        status=dict(Counter(r.status for r in results)))  # fmt: skip
@@ -3350,7 +3360,7 @@ def drift_check_command(
         github.close()
         pypi.close()
     checked = datetime.now(UTC).date().isoformat()
-    result = drift.report(pins, hashlib.sha256(raw).hexdigest(), checked, results)
+    result = drift.report(pins, pins_sha256, checked, results)
     target = root / out
     target.parent.mkdir(parents=True, exist_ok=True)
     target.with_name(target.name + ".json").write_text(
@@ -3358,6 +3368,41 @@ def drift_check_command(
     )
     target.with_name(target.name + ".md").write_text(drift.render_markdown(result, pins), "utf-8")
     typer.echo(f"drift check: {result.verdict} ({result.counts}); {llm.network_calls} model calls")
+
+
+@app.command("drift-known")
+def drift_known_command(
+    root: Root = Path(),
+    nightly: Annotated[
+        Path, typer.Option(help="Fetched nightly runs, one folder each (fetch-nightly).")
+    ] = Path("data/interim/nightly"),
+    pinned: Annotated[Path, typer.Option(help="The pinned prompts.")] = drift.PINNED,
+    out: Annotated[Path, typer.Option(help="The known answers file.")] = drift.KNOWN,
+) -> None:
+    """Record the decisions other than the pinned ones that the nightly model gave a pinned
+    request on at least drift.KNOWN_AFTER nights, from the fetched nightly drift reports
+    (ADR 0016, amendment of 2026-12-13). Commit the file only after reading it: an answer it
+    lists stops counting as drift."""
+    import hashlib
+
+    raw = (root / pinned).read_bytes()
+    pins = drift.Pinned.model_validate_json(raw)
+    reports = [
+        drift.DriftReport.model_validate_json(path.read_bytes())
+        for path in sorted((root / nightly).glob("*/nightly-drift.json"))
+    ]
+    result = drift.learn(pins, hashlib.sha256(raw).hexdigest(), reports)
+    target = root / out
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(result.model_dump_json(indent=1) + "\n", "utf-8")
+    listed = "; ".join(
+        f"{a.vulnerability} {', '.join(a.decisions.vulnerable) or 'none'} ({len(a.nights)} nights)"
+        for a in result.answers
+    )
+    typer.echo(
+        f"{len(result.reports)} nightly checks read; {len(result.answers)} known answers"
+        f"{': ' + listed if listed else ''} -> {out}"
+    )
 
 
 @app.command("gold-sample")

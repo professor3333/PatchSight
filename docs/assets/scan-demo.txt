@@ -1,4 +1,4 @@
-Lockfile: requirements.txt (3 pinned, 1 unpinned)   Alerts: 5 (10 advisory IDs)   DB: 2026.12.06 (llm-v1)
+Lockfile: requirements.txt (3 pinned, 1 unpinned)   Alerts: 5 (10 advisory IDs)   DB: 2026.12.12.1 (llm-v1)
 
 CALLED (fix first)  3
   GHSA-8q59-q68h-6hv4 (also PYSEC-2021-142)  pyyaml 5.3.1
@@ -20,18 +20,18 @@ CALLED (fix first)  3
     at: app/main.py:13
     symbol data: low confidence
 
-IMPORTED, NOT CALLED  0
-
-NOT IMPORTED (transitive only)  1
-  GHSA-vqfr-h8mv-ghfj (also PYSEC-2026-348)  h11 0.14.0
-    your code never imports h11; transitive use is not analysed
-    symbol data: low confidence
-
 UNKNOWN (no symbol data, low confidence, or dynamic use)  1
   GHSA-gc5v-m9x4-r6x2 (also PYSEC-2026-2275)  requests 2.31.0
     symbol data is low confidence, so 'not called' cannot be claimed
     your code uses: requests.get
     at: app/main.py:3
+    symbol data: low confidence
+
+IMPORTED, NOT CALLED  0
+
+NOT IMPORTED (transitive only)  1
+  GHSA-vqfr-h8mv-ghfj (also PYSEC-2026-348)  h11 0.14.0
+    your code never imports h11; transitive use is not analysed
     symbol data: low confidence
 
 Not checked (no exact pin)  1

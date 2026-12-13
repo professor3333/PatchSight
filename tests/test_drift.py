@@ -91,6 +91,11 @@ def _results(*statuses: drift.CaseStatus) -> list[CaseResult]:
         (("same",) * 8 + ("unstable", "unstable"), "note"),
         (("same",) * 8 + ("unstable", "changed"), "note"),
         (("same",) * 7 + ("unstable", "changed", "changed"), "drift"),
+        # Amendment of 2026-12-13: a known answer is compared, and neither a change nor a note.
+        (("same",) * 8 + ("known", "known"), "ok"),
+        (("same",) * 3 + ("known", "known"), "ok"),  # 5 compared
+        (("same",) * 7 + ("known", "changed", "changed"), "drift"),
+        (("same",) * 8 + ("known", "unstable"), "note"),
     ],
 )
 def test_the_declared_verdict(statuses: tuple[drift.CaseStatus, ...], expected: str) -> None:
@@ -216,3 +221,100 @@ def test_a_changed_answer_is_asked_again_past_the_cache(tmp_path: Path) -> None:
     assert "| `V0` | unstable | pinned vulnerable: F1" in text
     assert "asked again: the pinned decisions" in text
     assert "asked again vulnerable: F2 `pkg/m.py:f_F2`" in text
+
+
+F9 = Decisions(vulnerable=("F9",), entry_points=())
+
+
+def test_a_known_answer_is_compared_but_not_changed() -> None:
+    case = _case(("F1", "F2"), n=9)
+    prompt = _prompt([f"F{i}" for i in range(1, 10)])
+    ids = [f"F{i}" for i in range(1, 10)]
+    known = drift.compare(case, _answer({"F9"}, ids), prompt, frozenset({F9}))
+    assert known.status == "known"
+    assert known.names["F9"] == "pkg/m.py:f_F9"
+    assert drift.compare(case, _answer({"F8"}, ids), prompt, frozenset({F9})).status == "changed"
+    assert drift.compare(case, _answer({"F1", "F2"}, ids), prompt, frozenset({F9})).status == (
+        "same"
+    )
+
+
+def test_a_second_answer_that_is_known_makes_the_prompt_unstable() -> None:
+    case = _case(("F1", "F2"), n=9)
+    prompt = _prompt([f"F{i}" for i in range(1, 10)])
+    ids = [f"F{i}" for i in range(1, 10)]
+    first = drift.compare(case, _answer({"F8"}, ids), prompt, frozenset({F9}))
+    again = drift.confirm(first, case, _answer({"F9"}, ids), prompt, frozenset({F9}))
+    assert again.status == "unstable"
+    still = drift.confirm(first, case, _answer({"F7"}, ids), prompt, frozenset({F9}))
+    assert still.status == "changed"
+
+
+def _night(checked: str, sha: str, *cases: CaseResult) -> drift.DriftReport:
+    return drift.DriftReport(pinned="drift-t", pinned_sha256=sha, model="m", checked=checked,
+                             verdict="ok", counts={}, cases=cases)  # fmt: skip
+
+
+def _pins(*cases: PinnedCase) -> drift.Pinned:
+    return drift.Pinned(name="drift-t", role="extractor", model="m", prompt_version="v",
+                        config_sha256="0" * 64, seed=1, pool=len(cases), cases=cases)  # fmt: skip
+
+
+def test_an_answer_becomes_known_after_three_nights_on_these_pins() -> None:
+    case_a = _case(("F1", "F2")).model_copy(update={"vulnerability": "A", "request_key": "ka"})
+    case_b = _case(("F1",)).model_copy(update={"vulnerability": "B", "request_key": "kb"})
+    pins = _pins(case_a, case_b)
+    f2 = Decisions(vulnerable=("F2",), entry_points=())
+    f3 = Decisions(vulnerable=("F3",), entry_points=())
+
+    def seen(
+        v: str, status: drift.CaseStatus, got: Decisions | None, again: Decisions | None = None
+    ) -> CaseResult:
+        return CaseResult(vulnerability=v, status=status, got=got, again=again,
+                          names={"F2": "p.py:f2", "F3": "p.py:f3"})  # fmt: skip
+
+    reports = [
+        _night("2026-12-01", "s", seen("A", "changed", f2, f2), seen("B", "changed", f3, f3)),
+        _night("2026-12-02", "s", seen("A", "unstable", f2, case_a.expected)),  # first answer
+        _night("2026-12-03", "s", seen("A", "changed", f3, f2), seen("B", "changed", f3, f3)),
+        _night("2026-12-03", "s", seen("A", "changed", f2, f2)),  # a re-run: the same night
+        _night("2026-12-04", "other", seen("B", "changed", f3, f3)),  # other pins
+        _night("2026-12-05", "s", seen("B", "input_changed", f3)),  # not compared
+        _night("2026-12-06", "s", seen("A", "same", case_a.expected)),
+    ]
+    known = drift.learn(pins, "s", reports)
+    assert [(a.vulnerability, a.decisions, a.nights) for a in known.answers] == [
+        ("A", f2, ("2026-12-01", "2026-12-02", "2026-12-03")),
+    ]  # B's F3: 2 nights on these pins; A's F3: 1
+    assert known.answers[0].request_key == "ka"
+    assert known.answers[0].names == {"F2": "p.py:f2"}
+    assert known.reports == ("2026-12-01", "2026-12-02", "2026-12-03", "2026-12-05",
+                             "2026-12-06")  # fmt: skip
+    assert drift.known_decisions(known, pins, "s") == {"A": frozenset({f2})}
+    assert drift.known_decisions(known, pins, "other") == {}  # the file is for other pins
+    repinned = _pins(case_a.model_copy(update={"request_key": "new"}), case_b)
+    assert drift.known_decisions(known, repinned, "s") == {}  # a new request: not known
+
+
+def test_a_known_answer_is_not_asked_again(tmp_path: Path) -> None:
+    from patchsight.pipeline.llm.client import LLMClient, RateLimiter
+
+    prompts = [_prompt(["F1", "F2"]).model_copy(update={"hunk_ids": (f"H{i}",)}) for i in range(2)]
+    cases = [_pinned_for(p, f"V{i}") for i, p in enumerate(prompts)]  # each pins F1
+    asked: list[str] = []
+
+    def backend(request: LLMRequest) -> tuple[str, int, int]:
+        asked.append(request.messages[0]["content"])
+        return _answer({"F2"}, ["F1", "F2"]), 5, 5
+
+    llm = LLMClient(backend, RateLimiter(100_000, 100), tmp_path / "llm")
+    f2 = Decisions(vulnerable=("F2",), entry_points=())
+    tonight = {f"V{i}": p for i, p in enumerate(prompts)}
+    results, _ = drift.check(cases, tonight.__getitem__, _request, llm, {"V0": frozenset({f2})})
+    assert [r.status for r in results] == ["known", "changed"]
+    assert asked == ["H0", "H1", "H1"]  # only the unknown answer is asked again
+    pinned = drift.Pinned(name="drift-t", role="extractor", model="m", prompt_version="v",
+                          config_sha256="0" * 64, seed=1, pool=2, cases=tuple(cases))  # fmt: skip
+    text = drift.render_markdown(drift.report(pinned, "a" * 64, "2026-12-13", results), pinned)
+    assert "| `V0` | known | a known answer: vulnerable: F2 `pkg/m.py:f_F2`" in text
+

@@ -13,6 +13,13 @@ the pinned decisions, the prompt is *unstable*, not changed: the provider can an
 request two ways, and one such prompt is not evidence that the model changed (ADR 0016,
 amendment of 2026-11-30).
 
+Some prompts are answered two ways night after night, always the same two. A decision the
+model gave the identical request on ``KNOWN_AFTER`` or more earlier nights is recorded, with
+those nights, in a committed file of known answers (``drift-known``), and an answer with it is
+``known``: compared, but not changed (ADR 0016, amendment of 2026-12-13). Drift is then a
+decision never seen before. The file is written only by a reviewed commit, never by the check
+itself, so a changed model cannot teach the check its new answers.
+
 A pinned prompt is compared only when tonight's rendering of it has the pinned request key
 (the same model, decoding parameters, prompt version and rendered text). Otherwise its input
 changed, for example an edited advisory or a config change, and the case is reported but not
@@ -25,7 +32,7 @@ and the entry points: no code, no advisory text and no rationale (rule 13).
 import random
 import re
 from collections import Counter
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
 from typing import Literal
 
@@ -48,6 +55,10 @@ MIN_CANDIDATES = 2  # a one-candidate prompt leaves only its entry points free t
 # Declared before the first live check (ADR 0016).
 DRIFT_AT = 2  # changed cases in one night that make it drift
 MIN_COMPARED = 5  # fewer compared cases, and no drift, is inconclusive
+KNOWN = Path("benchmarks/drift/pypi-extractor-v1-known.json")
+# Declared 2026-12-13, before the file was first written (ADR 0016 amendment): the distinct
+# nights an alternative decision must be seen on, on the pinned request, to become known.
+KNOWN_AFTER = 3
 
 
 class Decisions(BaseModel):
@@ -125,6 +136,7 @@ def draw(pool: Sequence[PinnedCase], size: int = SIZE, seed: int = SEED) -> list
 
 CaseStatus = Literal[
     "same",  # compared: the same decisions
+    "known",  # compared: other decisions, ones this request was given on earlier nights
     "changed",  # compared: other decisions, and asked again, not the pinned ones
     "invalid",  # compared: the answer is not the schema's JSON, nor asked again the pinned one
     "unstable",  # compared: other decisions, then asked again, the pinned ones
@@ -133,7 +145,7 @@ CaseStatus = Literal[
     "rejected",  # the provider refused to answer: not compared
     "not_run",  # the daily cap stopped the check first
 ]
-COMPARED: frozenset[CaseStatus] = frozenset({"same", "changed", "invalid", "unstable"})
+COMPARED: frozenset[CaseStatus] = frozenset({"same", "known", "changed", "invalid", "unstable"})
 
 
 class CaseResult(BaseModel):
@@ -147,24 +159,34 @@ class CaseResult(BaseModel):
     detail: str = ""  # why it was not compared
 
 
-def compare(case: PinnedCase, content: str, prompt: RenderedPrompt) -> CaseResult:
+def compare(
+    case: PinnedCase,
+    content: str,
+    prompt: RenderedPrompt,
+    known: frozenset[Decisions] = frozenset(),
+) -> CaseResult:
+    """An answer's decisions against the pinned ones, then against the case's known answers."""
     got = decisions(content)
     if got is None:
         return CaseResult(vulnerability=case.vulnerability, status="invalid")
-    status: CaseStatus = "same" if got == case.expected else "changed"
-    shown = (*case.expected.vulnerable, *got.vulnerable) if status == "changed" else ()
+    status: CaseStatus = "same" if got == case.expected else "known" if got in known else "changed"
+    shown = (*case.expected.vulnerable, *got.vulnerable) if status != "same" else ()
     return CaseResult(vulnerability=case.vulnerability, status=status, got=got,
                       names={**case.names, **names(prompt, shown)} if shown else {})  # fmt: skip
 
 
 def confirm(
-    first: CaseResult, case: PinnedCase, content: str, prompt: RenderedPrompt
+    first: CaseResult,
+    case: PinnedCase,
+    content: str,
+    prompt: RenderedPrompt,
+    known: frozenset[Decisions] = frozenset(),
 ) -> CaseResult:
     """A first answer that differed, given the answer to the same request asked again: the
-    case is ``unstable`` when the second has the pinned decisions, and keeps its status
-    otherwise, with both answers shown."""
+    case is ``unstable`` when the second has the pinned decisions or a known answer's, and
+    keeps its status otherwise, with both answers shown."""
     again = decisions(content)
-    if again is not None and again == case.expected:
+    if again is not None and (again == case.expected or again in known):
         return first.model_copy(update={"status": "unstable", "again": again})
     shown = names(prompt, again.vulnerable) if again is not None else {}
     return first.model_copy(update={"again": again, "names": {**first.names, **shown}})
@@ -175,9 +197,11 @@ def check(
     render: Callable[[str], RenderedPrompt | str],
     request_for: Callable[[RenderedPrompt], LLMRequest],
     llm: LLMClient,
+    known: Mapping[str, frozenset[Decisions]] | None = None,
 ) -> tuple[list[CaseResult], bool]:
     """Ask each pinned prompt again, in order, when tonight's request key is the pinned one,
-    and once more when its decisions differ. ``render`` gives a vulnerability's prompt
+    and once more when its decisions differ and are not a known answer (``known``: by
+    vulnerability, from ``known_decisions``). ``render`` gives a vulnerability's prompt
     tonight, or why there is none. Returns the results, and whether a daily cap stopped the
     check (the rest are then ``not_run``; a first answer that could not be asked again keeps
     its status)."""
@@ -208,11 +232,13 @@ def check(
             # The provider's message is not kept: it can name the account.
             results.append(CaseResult(vulnerability=key, status="rejected"))
             continue
-        result = compare(case, content, prompt)
+        alternatives = (known or {}).get(key, frozenset())
+        result = compare(case, content, prompt, alternatives)
         if result.status in ("changed", "invalid"):
             try:
                 with llm.tracer.advisory(key):
-                    result = confirm(result, case, llm.ask_again(request).content, prompt)
+                    again = llm.ask_again(request).content
+                    result = confirm(result, case, again, prompt, alternatives)
             except (QuotaExhaustedError, RateLimitedError):
                 stopped = True
             except ProviderRejectedError:
@@ -227,7 +253,7 @@ Verdict = Literal["ok", "note", "drift", "inconclusive"]
 def verdict(results: Sequence[CaseResult]) -> Verdict:
     """ADR 0016: drift when 2 or more cases change in one night, each confirmed by asking
     again; with fewer, inconclusive when fewer than 5 were compared, a note when one changed
-    or one was unstable, otherwise ok."""
+    or one was unstable, otherwise ok. A known answer is neither."""
     changed = sum(r.status in ("changed", "invalid") for r in results)
     if changed >= DRIFT_AT:
         return "drift"
@@ -259,7 +285,7 @@ def report(
 
 
 VERDICTS = {
-    "ok": "no decision changed",
+    "ok": "no decision changed, known answers aside",
     "note": "one decision changed, or a prompt answered two ways; below the drift threshold of 2",
     "drift": "the model's decisions changed on 2 or more pinned prompts, asked twice each",
     "inconclusive": f"fewer than {MIN_COMPARED} pinned prompts could be compared",
@@ -284,9 +310,11 @@ def render_markdown(r: DriftReport, pinned: Pinned) -> str:
         f"`{r.model}` was asked {len(pinned.cases)} prompts it answered before "
         f"(`{r.pinned}`, SHA-256 `{r.pinned_sha256}`), and its decisions were compared with "
         "the pinned answers: the candidates it marks vulnerable and the entry points it names, "
-        "before validation. Wording is not compared. An answer that differs is asked once "
-        "more: if the second has the pinned decisions, the prompt is unstable, not changed. A "
-        "prompt whose input changed since is not compared (ADR 0016).",
+        "before validation. Wording is not compared. A decision the model gave the identical "
+        f"request on {KNOWN_AFTER} or more earlier nights is known, not changed. Any other "
+        "answer that differs is asked once more: if the second has the pinned decisions or a "
+        "known answer's, the prompt is unstable, not changed. A prompt whose input changed "
+        "since is not compared (ADR 0016).",
         "",
         "| Vulnerability | Result | Detail |",
         "|---|---|---|",
@@ -294,7 +322,9 @@ def render_markdown(r: DriftReport, pinned: Pinned) -> str:
     expected = {c.vulnerability: c for c in pinned.cases}
     for c in r.cases:
         detail = c.detail
-        if c.status in ("changed", "unstable"):
+        if c.status == "known":
+            detail = f"a known answer: {_decisions(c.got, c.names)}"
+        elif c.status in ("changed", "unstable"):
             pinned_case = expected[c.vulnerability]
             detail = (f"pinned {_decisions(pinned_case.expected, c.names)}; "
                       f"tonight {_decisions(c.got, c.names)}")  # fmt: skip
@@ -305,3 +335,78 @@ def render_markdown(r: DriftReport, pinned: Pinned) -> str:
         lines.append(f"| `{c.vulnerability}` | {c.status} | {detail} |")
     lines.append("")
     return "\n".join(lines)
+
+
+class KnownAnswer(BaseModel):
+    model_config = ConfigDict(frozen=True)
+
+    vulnerability: str
+    request_key: str  # the pinned request it was given to
+    decisions: Decisions
+    nights: tuple[str, ...]  # UTC dates of the checks that saw it, first answer or second
+    names: dict[str, str]  # ``path:name`` of its vulnerable candidates
+
+
+class Known(BaseModel):
+    model_config = ConfigDict(frozen=True)
+
+    name: str
+    pinned: str  # the pins' name
+    pinned_sha256: str  # the pins these answers belong to
+    min_nights: int
+    reports: tuple[str, ...]  # UTC dates of the checks read
+    answers: tuple[KnownAnswer, ...]
+
+
+def learn(
+    pinned: Pinned,
+    pinned_sha256: str,
+    reports: Sequence[DriftReport],
+    min_nights: int = KNOWN_AFTER,
+) -> Known:
+    """The decisions other than the pinned ones that the model gave a pinned request on at
+    least ``min_nights`` distinct nights, from nightly reports on these pins. Only compared
+    cases count: their request had the pinned key."""
+    cases = {c.vulnerability: c for c in pinned.cases}
+    nights: dict[tuple[str, Decisions], set[str]] = {}
+    labels: dict[tuple[str, Decisions], dict[str, str]] = {}
+    read = sorted({r.checked for r in reports if r.pinned_sha256 == pinned_sha256})
+    for r in reports:
+        if r.pinned_sha256 != pinned_sha256:
+            continue
+        for c in r.cases:
+            case = cases.get(c.vulnerability)
+            if case is None or c.status not in COMPARED:
+                continue
+            for d in (c.got, c.again):
+                if d is None or d == case.expected:
+                    continue
+                key = (c.vulnerability, d)
+                nights.setdefault(key, set()).add(r.checked)
+                labels.setdefault(key, {}).update(
+                    {i: c.names[i] for i in d.vulnerable if i in c.names}
+                )
+    answers = tuple(
+        KnownAnswer(vulnerability=v, request_key=cases[v].request_key, decisions=d,
+                    nights=tuple(sorted(seen)), names=labels[(v, d)])
+        for (v, d), seen in sorted(nights.items(), key=lambda kv: (kv[0][0], kv[0][1].vulnerable,
+                                                                    kv[0][1].entry_points))
+        if len(seen) >= min_nights
+    )  # fmt: skip
+    return Known(name=f"{pinned.name}-known", pinned=pinned.name, pinned_sha256=pinned_sha256,
+                 min_nights=min_nights, reports=tuple(read), answers=answers)  # fmt: skip
+
+
+def known_decisions(
+    known: Known, pinned: Pinned, pinned_sha256: str
+) -> dict[str, frozenset[Decisions]]:
+    """Each pinned vulnerability's known answers, for ``check``; none when the file belongs
+    to other pins, and only answers given to the request still pinned."""
+    if known.pinned_sha256 != pinned_sha256:
+        return {}
+    keys = {c.vulnerability: c.request_key for c in pinned.cases}
+    out: dict[str, set[Decisions]] = {}
+    for a in known.answers:
+        if keys.get(a.vulnerability) == a.request_key:
+            out.setdefault(a.vulnerability, set()).add(a.decisions)
+    return {v: frozenset(ds) for v, ds in out.items()}

@@ -68,7 +68,7 @@ On the Go benchmark of Dunlap et al. (DIMVA 2024), 280 vulnerability reports:
 
 The F1 95% interval is 0.62 to 0.74. On Python the model is weaker: F1 0.488 (0.37 to 0.62) on 54 PyPI entries, most of whose labels a language model decided ([result](https://github.com/professor3333/PatchSight/blob/main/docs/evaluation.md#python-gold-set-f1)). The reports and a one-command offline reproduction are [in the repository](https://github.com/professor3333/PatchSight#results-at-a-glance).
 
-On 20 real projects pinned to their May 2024 lockfiles, **75.5% of 3,550 alerts have symbol data**, and a scan of a project with 200 or more dependencies takes **2.70 s at the median and 6.94 s at p95**, OSV query included ([report](https://github.com/professor3333/PatchSight/blob/main/docs/reports/panel-db-2026.12.04.1.md)). On 58 small programs with a known answer, no program that uses the vulnerable code is labelled "not called" or "not imported" ([fixtures](https://github.com/professor3333/PatchSight/blob/main/docs/reports/reachability-fixtures-labelled.md)).
+On 20 real projects pinned to their May 2024 lockfiles, **76.0% of 3,749 alerts have symbol data**, and a scan of a project with 200 or more dependencies takes **2.22 s at the median and 5.47 s at p95** on a quiet 8-core Mac, OSV query included ([report](https://github.com/professor3333/PatchSight/blob/main/docs/reports/panel-db-2026.12.15.md)). On 58 small programs with a known answer, no program that uses the vulnerable code is labelled "not called" or "not imported" ([fixtures](https://github.com/professor3333/PatchSight/blob/main/docs/reports/reachability-fixtures-labelled.md)).
 
 ## Status: early release
 

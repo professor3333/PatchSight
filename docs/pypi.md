@@ -73,7 +73,7 @@ On 20 real projects pinned to their May 2024 lockfiles, **76.0% of 3,749 alerts 
 ## Status: early release
 
 - Reads `requirements.txt` (exact `==` pins only), `uv.lock` and `poetry.lock`. Packages without a PyPI release version (unpinned requirements, git, URL or local sources) are listed, not guessed.
-- The [symbol database](https://github.com/professor3333/PatchSight/releases) is updated every night and covers 3,665 PyPI vulnerabilities, all at **low confidence** so far: every function the fix changed, plus the model's picks where the backfill has reached. High-confidence records are withheld until the confidence rule meets its safety target, so expect UNKNOWN where a later release may say IMPORTED, NOT CALLED.
+- The [symbol database](https://github.com/professor3333/PatchSight/releases) is updated every night and covers 3,665 PyPI vulnerabilities, all at **low confidence** so far: every function the fix changed, plus the model's picks where the backfill has reached. High-confidence records are withheld because the confidence rule missed its safety target, so expect UNKNOWN rather than IMPORTED, NOT CALLED.
 - Transitive use and dynamic code (`getattr` with a computed name, `importlib`, star imports) aren't analysed. They give UNKNOWN or NOT IMPORTED, never a false "not called".
 
 ## Links

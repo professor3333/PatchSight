@@ -86,6 +86,8 @@ Lifting the withholding needs a new ADR, and a rule that meets all of these:
 - it covers the exported callers;
 - it makes no wrong record on the injection suite.
 
+**That work is parked since 2026-12-17** ([ADR 0008](adr/0008-withhold-high-confidence.md#amendment-2026-12-17-the-tier-is-parked)), so this target stays missed. Even if every record were high confidence, only 154 of the repository panel's 3,749 alerts (4.1%), in 3 of its 20 projects, would move from UNKNOWN to "imported, not called". That is too little to justify the cost, or the risk of a wrong "not called".
+
 ### Python gold set F1
 
 **The extractor is weaker on Python than on Go, on every label set** ([report](reports/python-gold-v1-eval.md)). The target allows a gap of 0.10 to the Go F1 of 0.680, and was declared met only if all three sets were within it.

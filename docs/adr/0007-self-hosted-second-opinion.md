@@ -65,6 +65,6 @@ The declared run: gpt-oss-20b (`ggml-org/gpt-oss-20b-GGUF@41e8a94d`, MXFP4) on K
 
 The one report between them is GO-2022-0289. Its vulnerable symbol is the public `ForkExec`, which the fix did not change; the fix changed the private `forkExec`. gpt-oss-120b named `ForkExec` as an entry point and gpt-oss-20b did not, so the 20b pairing's low-confidence record misses it. Alone, gpt-oss-20b scored F1 0.602 on dev (120b: 0.626).
 
-**Decision:** the Groq gpt-oss-120b stays the second opinion. While ADR 0008 withholds high confidence, a second opinion changes no published record, so the backfill's second opinion is not urgent; it runs on Groq when a lifting rule needs it.
+**Decision:** the Groq gpt-oss-120b stays the second opinion. While ADR 0008 withholds high confidence, a second opinion changes no published record, so the backfill's second opinion is not urgent; it runs on Groq when a lifting rule needs it. (Since 2026-12-17 that work is parked: [ADR 0008](0008-withhold-high-confidence.md#amendment-2026-12-17-the-tier-is-parked).)
 
 **The test split was also run, by mistake, and is not used.** The notebook's `dunlap` mode ran every other split after the chosen one, which was meant only for `SPLIT = "all"` (replays from the cache), so it also called the model on the test split. Their accuracy was not scored and decides nothing; the operations dashboard lists the session's calls and answer statuses, as it does for every traced run. The notebook now runs only the chosen split.

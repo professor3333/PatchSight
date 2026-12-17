@@ -86,7 +86,7 @@ High confidence needs both families valid, an untruncated prompt, `subset` agree
 | test | 115 of 220 (52%) | **7.0%** (8 of 115; Wilson 95% 3.6% to 13.1%) | 2% or less |
 | Go holdout (unseen) | 36 of 83 (43%) | 0.0% (0 of 36; Wilson 95% 0.0% to 9.6%) | 2% or less |
 
-**The target is not met on test.** Six of the eight test misses are fixes that never touched the labelled symbol. Releases therefore withhold the high tier until a rule meets the target on unseen data ([ADR 0008](adr/0008-withhold-high-confidence.md)).
+**The target is not met on test.** Six of the eight test misses are fixes that never touched the labelled symbol. Releases therefore withhold the high tier until a rule meets the target on unseen data ([ADR 0008](adr/0008-withhold-high-confidence.md)). The work towards such a rule is [parked](adr/0008-withhold-high-confidence.md#amendment-2026-12-17-the-tier-is-parked): on the repository panel it could change 4.1% of alerts at most.
 
 **On the Go temporal holdout,** evaluated once as declared ([ADR 0010](adr/0010-go-temporal-holdout.md#result-2026-11-22)), the same rule had no high-confidence miss. But only 10 of its 36 high-confidence records cover every exported function the advisory lists. A published high tier would let the scanner say "imported, not called" for code that calls one of the others. So the tier stays withheld. With dotted entry points ([E6](experiments.md#e6-entry-points-resolved-on-a-dotted-boundary)) the result is the same: 0 misses in 38, 10 of 38 covered.
 

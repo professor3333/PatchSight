@@ -38,7 +38,7 @@ Licences as listed on each model's Hugging Face page, checked 2026-11-18. Exact 
 - **Evaluation data:** the Dunlap et al. Go benchmark, 280 reports with GoVulnDB's curated vulnerable symbols, split into dev (60 reports) and test (220) in [`splits/dunlap-v1.json`](../splits/dunlap-v1.json), frozen and SHA-checked before any prompt work. Reports that share a fix commit stay in one split.
 - **No few-shot examples,** so no evaluation report can leak into a prompt.
 - **Go temporal holdout** ([ADR 0010](adr/0010-go-temporal-holdout.md)): 83 GoVulnDB reports published after 2026-08-13, the day the extractor's weights were released, so neither model can have seen them. Frozen, with its evaluation declared before any model run. ChangedFuncs on it: [baseline](reports/changedfuncs-go-holdout-v1.md). Its labels are broader than the 2023 benchmark's (exported callers are listed too), so its scores do not compare with the Dunlap ones.
-- **Python gold set, in progress** ([#54](https://github.com/professor3333/PatchSight/issues/54)): 60 declared entries from a seeded sample of 120 PyPI advisories, labelled twice by one annotator. Round 2 was not blind and had a language model's help, so the agreement between the rounds (41.7% exact match) is descriptive only. A language model then decided the 35 disagreements, and no person checked them one by one, so most final labels are not a human judgement. Scores are reported on three label sets because of that, as [declared beforehand](labelling-guideline.md#how-the-score-is-reported). The [PyPI regression set](../benchmarks/pypi-regression-v1/README.md) replays 50 recorded answers through the live code on every push, to catch changes in validation, naming and record building. Neither model card states a knowledge cutoff, so the 2023 benchmark may be in the models' training data; the holdout controls for that.
+- **Python gold set** ([#54](https://github.com/professor3333/PatchSight/issues/54)): 60 declared entries from a seeded sample of 120 PyPI advisories, labelled twice by one annotator. Round 2 was not blind and had a language model's help, so the agreement between the rounds (41.7% exact match) is descriptive only. A language model then decided the 35 disagreements, and no person checked them one by one, so most final labels are not a human judgement. Scores are reported on three label sets because of that, as [declared beforehand](labelling-guideline.md#how-the-score-is-reported). The [PyPI regression set](../benchmarks/pypi-regression-v1/README.md) replays 50 recorded answers through the live code on every push, to catch changes in validation, naming and record building. Neither model card states a knowledge cutoff, so the 2023 benchmark may be in the models' training data; the holdout controls for that.
 
 ## Metrics
 
@@ -56,6 +56,16 @@ Every success target against what was measured, with each miss explained, is on 
 | gpt-oss-120b | test | 0.691 | 0.589 | 0.636 (0.57 to 0.71) | 16.8% |
 
 Intervals are bootstrapped over reports. The miss rate is the share of reports where no labelled symbol was returned. Only 54 of the 280 advisories name any changed function, so the keyword baseline misses most reports. Reports: [keyword match](reports/keyword-baseline.md), [Qwen, all](reports/extraction-dunlap-all-extract-v1-qwen3.8-27b-q4km.md), [Qwen, test](reports/extraction-dunlap-test-extract-v1-qwen3.8-27b-q4km.md), [gpt-oss, test](reports/extraction-dunlap-test-extract-v1-gpt-oss-120b.md). Rebuild the table with `make reproduce`.
+
+### Extraction on Python (gold set)
+
+| Label set | Entries | Precision | Recall | F1 (95% CI) | Miss rate |
+|---|---:|---|---|---|---|
+| Final labels | 54 | 0.457 | 0.525 | **0.488** (0.37 to 0.62) | 25.9% |
+| Both rounds agree | 20 | 0.588 | 0.769 | 0.667 (0.48 to 0.86) | 10.0% |
+| Round 1 alone | 55 | 0.479 | 0.554 | 0.514 (0.42 to 0.64) | 27.3% |
+
+Run once, as declared ([report](reports/python-gold-v1-eval.md)). **The target, within 0.10 of the Go F1, is missed.** Expect more wrong and missing picks on PyPI than the Go table suggests. The [evaluation page](evaluation.md#python-gold-set-f1) breaks the errors down. A published record keeps every changed definition, and holds no labelled symbol for 9.3% of the final entries.
 
 ### Reliability (Qwen on Kaggle, all 280 reports)
 

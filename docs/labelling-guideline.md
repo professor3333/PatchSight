@@ -76,6 +76,7 @@ Each round's file goes in through its own pull request. Once a round is complete
 - **Round 2** was labelled on 2026-12-09, and not by the rules above. Earlier reviews were visible while labelling, and a language model helped read each fix and affected release. Its file says so (`blind = false`, `assisted = true`), and 24 of its entries mark their entry points as not assessed.
 - **Agreement is therefore descriptive only:** exact match 41.7% (95% interval 29.0% to 55.0%), mean Jaccard overlap 0.514, over 60 entries ([report](reports/python-gold-v1-agreement.md)). It is not a measure of how repeatable one annotator's labels are.
 - **Round 3** was settled on 2026-12-17, and not by the rules above. A language model chose all 35 resolutions, and no person checked them one by one; the owner accepted them on those terms. Its file says so (`model_decided = true`), with what the model read and what it could have seen. 34 entries name symbols and 1 is `no_python_symbol`. Code confirmed that all 75 symbols are defined in the releases named, which says nothing about whether they are the right ones.
+- **The score** was run once on 2026-12-17, after the rules below were merged: [report](reports/python-gold-v1-eval.md), [what it means](evaluation.md#python-gold-set-f1).
 
 So of the 60 final labels, 35 are a model's decision. They are not a human gold standard, and no report may call them one.
 

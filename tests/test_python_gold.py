@@ -1,5 +1,6 @@
 """The Python gold set: the sample, the label files and their checks."""
 
+import json
 import tomllib
 from datetime import UTC, datetime
 from pathlib import Path
@@ -400,6 +401,25 @@ def test_the_committed_agreement_report_renders_from_the_committed_rounds() -> N
     )  # fmt: skip
     assert gold.render_agreement(result) == report.read_text()
     assert result.model_dump_json(indent=2) + "\n" == report.with_suffix(".json").read_text()
+
+
+def test_the_committed_scores_report_renders_from_its_data_and_the_rounds() -> None:
+    root = Path(__file__).resolve().parents[1]
+    report = root / "docs" / "reports" / f"{gold.NAME}-eval.md"
+    if not report.exists():
+        pytest.skip("no scores yet")
+    sample = gold.Sample.model_validate_json((root / gold.SAMPLE).read_text())
+    paths = {n: root / gold.DIRECTORY / f"round{n}.toml" for n in (1, 2, 3)}
+    rounds = [gold.load_labels(p) for p in paths.values()]
+    scope = gold.declared(sample)
+    _, unresolved = gold.final_labels(*rounds, scope)
+    notes = gold.caveats({n: gold.load_conditions(p) for n, p in paths.items()})
+    scores = [gold.GoldScores.model_validate(s)
+              for s in json.loads(report.with_suffix(".json").read_text())]  # fmt: skip
+    assert gold.render_scores(scores, len(unresolved), notes) == report.read_text()
+    sizes = {name: sum(lb.status == "labelled" for lb in labels)
+             for name, labels in gold.label_sets(*rounds, scope).items()}  # fmt: skip
+    assert {s.labels: s.entries for s in scores} == sizes  # scored on the pinned labels
 
 
 def test_published_records_are_scored_as_built_never_with_overrides(tmp_path: Path) -> None:

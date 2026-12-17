@@ -1,0 +1,212 @@
+[
+  {
+    "system": "Extractor alone",
+    "labels": "Final labels",
+    "entries": 54,
+    "strict": {
+      "reports": 54,
+      "true_positives": 53,
+      "false_positives": 63,
+      "false_negatives": 48,
+      "precision": 0.45689655172413796,
+      "recall": 0.5247524752475248,
+      "f1": 0.4884792626728111,
+      "miss_rate": 0.25925925925925924,
+      "exact_match": 0.42592592592592593,
+      "precision_ci95": {
+        "low": 0.3430604796663191,
+        "high": 0.6207568293775186
+      },
+      "recall_ci95": {
+        "low": 0.3697478991596639,
+        "high": 0.7093233906302662
+      },
+      "f1_ci95": {
+        "low": 0.368,
+        "high": 0.6236559139784946
+      }
+    },
+    "lenient": {
+      "reports": 54,
+      "truth_symbols": 101,
+      "truth_found": 56,
+      "recall": 0.5544554455445545,
+      "miss_rate": 0.2222222222222222
+    }
+  },
+  {
+    "system": "Published records",
+    "labels": "Final labels",
+    "entries": 54,
+    "strict": {
+      "reports": 54,
+      "true_positives": 67,
+      "false_positives": 518,
+      "false_negatives": 34,
+      "precision": 0.11452991452991453,
+      "recall": 0.6633663366336634,
+      "f1": 0.19533527696793002,
+      "miss_rate": 0.09259259259259259,
+      "exact_match": 0.24074074074074073,
+      "precision_ci95": {
+        "low": 0.06367901636233003,
+        "high": 0.22839710571498648
+      },
+      "recall_ci95": {
+        "low": 0.48484265734265736,
+        "high": 0.8642793395805439
+      },
+      "f1_ci95": {
+        "low": 0.11709377414970822,
+        "high": 0.3487983382773384
+      }
+    },
+    "lenient": {
+      "reports": 54,
+      "truth_symbols": 101,
+      "truth_found": 68,
+      "recall": 0.6732673267326733,
+      "miss_rate": 0.07407407407407407
+    }
+  },
+  {
+    "system": "Extractor alone",
+    "labels": "Both rounds agree",
+    "entries": 20,
+    "strict": {
+      "reports": 20,
+      "true_positives": 20,
+      "false_positives": 14,
+      "false_negatives": 6,
+      "precision": 0.5882352941176471,
+      "recall": 0.7692307692307693,
+      "f1": 0.6666666666666667,
+      "miss_rate": 0.1,
+      "exact_match": 0.6,
+      "precision_ci95": {
+        "low": 0.3829787234042553,
+        "high": 0.8518518518518519
+      },
+      "recall_ci95": {
+        "low": 0.5925925925925926,
+        "high": 0.92
+      },
+      "f1_ci95": {
+        "low": 0.47616071428571427,
+        "high": 0.8636363636363636
+      }
+    },
+    "lenient": {
+      "reports": 20,
+      "truth_symbols": 26,
+      "truth_found": 22,
+      "recall": 0.8461538461538461,
+      "miss_rate": 0.05
+    }
+  },
+  {
+    "system": "Published records",
+    "labels": "Both rounds agree",
+    "entries": 20,
+    "strict": {
+      "reports": 20,
+      "true_positives": 23,
+      "false_positives": 192,
+      "false_negatives": 3,
+      "precision": 0.10697674418604651,
+      "recall": 0.8846153846153846,
+      "f1": 0.1908713692946058,
+      "miss_rate": 0.0,
+      "exact_match": 0.45,
+      "precision_ci95": {
+        "low": 0.04077275544121237,
+        "high": 0.5750986842105257
+      },
+      "recall_ci95": {
+        "low": 0.7777777777777778,
+        "high": 1.0
+      },
+      "f1_ci95": {
+        "low": 0.07805968608013218,
+        "high": 0.7077419354838708
+      }
+    },
+    "lenient": {
+      "reports": 20,
+      "truth_symbols": 26,
+      "truth_found": 23,
+      "recall": 0.8846153846153846,
+      "miss_rate": 0.0
+    }
+  },
+  {
+    "system": "Extractor alone",
+    "labels": "Round 1 alone",
+    "entries": 55,
+    "strict": {
+      "reports": 55,
+      "true_positives": 56,
+      "false_positives": 61,
+      "false_negatives": 45,
+      "precision": 0.47863247863247865,
+      "recall": 0.5544554455445545,
+      "f1": 0.5137614678899082,
+      "miss_rate": 0.2727272727272727,
+      "exact_match": 0.4,
+      "precision_ci95": {
+        "low": 0.3623879627625027,
+        "high": 0.6504883612118376
+      },
+      "recall_ci95": {
+        "low": 0.42621206836414366,
+        "high": 0.7058983375959079
+      },
+      "f1_ci95": {
+        "low": 0.4177751004016064,
+        "high": 0.6368173100975569
+      }
+    },
+    "lenient": {
+      "reports": 55,
+      "truth_symbols": 101,
+      "truth_found": 59,
+      "recall": 0.5841584158415841,
+      "miss_rate": 0.23636363636363636
+    }
+  },
+  {
+    "system": "Published records",
+    "labels": "Round 1 alone",
+    "entries": 55,
+    "strict": {
+      "reports": 55,
+      "true_positives": 84,
+      "false_positives": 505,
+      "false_negatives": 17,
+      "precision": 0.14261460101867574,
+      "recall": 0.8316831683168316,
+      "f1": 0.24347826086956523,
+      "miss_rate": 0.07272727272727272,
+      "exact_match": 0.2545454545454545,
+      "precision_ci95": {
+        "low": 0.07666216184385635,
+        "high": 0.2862992188745415
+      },
+      "recall_ci95": {
+        "low": 0.7083017676767677,
+        "high": 0.9318181818181818
+      },
+      "f1_ci95": {
+        "low": 0.1394908944917945,
+        "high": 0.4327062999112686
+      }
+    },
+    "lenient": {
+      "reports": 55,
+      "truth_symbols": 101,
+      "truth_found": 85,
+      "recall": 0.8415841584158416,
+      "miss_rate": 0.05454545454545454
+    }
+  }
+]

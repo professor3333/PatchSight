@@ -173,3 +173,18 @@ def test_the_report_says_how_busy_the_machine_was() -> None:
     assert "Load average" not in older  # reports from before it was kept render as they did
     load = panel.load_average()
     assert load is None or load >= 0
+
+
+def test_the_report_calls_every_record_low_confidence_only_when_none_is_high() -> None:
+    def text(verdict: str) -> str:
+        result = panel.RepoResult(
+            name="a", commit="c" * 40, lockfile="requirements.txt", dependencies=1, pinned=1,
+            python_files=1, alerts=1, with_data=1, seconds=(1.0,), code_scan_seconds=0.5,
+            verdicts={**dict.fromkeys(VERDICTS, 0), verdict: 1},
+        )  # fmt: skip
+        return panel.render_markdown(panel.PanelReport(
+            panel="p", db_version="x", machine="m", measured_at="2026-12-17", runs=1,
+            results=(result,)))  # fmt: skip
+
+    assert "Every record is low confidence for now" in text("UNKNOWN")
+    assert "Every record is low confidence" not in text("IMPORTED_NOT_CALLED")

@@ -271,9 +271,16 @@ def render_markdown(report: PanelReport) -> str:
         "### Why alerts are `UNKNOWN`",
         "",
         "Each alert counts under the first reason the rules give, in the order of "
-        "`scan/verdicts.py`; later ones may apply too. Every record is low confidence for now "
-        "([ADR 0008](../adr/0008-withhold-high-confidence.md)), so an alert without a reference "
-        "would be `UNKNOWN` whichever reason came first.",
+        "`scan/verdicts.py`; later ones may apply too."
+        + (
+            # Only a high-confidence record can give this verdict, so the sentence would be
+            # wrong in a report that has one.
+            " Every record is low confidence for now "
+            "([ADR 0008](../adr/0008-withhold-high-confidence.md)), so an alert without a "
+            "reference would be `UNKNOWN` whichever reason came first."
+            if not totals["IMPORTED_NOT_CALLED"]
+            else ""
+        ),
         "",
         "| Reason | Alerts | Repositories |",
         "|---|---:|---:|",

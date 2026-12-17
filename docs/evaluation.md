@@ -141,7 +141,8 @@ The declared 60 advisories were sampled and frozen before any labelling, and are
 - **Round 1** was labelled on 2026-11-21.
 - **Round 2** was labelled on 2026-12-09, but not as the guideline asks. Earlier reviews were visible, and a language model helped read each fix and affected release. Its file says so, and so does every report built on it.
 - **Agreement between the rounds is descriptive only,** not self-agreement: exact match 41.7% (95% interval 29.0% to 55.0%), mean Jaccard overlap 0.514 ([report](reports/python-gold-v1-agreement.md)). 35 of the 60 entries disagree.
-- **No score is run before the disagreements are resolved** in round 3. `gold-eval` then writes `docs/reports/python-gold-v1-eval.*` with the same caveats, and the table above picks it up. The target compares the gold-set F1 with the Go F1. A model helped write round 2, so a Python F1 from these labels is weaker evidence than the Go results, whose labels no model wrote.
+- **Round 3 was decided by a language model.** It chose all 35 resolutions on 2026-12-17, and no person checked them one by one. So 35 of the 60 final labels are not a human judgement, and a Python F1 from them is much weaker evidence than the Go results, whose labels no model wrote.
+- **How the score is reported was declared before any was run** ([guideline](labelling-guideline.md#how-the-score-is-reported)): on the final labels, on the 25 entries both rounds agree on, and on round 1 alone, which was labelled blind and without a model. The target counts as met only if it holds on all three.
 
 ## What is measured, and on what
 

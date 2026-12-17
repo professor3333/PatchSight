@@ -1,0 +1,482 @@
+# Python gold set, round 3: resolve each disagreement between rounds 1 and 2.
+# Read both rounds' labels (docs/reports/python-gold-v1-agreement.md), settle each entry,
+# and say why in its note. Never look at a model's answer or a database record.
+#
+# Not settled as that asks. A language model chose all 35 resolutions on 2026-12-17, from the
+# two rounds' labels, the guideline, the advisories, the fixes and the affected releases. It is
+# not one of the two models evaluated here, though it comes from gpt-oss's vendor. No person
+# checked the entries one by one; the owner accepted the file on those terms. The model could
+# have opened the database and model results on the same machine. It says it did not, but that
+# cannot be verified, and it had seen earlier reviews of PatchSight's records.
+#
+# Checked by code, not judged: all 75 symbols are defined in the releases named.
+# entry_points_assessed = false marks entries whose entry points were not assessed.
+blind = false
+assisted = true
+model_decided = true
+
+[[label]]
+advisory = "GHSA-7m8f-hgjq-8gc9"
+package = "aiosend"
+version = "3.0.6"
+symbols = [
+    "aiosend.webhook.aiohttp_manager:AiohttpManager.register_handler.handle",
+    "aiosend.webhook.base:WebhookHandler.feed_update",
+    "aiosend.webhook.fastapi_manager:FastAPIManager.register_handler.handle",
+    "aiosend.webhook.flask_manager:FlaskManager.register_handler.handle",
+]
+entry_points = []
+entry_points_assessed = false
+status = "labelled"
+note = "Each adapter’s nested handler decodes JSON and the shared handler builds the update model before checking the signature."
+round = 3
+
+[[label]]
+advisory = "GHSA-2cp2-2r3c-7p7r"
+package = "hydra-core"
+version = "1.3.3"
+symbols = ["hydra._internal.instantiate._instantiate2:_resolve_target"]
+entry_points = []
+entry_points_assessed = false
+status = "labelled"
+note = "The resolver accepts any callable named by the configuration, while the invocation helper only runs the target already selected."
+round = 3
+
+[[label]]
+advisory = "GHSA-3vgw-585j-4m45"
+package = "bbot"
+version = "2.8.4"
+symbols = ["bbot.modules.internal.unarchive:unarchive.extract_file"]
+entry_points = []
+entry_points_assessed = false
+status = "labelled"
+note = "In BBOT 2.8.4, extract_file leaves path checks to the external tool, and the linked change checks extracted size only."
+round = 3
+
+[[label]]
+advisory = "GHSA-254f-3936-288h"
+package = "pillow"
+version = "12.3.0"
+symbols = [
+    "PIL.PdfParser:PdfParser.get_value",
+    "PIL.PdfParser:PdfParser.read_indirect",
+    "PIL.PdfParser:PdfParser.linearize_page_tree",
+]
+entry_points = [
+    "PIL.Image.Image.save",
+    "PIL.PdfParser.PdfParser",
+]
+status = "labelled"
+note = "The indirect reader passes its own unlimited depth setting to the recursive value parser, and the page walker also lacks a depth limit."
+round = 3
+
+[[label]]
+advisory = "GHSA-w9h2-px87-74vx"
+package = "vantage6"
+version = "4.1.3"
+symbols = ["vantage6.node.docker.task_manager:DockerTaskManager._setup_environment_vars"]
+entry_points = ["vantage6.cli.node.start.cli_node_start"]
+status = "labelled"
+note = "In 4.1.3 the separately distributed vantage6-node task manager accepts unchecked task variables for the algorithm, while the CLI handles local database labels."
+round = 3
+
+[[label]]
+advisory = "GHSA-jqmf-mx4f-hfr6"
+package = "vibe-trading-ai"
+version = "0.1.6"
+symbols = [
+    "agent.src.tools.bash_tool:BashTool.execute",
+    "agent.src.tools.background_tools:BackgroundManager._execute",
+    "agent.backtest.runner:_load_module_from_file",
+    "agent.src.tools.web_reader_tool:read_url",
+    "agent.src.shadow_account.codegen:_env",
+]
+entry_points = [
+    "agent.src.tools.bash_tool.BashTool.execute",
+    "agent.src.tools.background_tools.BackgroundRunTool.execute",
+    "agent.backtest.runner.main",
+    "agent.src.tools.web_reader_tool.WebReaderTool.execute",
+    "agent.src.shadow_account.codegen.render_signal_engine",
+]
+status = "labelled"
+note = "The five implementations act on unchecked input during command execution, module loading, URL retrieval and template rendering, while the registry only exposes the tools."
+round = 3
+
+[[label]]
+advisory = "GHSA-rxff-vr5r-8cj5"
+package = "streamlit"
+version = "1.36.0"
+symbols = ["streamlit.web.server.app_static_file_handler:AppStaticFileHandler.validate_absolute_path"]
+entry_points = ["streamlit.web.server.app_static_file_handler.AppStaticFileHandler"]
+status = "labelled"
+note = "On Windows, validate_absolute_path inspects the requested file before Tornado has verified that the path belongs under the static directory."
+round = 3
+
+[[label]]
+advisory = "GHSA-vfgx-5q85-58q3"
+package = "openssl-encrypt"
+version = "1.3.5"
+symbols = [
+    "openssl_encrypt.modules.steganography.stego_core:SteganographyBase.__init__",
+    "openssl_encrypt.modules.steganography.stego_core:SteganographyUtils.generate_pseudorandom_sequence",
+    "openssl_encrypt.modules.steganography.stego_flac:FLACSteganography._extract_from_flac_samples",
+    "openssl_encrypt.modules.steganography.stego_flac:FLACSteganography._hide_in_flac_samples",
+    "openssl_encrypt.modules.steganography.stego_image:LSBImageStego.extract_data",
+    "openssl_encrypt.modules.steganography.stego_image:LSBImageStego.hide_data",
+    "openssl_encrypt.modules.steganography.stego_mp3:MP3Steganography._extract_from_mp3_frames",
+    "openssl_encrypt.modules.steganography.stego_mp3:MP3Steganography._hide_in_mp3_frames",
+    "openssl_encrypt.modules.steganography.stego_tiff:TIFFSteganography._extract_from_tiff",
+    "openssl_encrypt.modules.steganography.stego_tiff:TIFFSteganography._hide_in_tiff",
+    "openssl_encrypt.modules.steganography.stego_wav:WAVSteganography._extract_from_wav_samples",
+    "openssl_encrypt.modules.steganography.stego_wav:WAVSteganography._hide_in_wav_samples",
+    "openssl_encrypt.modules.steganography.stego_webp:WEBPSteganography._extract_from_lossless_webp",
+    "openssl_encrypt.modules.steganography.stego_webp:WEBPSteganography._hide_in_lossless_webp",
+]
+entry_points = []
+entry_points_assessed = false
+status = "labelled"
+note = "In the final 1.3.5 release, the older steganography modules shorten the seed in the base constructor and use predictable generators to select pixels and samples."
+round = 3
+
+[[label]]
+advisory = "GHSA-37cf-r3w2-gjfw"
+package = "django-nopassword"
+version = "4.0.2"
+symbols = [
+    "nopassword.models:LoginCode",
+    "nopassword.models:LoginCode.create_code_for_user",
+]
+entry_points = [
+    "nopassword.forms.LoginForm.save",
+    "nopassword.models.LoginCode.create_code_for_user",
+]
+status = "labelled"
+note = "In 4.0.2, create_code_for_user puts the login secret into a database field declared on the model, while save only sets defaults and a timestamp."
+round = 3
+
+[[label]]
+advisory = "GHSA-mg2x-mggj-6955"
+package = "apache-airflow"
+version = "2.6.0"
+symbols = ["airflow.models.trigger:Trigger.from_object"]
+entry_points = []
+entry_points_assessed = false
+status = "labelled"
+note = "In 2.6.0 the factory passes serialized arguments straight into the metadata row without encryption, while the constructor simply assigns the supplied fields."
+round = 3
+
+[[label]]
+advisory = "GHSA-39ph-wr67-j4xq"
+package = "loguru"
+version = "0.5.2"
+symbols = [
+    "loguru._better_exceptions:ExceptionFormatter._extract_frames",
+    "loguru._logger:Logger._log",
+    "loguru._logger:Logger.add",
+]
+entry_points = [
+    "loguru.logger.add",
+    "loguru.logger.exception",
+    "loguru.logger.info",
+]
+status = "labelled"
+note = "The advisory leaves the source of the disclosure unclear, and the linked guidance covers both untrusted message formatting and default exception diagnostics that include local values."
+round = 3
+
+[[label]]
+advisory = "GHSA-h47f-gmjp-m7rr"
+package = "compliance-trestle"
+version = "4.0.3"
+symbols = ["trestle.core.remote.security:URLSecurityValidator"]
+entry_points = []
+entry_points_assessed = false
+status = "labelled"
+note = "The validator treats equivalent addresses differently across its hostname and network checks, so the flaw spans the class."
+round = 3
+
+[[label]]
+advisory = "GHSA-cwqr-hh33-gh44"
+package = "filelock"
+version = "4.2.0"
+symbols = ["filelock._read_write:ReadWriteLock._configure_and_begin"]
+entry_points = [
+    "filelock.ReadWriteLock.acquire_read",
+    "filelock.ReadWriteLock.acquire_write",
+    "filelock.AsyncReadWriteLock.acquire_read",
+    "filelock.AsyncReadWriteLock.acquire_write",
+]
+status = "labelled"
+note = "After the connection helper returns, setting the journal mode during lock setup forces SQLite to load the schema without a work limit."
+round = 3
+
+[[label]]
+advisory = "GHSA-fqvv-jvhr-g5jc"
+package = "firefighter-incident"
+version = "0.0.53"
+symbols = [
+    "firefighter.raid.serializers:LandbotIssueRequestSerializer.create",
+    "firefighter.raid.views:CreateJiraBotView",
+]
+entry_points = ["firefighter.raid.views.CreateJiraBotView.post"]
+status = "labelled"
+note = "The view allows anonymous access and the serializer’s create method forwards unchecked attachment URLs for retrieval."
+round = 3
+
+[[label]]
+advisory = "GHSA-2ww3-72rp-wpp4"
+package = "semantic-kernel"
+version = "1.39.2"
+symbols = []
+entry_points = []
+status = "no_python_symbol"
+note = "Although OSV lists PyPI, Semantic Kernel for Python 1.39.2 leaves download_file unregistered, so agents cannot call it through the plugin as they could in .NET."
+round = 3
+
+[[label]]
+advisory = "GHSA-pg36-wpm5-g57p"
+package = "waitress"
+version = "1.3.1"
+symbols = [
+    "waitress.parser:HTTPRequestParser.parse_header",
+    "waitress.parser:get_header_lines",
+    "waitress.receiver:ChunkedReceiver.received",
+    "waitress.utilities:find_double_newline",
+]
+entry_points = []
+entry_points_assessed = false
+status = "labelled"
+note = "These four routines accept bare line feeds at message boundaries or within headers and chunks, while the request receiver delegates boundary detection."
+round = 3
+
+[[label]]
+advisory = "GHSA-m84c-4c34-28gf"
+package = "llama-index-core"
+version = "0.12.40"
+symbols = ["llama_index.core.workflow.context_serializers:JsonPickleSerializer.deserialize"]
+entry_points = [
+    "llama_index.core.workflow.JsonPickleSerializer.deserialize",
+    "llama_index.core.workflow.Context.from_dict",
+]
+status = "labelled"
+note = "The deserialize method alone loads incoming data as a pickle, which explains the warning added to that method."
+round = 3
+
+[[label]]
+advisory = "GHSA-v9w6-9hq9-33ch"
+package = "lightrag-hku"
+version = "1.3.7"
+symbols = ["lightrag.api.routers.document_routes:create_document_routes.upload_to_input_dir"]
+entry_points = ["lightrag.api.routers.document_routes.create_document_routes"]
+status = "labelled"
+note = "The nested upload handler uses the submitted filename to choose the file destination, while the enclosing function registers the routes."
+round = 3
+
+[[label]]
+advisory = "GHSA-6rrm-xxvh-7r87"
+package = "glance"
+version = "2012.2"
+symbols = ["glance.api.v1.images:Controller.delete"]
+entry_points = []
+entry_points_assessed = false
+status = "labelled"
+note = "In Glance 2012.2, the v1 delete method can remove image data before the registry checks ownership, an order reversed in 2012.2.1."
+round = 3
+
+[[label]]
+advisory = "PYSEC-2026-4009"
+package = "local-operator"
+version = "0.47.4"
+symbols = ["local_operator.agents:AgentRegistry.import_agent"]
+entry_points = [
+    "local_operator.agents.AgentRegistry.import_agent",
+    "local_operator.server.routes.agents.import_agent",
+]
+status = "labelled"
+note = "The import method uses an identifier from the archive to choose which local directory to replace before it validates the profile."
+round = 3
+
+[[label]]
+advisory = "GHSA-cr45-98w9-gwqx"
+package = "archivebox"
+version = "0.7.4"
+symbols = ["archivebox.core.views:SnapshotView.get"]
+entry_points = []
+entry_points_assessed = false
+status = "labelled"
+note = "In 0.7.4 the snapshot view’s get method serves archived files directly on the admin origin, and the later byte-range helper is absent."
+round = 3
+
+[[label]]
+advisory = "GHSA-j36m-hv43-7w7m"
+package = "keystone"
+version = "9.3.0"
+symbols = ["keystone.assignment.core:Manager.get_roles_for_groups"]
+entry_points = ["keystone.assignment.core.Manager.get_roles_for_groups"]
+status = "labelled"
+note = "The group role lookup passes an empty group list to a query that then omits the membership restriction."
+round = 3
+
+[[label]]
+advisory = "GHSA-7mpr-5m44-h73r"
+package = "markdownify"
+version = "0.14.0"
+symbols = [
+    "markdownify:MarkdownConverter.__getattr__",
+    "markdownify:MarkdownConverter.convert_hn",
+]
+entry_points = [
+    "markdownify.markdownify",
+    "markdownify.MarkdownConverter.convert",
+]
+status = "labelled"
+note = "Dynamic dispatch accepts heading numbers beyond the six HTML levels and the renderer uses that unchecked number to size the prefix."
+round = 3
+
+[[label]]
+advisory = "GHSA-84m7-p3x7-pcfv"
+package = "mcp"
+version = "1.29.1"
+symbols = [
+    "mcp.server.streamable_http_manager:StreamableHTTPSessionManager._handle_stateful_request",
+    "mcp.server.streamable_http_manager:StreamableHTTPSessionManager._handle_stateful_request.run_server",
+]
+entry_points = []
+entry_points_assessed = false
+status = "labelled"
+note = "The manager registers sessions without a limit and its nested runner skips cleanup for sessions the transport has already terminated."
+round = 3
+
+[[label]]
+advisory = "GHSA-f26r-j276-ggg4"
+package = "mcp-atlassian"
+version = "0.21.1"
+symbols = [
+    "mcp_atlassian.confluence.attachments:AttachmentsMixin.upload_attachment",
+    "mcp_atlassian.jira.attachments:AttachmentsMixin.upload_attachment",
+]
+entry_points = [
+    "mcp_atlassian.confluence.ConfluenceFetcher.upload_attachment",
+    "mcp_atlassian.jira.JiraFetcher.upload_attachment",
+]
+status = "labelled"
+note = "The Jira and Confluence upload methods each accept a local file path without checking whether the file is approved for upload."
+round = 3
+
+[[label]]
+advisory = "GHSA-9mwf-mw74-9cv5"
+package = "apache-airflow-providers-apache-hive"
+version = "5.1.2"
+symbols = ["airflow.providers.apache.hive.hooks.hive:HiveCliHook._prepare_cli_cmd"]
+entry_points = ["airflow.providers.apache.hive.hooks.hive.HiveCliHook.run_cli"]
+status = "labelled"
+note = "The command builder in 5.1.2 uses unchecked connection fields in the Beeline URL, and release candidate 5.1.3rc1 already validates them."
+round = 3
+
+[[label]]
+advisory = "GHSA-hhrp-gw25-jr43"
+package = "ray"
+version = "2.55.1"
+symbols = ["ray.data._internal.datasource.webdataset_datasource:_default_decoder"]
+entry_points = ["ray.data.read_webdataset"]
+status = "labelled"
+note = "The default WebDataset decoder chooses the unsafe loaders for individual file formats, while the data source delegates decoding to it."
+round = 3
+
+[[label]]
+advisory = "GHSA-cm54-3vvf-f5p8"
+package = "nova"
+version = "2012.1.1"
+symbols = [
+    "nova.virt.disk.api:_inject_admin_password_into_fs",
+    "nova.virt.disk.api:_inject_file_into_fs",
+    "nova.virt.disk.api:_inject_key_into_fs",
+    "nova.virt.disk.api:_inject_metadata_into_fs",
+    "nova.virt.disk.api:_inject_net_into_fs",
+]
+entry_points = []
+entry_points_assessed = false
+status = "labelled"
+note = "In Nova 2012.1.1, all five writers, including the metadata writer, use guest paths without checking whether links resolve outside the mounted image."
+round = 3
+
+[[label]]
+advisory = "GHSA-p5w8-wqhj-9hhf"
+package = "sqlparse"
+version = "0.4.1"
+symbols = ["sqlparse.filters.others:StripCommentsFilter._process._get_insert_token"]
+entry_points = ["sqlparse.format"]
+status = "labelled"
+note = "The nested helper runs the costly regular expression when choosing a replacement for a stripped comment."
+round = 3
+
+[[label]]
+advisory = "GHSA-2hmp-5wqg-f24h"
+package = "plotai"
+version = "0.0.6"
+symbols = ["plotai.code.executor:Executor.run"]
+entry_points = ["plotai.PlotAI.make"]
+status = "labelled"
+note = "The run method executes generated plotting code directly, which is the operation the patch disables."
+round = 3
+
+[[label]]
+advisory = "GHSA-7c4h-w765-6pwg"
+package = "suricata-update"
+version = "1.0.0a1"
+symbols = [
+    "suricata.update.main:Config.load",
+    "suricata.update.sources:Index.reload",
+    "suricata.update.sources:get_enabled_sources",
+]
+entry_points = ["suricata.update.main.main"]
+status = "labelled"
+note = "In 1.0.0a1, the only affected release listed, the configuration loader, index reload method and enabled-source reader each use the unsafe YAML loader."
+round = 3
+
+[[label]]
+advisory = "GHSA-c39v-8hrw-h448"
+package = "chainlit"
+version = "2.10.0"
+symbols = [
+    "chainlit.socket:restore_existing_session",
+    "chainlit.socket:connect",
+]
+entry_points = ["chainlit.socket.connect"]
+status = "labelled"
+note = "The connection handler omits the authenticated user when requesting restoration, and the restore function reattaches the session without checking its owner."
+round = 3
+
+[[label]]
+advisory = "GHSA-378x-6p4f-8jgm"
+package = "skops"
+version = "0.12.0"
+symbols = ["skops.card._model_card:_load_model"]
+entry_points = ["skops.card.Card.get_model"]
+status = "labelled"
+note = "The model-loading helper selects joblib automatically for non-ZIP files, and the card delegates that choice to it."
+round = 3
+
+[[label]]
+advisory = "GHSA-fp7w-m676-w7gc"
+package = "social-auth-core"
+version = "4.9.1"
+symbols = ["social_core.backends.vend:VendOAuth2"]
+entry_points = []
+entry_points_assessed = false
+status = "labelled"
+note = "The Vend backend uses the shop to fetch a profile but inherits an identity lookup that treats the shop-local ID as globally unique."
+round = 3
+
+[[label]]
+advisory = "GHSA-mg2x-mggj-6955"
+package = "apache-airflow-providers-cncf-kubernetes"
+version = "6.1.0"
+symbols = [
+    "airflow.providers.cncf.kubernetes.operators.pod:KubernetesPodOperator.execute_async",
+    "airflow.providers.cncf.kubernetes.operators.pod:KubernetesPodOperator.invoke_defer_method",
+    "airflow.providers.cncf.kubernetes.triggers.pod:KubernetesPodTrigger.serialize",
+]
+entry_points = ["airflow.providers.cncf.kubernetes.operators.pod.KubernetesPodOperator"]
+status = "labelled"
+note = "In 6.1.0, asynchronous execution loads the configuration and the deferral method passes its contents to the trigger for serialization into metadata."
+round = 3

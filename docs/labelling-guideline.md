@@ -58,7 +58,7 @@ The sample is frozen in `annotations/python-gold-v1/sample.json`: 120 advisories
 2. **Round 2, at least a week later:** `gold-round --round 2` writes fresh stubs for the same 60, in a different order. Label them without opening round 1.
 3. **Agreement:** `gold-agreement` reports the exact-match share and the mean Jaccard overlap, with intervals, and lists each disagreement.
 4. **Resolution:** `gold-round --round 3` writes stubs for the disagreements only. Settle each one there, saying why in the note.
-5. **Scoring:** `gold-eval <pypi-extract outcomes> --db <database>` scores the extractor and the published records against the final labels.
+5. **Scoring:** `gold-eval <pypi-extract outcomes> --db <database>` scores the extractor and the published records, as [declared below](#how-the-score-is-reported).
 
 Each round's file goes in through its own pull request. Once a round is complete, the same pull request pins it in `manifests/eval-sets.json` (`eval-sets --repin`, or a new entry for a new file), so it cannot change afterwards without the change being seen ([ADR 0014](adr/0014-evaluation-sets-pinned-in-git.md)).
 
@@ -68,11 +68,26 @@ Each round's file goes in through its own pull request. Once a round is complete
 - **Choose the advisories before labelling,** by a recorded random seed, and keep them out of every prompt and few-shot example.
 - **A label joins the gold set only after review,** through a pull request (design rule 9).
 - **Self-agreement is reported per advisory,** comparing the two rounds as the exact-match share and the mean Jaccard overlap of the symbol sets, with a bootstrap interval. Disagreements are resolved in a third pass, and the resolution is recorded.
-- **A round labelled any other way says so.** If a round was not blind, or a language model helped read the fixes, its file sets `blind = false` or `assisted = true` above the first entry. `gold-check` prints the caveats, the agreement report calls itself descriptive rather than self-agreement, and the score report lists them above the scores.
+- **A round labelled any other way says so.** If a round was not blind, or a language model helped read the fixes, its file sets `blind = false` or `assisted = true` above the first entry. If a language model chose the labels and no person checked each one, it also sets `model_decided = true`. `gold-check` prints the caveats, the agreement report calls itself descriptive rather than self-agreement, and the score report lists them above the scores.
 
 ## How `python-gold-v1` was labelled
 
 - **Round 1** was labelled on 2026-11-21, by the rules above.
 - **Round 2** was labelled on 2026-12-09, and not by the rules above. Earlier reviews were visible while labelling, and a language model helped read each fix and affected release. Its file says so (`blind = false`, `assisted = true`), and 24 of its entries mark their entry points as not assessed.
 - **Agreement is therefore descriptive only:** exact match 41.7% (95% interval 29.0% to 55.0%), mean Jaccard overlap 0.514, over 60 entries ([report](reports/python-gold-v1-agreement.md)). It is not a measure of how repeatable one annotator's labels are.
-- **Round 3** resolves the 35 disagreements. Scores come after it, with the same caveats.
+- **Round 3** was settled on 2026-12-17, and not by the rules above. A language model chose all 35 resolutions, and no person checked them one by one; the owner accepted them on those terms. Its file says so (`model_decided = true`), with what the model read and what it could have seen. 34 entries name symbols and 1 is `no_python_symbol`. Code confirmed that all 75 symbols are defined in the releases named, which says nothing about whether they are the right ones.
+
+So of the 60 final labels, 35 are a model's decision. They are not a human gold standard, and no report may call them one.
+
+## How the score is reported
+
+Declared on 2026-12-17, before any score was run on any of these labels.
+
+- **What is scored:** the extractor's own picks, from the PyPI backfill's recorded answers under the current `configs/llm.toml`, and the records of `db-2026.12.15` as the pipeline built them.
+- **Three label sets, always reported together:**
+  1. **the final labels**, the measure declared on 2026-11-20, and the number given first;
+  2. **the entries both rounds agree on** (25), which needed no resolution. They are probably the easier ones, since the two rounds did not differ on them;
+  3. **round 1 alone**, the only labels made blind and without a language model.
+- **The target,** an F1 within 0.10 of the Go F1, is the extractor's strict F1 against the Dunlap F1 over all reports. It counts as **met only if it holds on all three sets.** Otherwise it is missed.
+- **Nothing changes after the score is seen:** no label, no name, no setting. A label found wrong later is listed beside the score and not corrected in this version of the set.
+- **A known naming difference stays.** `vibe-trading-ai`'s labels follow its repository (`agent.src.tools…`), while the installed package has no `agent` level. The strict score compares exact names; the lenient one, reported beside it, allows for this.

@@ -97,6 +97,14 @@
       "what": "Python gold set: the owner's round 2 labels for the declared 60 (not blind, with a language model's help; the file's keys say so)"
     },
     {
+      "name": "python-gold-v1-round3",
+      "path": "annotations/python-gold-v1/round3.toml",
+      "kind": "file",
+      "sha256": "62fa5ede6c94fa587e74db6897a45ac2eb9bb74b4f7300dd12f61d51895a4974",
+      "frozen": "2026-12-17",
+      "what": "Python gold set: the 35 disagreements, resolved by a language model and not checked one by one by a person (the file's keys say so)"
+    },
+    {
       "name": "reachability-fixtures",
       "path": "tests/fixtures/reachability",
       "kind": "folder",

@@ -7,6 +7,7 @@ from pathlib import Path
 import pytest
 
 from patchsight.eval import scorecard
+from patchsight.pipeline.benchmarks import python_gold as gold
 from patchsight.pipeline.llm.config import load_config
 from patchsight.pipeline.locator.masked import LocatorReport, VariantScores
 from patchsight.pipeline.nightly_runs import NightlyRun
@@ -33,6 +34,32 @@ def test_the_newest_published_database_counts_and_a_shadow_never(tmp_path: Path)
     assert scorecard.latest(tmp_path, "panel").name == "panel-db-2026.11.18.1.json"
     with pytest.raises(FileNotFoundError):
         scorecard.latest(tmp_path, "reachability-fixtures")
+
+
+@pytest.mark.parametrize(
+    ("final", "agreed", "first", "status"),
+    [(0.60, 0.70, 0.62, "met"), (0.70, 0.70, 0.40, "missed"), (0.40, 0.70, 0.70, "missed")],
+)
+def test_the_gold_target_is_met_only_when_every_label_set_agrees(
+    tmp_path: Path, final: float, agreed: float, first: float, status: str
+) -> None:
+    go = f"extraction-dunlap-all-{scorecard.EXTRACTOR}.json"
+    (tmp_path / go).write_text((REPO / scorecard.REPORTS / go).read_text())
+    [score] = gold.score_against(
+        [gold.Label(advisory="A", package="p", version="1", symbols=("p:x",), status="labelled",
+                    round=1)],
+        {"Extractor alone": {"A/p": {"p.x"}}}, 10,
+    )  # fmt: skip
+    rows = [
+        score.model_copy(update={"labels": labels, "strict": score.strict.model_copy(
+            update={"f1": f1})}).model_dump(mode="json")
+        for labels, f1 in ((gold.FINAL, final), (gold.AGREED, agreed), (gold.FIRST, first))
+    ]  # fmt: skip
+    (tmp_path / f"{gold.NAME}-eval.json").write_text(json.dumps(rows))
+    row = scorecard.python_gold(tmp_path)  # the Go F1 is 0.680
+    assert row.status == status
+    assert f"F1 {final:.3f} on the final labels" in row.measured
+    assert f"{first:.3f} on round 1 alone" in row.measured
 
 
 def test_only_the_marked_section_is_replaced() -> None:

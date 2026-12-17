@@ -3620,10 +3620,11 @@ def gold_eval_command(
     rounds = [n for n in (1, 2, 3) if _gold_round(root, n).exists()]
     notes = gold.caveats({n: gold.load_conditions(_gold_round(root, n)) for n in rounds})
     sample = gold.Sample.model_validate_json((root / gold.SAMPLE).read_text("utf-8"))
-    final, unresolved = gold.final_labels(
+    given = (
         gold.load_labels(_gold_round(root, 1)), gold.load_labels(_gold_round(root, 2)),
-        gold.load_labels(third) if third.exists() else [], scope=gold.declared(sample),
+        gold.load_labels(third) if third.exists() else [], gold.declared(sample),
     )  # fmt: skip
+    _, unresolved = gold.final_labels(*given)
     extractor: dict[str, set[str]] = {}
     for source in extractions:
         for key, run in llm_records.load(root / source).items():
@@ -3634,18 +3635,19 @@ def gold_eval_command(
         published = gold.published_symbols(opened)
     finally:
         opened.close()
-    scores = gold.score_against(final, {"Extractor alone": extractor,
-                                        "Published records": published})  # fmt: skip
-    labelled = sum(label.status == "labelled" for label in final)
+    systems = {"Extractor alone": extractor, "Published records": published}
+    scores = [s for name, labels in gold.label_sets(*given).items()
+              for s in gold.score_against(labels, systems, name=name)]  # fmt: skip
     target = root / "docs" / "reports" / f"{gold.NAME}-eval"
     target.with_suffix(".md").write_text(
-        gold.render_scores(scores, labelled, len(unresolved), notes), "utf-8"
+        gold.render_scores(scores, len(unresolved), notes), "utf-8"
     )
     target.with_suffix(".json").write_text(
         json.dumps([s.model_dump(mode="json") for s in scores], indent=2) + "\n", "utf-8"
     )
     for s in scores:
-        typer.echo(f"{s.system}: F1 {s.strict.f1:.3f}, lenient recall {s.lenient.recall:.3f}")
+        typer.echo(f"{s.labels} ({s.entries}), {s.system}: F1 {s.strict.f1:.3f}, "
+                   f"lenient recall {s.lenient.recall:.3f}")  # fmt: skip
 
 
 @app.command("regression-freeze")

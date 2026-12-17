@@ -28,7 +28,7 @@ from patchsight.eval.panel import PanelReport
 from patchsight.eval.reachability import FixtureRun
 from patchsight.pipeline.benchmarks.extraction import BOOTSTRAP, ExtractionRun
 from patchsight.pipeline.benchmarks.keyword import Report as KeywordReport
-from patchsight.pipeline.benchmarks.python_gold import DECLARED, GoldScores
+from patchsight.pipeline.benchmarks.python_gold import AGREED, DECLARED, FINAL, FIRST, GoldScores
 from patchsight.pipeline.benchmarks.python_gold import NAME as GOLD
 from patchsight.pipeline.locator.masked import LocatorReport, VariantScores
 from patchsight.pipeline.operations import OperationsReport
@@ -160,18 +160,23 @@ def high_confidence_misses(reports: Path, dotted: bool) -> Row:
 
 
 def python_gold(reports: Path) -> Row:
+    """Met only when every label set agrees (declared before any score was run): most of the
+    final labels rest on resolutions a language model decided, so they cannot carry the
+    target alone."""
     path = reports / f"{GOLD}-eval.json"
     target, threshold = "Python gold set F1", "within 0.10 of the Go F1"
     if not path.exists():
         return Row(target=target, threshold=threshold, measured="—",
                    status="not measured yet", sources=("labelling-guideline.md",))  # fmt: skip
     scores = [GoldScores.model_validate(s) for s in json.loads(path.read_text())]
-    gold = next(s for s in scores if s.system == "Extractor alone").strict.f1
+    f1 = {s.labels: s.strict.f1 for s in scores if s.system == "Extractor alone"}
     go_path = reports / f"extraction-dunlap-all-{EXTRACTOR}.json"
     go = ExtractionRun.model_validate_json(go_path.read_text()).extraction.f1
     return Row(target=target, threshold=threshold,
-               measured=f"F1 {gold:.3f}; Go {go:.3f}, a gap of {abs(gold - go):.3f}",
-               status="met" if abs(gold - go) <= 0.10 else "missed",
+               measured=f"F1 {f1[FINAL]:.3f} on the final labels, {f1[AGREED]:.3f} where both "
+                        f"rounds agree, {f1[FIRST]:.3f} on round 1 alone; Go {go:.3f}",
+               status="met" if all(abs(f1[n] - go) <= 0.10 for n in (FINAL, AGREED, FIRST))
+               else "missed",
                sources=(_source(path), _source(go_path)))  # fmt: skip
 
 
@@ -358,7 +363,9 @@ def extraction_splits(reports: Path) -> list[SplitRow]:
     label = f"Python gold set ({DECLARED} declared)"
     if gold.exists():
         scores = [GoldScores.model_validate(s) for s in json.loads(gold.read_text())]
-        strict = next(s for s in scores if s.system == "Extractor alone").strict
+        strict = next(
+            s for s in scores if s.system == "Extractor alone" and s.labels == FINAL
+        ).strict
         found.append(SplitRow(split=label, scores=strict, changedfuncs_f1=None,
                               keyword_f1=None, source=_source(gold)))  # fmt: skip
     else:

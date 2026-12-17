@@ -183,6 +183,8 @@ class Conditions(BaseModel):
 
     blind: bool = True  # labelled without seeing another round, a model's answer or a record
     assisted: bool = False  # a language model helped read the fix and the affected release
+    # A language model chose the labels, and no person checked them one by one.
+    model_decided: bool = False
 
 
 def load_conditions(path: Path) -> Conditions:
@@ -200,7 +202,13 @@ def caveats(rounds: Mapping[int, Conditions]) -> tuple[str, ...]:
                 f"Round {number} was not labelled blind: earlier reviews were visible while "
                 "labelling."
             )
-        if conditions.assisted:
+        if conditions.model_decided:
+            notes.append(
+                f"Round {number}'s labels were decided by a language model, and no person "
+                "checked them one by one. They are a model's reading of each fix, not a human "
+                "judgement."
+            )
+        elif conditions.assisted:
             notes.append(
                 f"Round {number} was labelled with a language model's help in reading each fix "
                 "and affected release, so its labels are not independent of the kind of system "
@@ -474,11 +482,33 @@ def final_labels(
 
 # --- Scoring the extraction against the labels --------------------------------------------
 
+FINAL, AGREED, FIRST = "Final labels", "Both rounds agree", "Round 1 alone"
+
+
+def label_sets(
+    first: Sequence[Label],
+    second: Sequence[Label],
+    resolved: Sequence[Label] = (),
+    scope: Set[Entry] | None = None,
+) -> dict[str, list[Label]]:
+    """The three label sets every score is reported on, declared before any score was run
+    (the labelling guideline): the final labels, which are the declared measure; the entries
+    both rounds agree on, which need no resolution; and round 1 alone, which is the only one
+    labelled blind and without a language model."""
+    return {
+        FINAL: final_labels(first, second, resolved, scope)[0],
+        AGREED: final_labels(first, second, (), scope)[0],
+        FIRST: [a for a in first if a.status != "todo"
+                and (scope is None or (a.advisory, a.package) in scope)],
+    }  # fmt: skip
+
 
 class GoldScores(BaseModel):
     model_config = ConfigDict(frozen=True)
 
     system: str
+    labels: str = "Final labels"  # which of ``label_sets`` the system is scored against
+    entries: int  # labelled entries scored
     strict: SetScores  # exact names, as the database writes them
     lenient: SafetyScores  # names matched on a dotted boundary (module layouts differ)
 
@@ -495,7 +525,10 @@ def published_symbols(database: SymbolDatabase) -> dict[str, set[str]]:
 
 
 def score_against(
-    labels: Sequence[Label], systems: Mapping[str, Mapping[str, Set[str]]], bootstrap: int = 2000
+    labels: Sequence[Label],
+    systems: Mapping[str, Mapping[str, Set[str]]],
+    bootstrap: int = 2000,
+    name: str = FINAL,
 ) -> list[GoldScores]:
     """Each system's symbols per ``advisory/package`` against the labelled entries (entries
     whose flaw is in no Python symbol, or whose fix was not found, are not scored)."""
@@ -503,10 +536,11 @@ def score_against(
         f"{lb.advisory}/{lb.package}": set(lb.qualified) for lb in labels if lb.status == "labelled"
     }
     results = []
-    for name, predicted in systems.items():
+    for system, predicted in systems.items():
         guesses = {k: set(predicted.get(k, ())) for k in truth}
         results.append(GoldScores(
-            system=name, strict=score(guesses, truth, bootstrap=bootstrap, seed=SEED),
+            system=system, labels=name, entries=len(truth),
+            strict=score(guesses, truth, bootstrap=bootstrap, seed=SEED),
             lenient=safety(guesses, truth),
         ))  # fmt: skip
     return results
@@ -553,9 +587,7 @@ def render_agreement(result: Agreement) -> str:
     return "\n".join(lines)
 
 
-def render_scores(
-    scores: Sequence[GoldScores], labelled: int, unresolved: int, notes: Sequence[str] = ()
-) -> str:
+def render_scores(scores: Sequence[GoldScores], unresolved: int, notes: Sequence[str] = ()) -> str:
     lines = [
         f"# Python gold set: extraction against the labels (`{NAME}`)",
         "",
@@ -564,19 +596,25 @@ def render_scores(
         *(["The labels were not all made as the labelling guideline asks:", ""] if notes else []),
         *(f"- {note}" for note in notes),
         *([""] if notes else []),
-        f"- Labelled entries scored: {labelled}; still unresolved and not scored: {unresolved}",
+        "- Three label sets, declared before any score was run "
+        "([guideline](../labelling-guideline.md#how-the-score-is-reported)): the *final labels* "
+        "are the declared measure. The entries *both rounds agree* on need no resolution. "
+        "*Round 1 alone* was labelled blind and without a language model.",
+        f"- Entries still unresolved, so in no final label: {unresolved}. Entries whose flaw is "
+        "in no Python symbol, or whose fix was not found, are not scored.",
         "- *Strict* compares names exactly, as the database writes them, with an "
         "advisory-level bootstrap. *Lenient* matches names on a dotted boundary.",
         "",
-        "| System | Precision | Recall | F1 (95% interval) | Miss rate | Lenient recall | "
-        "Lenient miss rate |",
-        "|---|---:|---:|---|---:|---:|---:|",
+        "| Labels | Entries | System | Precision | Recall | F1 (95% interval) | Miss rate | "
+        "Lenient recall | Lenient miss rate |",
+        "|---|---:|---|---:|---:|---|---:|---:|---:|",
     ]
     for s in scores:
         ci = s.strict.f1_ci95
         f1 = f"{s.strict.f1:.3f}" + (f" ({ci.low:.2f} to {ci.high:.2f})" if ci else "")
         lines.append(
-            f"| {s.system} | {s.strict.precision:.3f} | {s.strict.recall:.3f} | {f1} | "
+            f"| {s.labels} | {s.entries} | {s.system} | {s.strict.precision:.3f} | "
+            f"{s.strict.recall:.3f} | {f1} | "
             f"{s.strict.miss_rate:.1%} | {s.lenient.recall:.3f} | {s.lenient.miss_rate:.1%} |"
         )
     return "\n".join([*lines, ""])

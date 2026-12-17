@@ -241,6 +241,10 @@ def test_a_round_file_says_how_it_was_labelled(tmp_path: Path) -> None:
     assert [n.split(" was ")[0] for n in notes] == ["Round 2", "Round 2"]
     assert "not labelled blind" in notes[0]
     assert "language model" in notes[1]
+    path.write_text("blind = false\nassisted = true\nmodel_decided = true\n")
+    decided = gold.caveats({3: gold.load_conditions(path)})
+    assert len(decided) == 2  # the stronger statement replaces "with a model's help"
+    assert "decided by a language model, and no person checked them" in decided[1]
     for text in ("blnd = false\n", 'blind = "no"\n'):  # a typo or a string is never ignored
         path.write_text(text)
         with pytest.raises(ValueError, match="validation error for Conditions"):
@@ -261,16 +265,32 @@ def test_agreement_with_caveats_is_descriptive_not_self_agreement() -> None:
     assert f"- {note}" in report
     assert flagged.exact_match == clean.exact_match  # the numbers are the same; the claim differs
     scores = gold.score_against([_label("A", 1, "pkg:x")], {"s": {"A/pkg": {"pkg.x"}}}, 50)
-    assert f"- {note}" in gold.render_scores(scores, 1, 0, [note])
-    assert "guideline" not in gold.render_scores(scores, 1, 0)
+    assert f"- {note}" in gold.render_scores(scores, 0, [note])
+    assert "as the labelling guideline asks" not in gold.render_scores(scores, 0)
 
 
 def test_the_scores_report_names_each_system() -> None:
     labels = [_label("A", 1, "pkg:load")]
     scores = gold.score_against(labels, {"Extractor alone": {"A/pkg": {"pkg.load"}}}, 50)
-    text = gold.render_scores(scores, labelled=1, unresolved=2)
-    assert "| Extractor alone | 1.000 | 1.000 | 1.000" in text
-    assert "still unresolved and not scored: 2" in text
+    text = gold.render_scores(scores, unresolved=2)
+    assert "| Final labels | 1 | Extractor alone | 1.000 | 1.000 | 1.000" in text
+    assert "still unresolved, so in no final label: 2" in text
+
+
+def test_every_score_is_reported_on_three_label_sets() -> None:
+    first = [_label("A", 1, "pkg:x"), _label("B", 1, "pkg:y"), _label("C", 1, status="todo"),
+             _label("D", 1, "pkg:z")]  # fmt: skip
+    second = [_label("A", 2, "pkg:x"), _label("B", 2, "pkg:other"), _label("D", 2, "pkg:z")]
+    resolved = [_label("B", 3, "pkg:other")]
+    scope = {("A", "pkg"), ("B", "pkg"), ("C", "pkg")}  # D was never declared
+    sets = gold.label_sets(first, second, resolved, scope)
+    assert {n: [(lb.advisory, lb.symbols) for lb in labels] for n, labels in sets.items()} == {
+        gold.FINAL: [("A", ("pkg:x",)), ("B", ("pkg:other",))],
+        gold.AGREED: [("A", ("pkg:x",))],  # only what needed no resolution
+        gold.FIRST: [("A", ("pkg:x",)), ("B", ("pkg:y",))],  # untouched by the resolution
+    }
+    [scored] = gold.score_against(sets[gold.AGREED], {"s": {"A/pkg": {"pkg.x"}}}, 50, gold.AGREED)
+    assert (scored.labels, scored.entries, scored.strict.f1) == (gold.AGREED, 1, 1.0)
 
 
 def test_a_new_round_starts_fresh_and_round_three_holds_the_disagreements(tmp_path: Path) -> None:
@@ -309,11 +329,13 @@ def test_the_committed_sample_and_rounds_are_consistent() -> None:
     sample = gold.Sample.model_validate_json((root / gold.SAMPLE).read_text())
     assert (len(sample.items), sample.seed) == (120, gold.SEED)
     assert all(i.fix_links for i in sample.items)
-    for round_ in (1, 2):
+    for round_ in (1, 2, 3):
         path = root / gold.DIRECTORY / f"round{round_}.toml"
         if path.exists():  # unfinished entries are expected while a round is in progress
             labels = gold.load_labels(path)
             problems = gold.check_labels(labels, sample, round_, gold.declared(sample))
+            if round_ == 3:  # resolutions cover the disagreements only
+                problems = [p for p in problems if not p.endswith(": missing")]
             assert [p for p in problems if not p.endswith("still todo")] == []
     assert len(gold.declared(sample)) == gold.DECLARED == 60
 

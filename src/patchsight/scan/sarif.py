@@ -70,6 +70,10 @@ def _message(alert: Alert) -> str:
         text += f" Matched: {', '.join(alert.matched)}."
     if alert.path:
         text += f" Call path: {' -> '.join(alert.path)}."
+    if alert.severity:
+        text += f" Severity: {alert.severity.lower()}."
+    if alert.fixed_in:
+        text += f" Fixed in {alert.fixed_in}."
     if alert.confidence:
         text += f" Symbol data: {alert.confidence} confidence."
     return text
@@ -94,7 +98,11 @@ def render_sarif(
             rules.append(
                 {
                     "id": alert.advisory,
-                    "shortDescription": {"text": f"Vulnerable dependency: {alert.advisory}"},
+                    # No ``security-severity``: GitHub shows the highest scores first, which
+                    # would put a critical alert the code never imports above a CALLED one.
+                    "shortDescription": {
+                        "text": alert.title or f"Vulnerable dependency: {alert.advisory}"
+                    },
                     "helpUri": f"https://osv.dev/vulnerability/{alert.advisory}",
                     "help": {
                         "text": f"{alert.advisory} affects {alert.package}. Upgrade to a fixed "
@@ -136,6 +144,8 @@ def render_sarif(
                 "aliases": list(alert.aliases),
                 "matched": list(alert.matched),
                 "confidence": alert.confidence,
+                "severity": alert.severity,
+                "fixedIn": alert.fixed_in,
             },
         }
         if alert.path:

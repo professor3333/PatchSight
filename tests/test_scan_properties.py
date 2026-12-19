@@ -15,6 +15,7 @@ from hypothesis import given, settings
 from hypothesis import strategies as st
 
 from patchsight import db
+from patchsight.facts import SEVERITIES
 from patchsight.names import canonical_package_name
 from patchsight.scan import ast_scanner, lockfiles
 from patchsight.scan.ast_scanner import DynamicUse, Location, Reference, Usage
@@ -22,6 +23,7 @@ from patchsight.scan.lockfiles import requirements
 from patchsight.scan.report import _HEADINGS as HEADINGS
 from patchsight.scan.report import render_json, render_markdown, render_text
 from patchsight.scan.sarif import render_sarif
+from patchsight.scan.upgrades import Suggestion
 from patchsight.scan.verdicts import Alert, decide, matches, order
 
 NOW = datetime(2026, 11, 24, tzinfo=UTC)
@@ -427,8 +429,19 @@ def _alerts(draw: st.DrawFn) -> list[Alert]:
             matched=tuple(draw(st.lists(UNTIDY, max_size=3))) if verdict == "CALLED" else (),
             evidence=tuple(Location(path=draw(UNTIDY) or "a.py", line=draw(st.integers(1, 99)))
                            for _ in range(draw(st.integers(0, 4)))),
+            title=draw(UNTIDY), severity=draw(st.sampled_from([None, *SEVERITIES])),
+            fixed_in=draw(st.none() | VERSIONS),
         ))  # fmt: skip
     return found
+
+
+@st.composite
+def _suggestions(draw: st.DrawFn) -> list[Suggestion]:
+    return [
+        Suggestion(package=draw(NAMES), version=draw(VERSIONS), to=draw(st.none() | VERSIONS),
+                   alerts=draw(st.integers(1, 9)), clears=draw(st.integers(0, 9)))
+        for _ in range(draw(st.integers(0, 8)))
+    ]  # fmt: skip
 
 
 def _cells(row: str) -> list[str]:
@@ -437,8 +450,10 @@ def _cells(row: str) -> list[str]:
 
 
 @SETTINGS
-@given(alerts=_alerts(), limit=st.integers(2_000, 12_000))
-def test_every_report_accounts_for_every_alert(alerts: list[Alert], limit: int) -> None:
+@given(alerts=_alerts(), limit=st.integers(2_000, 12_000), moves=_suggestions())
+def test_every_report_accounts_for_every_alert(
+    alerts: list[Alert], limit: int, moves: list[Suggestion]
+) -> None:
     """Ordering is a permutation; JSON and SARIF hold one entry per alert; the text report
     names each one; the markdown report lists or counts each one, keeps every row a
     four-column table row whatever the text holds, and stays within its limit whenever its
@@ -450,11 +465,12 @@ def test_every_report_accounts_for_every_alert(alerts: list[Alert], limit: int) 
     )
     sarif = json.loads(render_sarif(alerts, [], "requirements.txt", meta))
     assert len(sarif["runs"][0]["results"]) == len(alerts)
-    text = render_text(alerts, [], "requirements.txt", meta)
+    text = render_text(alerts, [], "requirements.txt", meta, upgrades=moves)
     assert all(f"  {a.advisory}" in text for a in alerts)
 
-    report = render_markdown(alerts, [], "requirements.txt", meta, limit=limit)
-    skeleton = render_markdown(alerts, [], "requirements.txt", meta, limit=0)  # no row fits
+    report = render_markdown(alerts, [], "requirements.txt", meta, limit=limit, upgrades=moves)
+    # No row fits:
+    skeleton = render_markdown(alerts, [], "requirements.txt", meta, limit=0, upgrades=moves)
     assert len(report) <= max(limit, len(skeleton))  # the skeleton counts every alert
     rows = [line for line in report.splitlines() if line.startswith("| ADV-")]
     more = sum(int(m) for m in re.findall(r"^\| … \| (\d+) more \|", report, re.MULTILINE))

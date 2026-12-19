@@ -1,10 +1,13 @@
 """Render scan results for the terminal and as JSON."""
 
 import json
+import re
 from collections.abc import Sequence
 from datetime import UTC, datetime, timedelta
 
+from patchsight.scan import upgrades as upgrading
 from patchsight.scan.lockfiles import Dependency
+from patchsight.scan.upgrades import Suggestion
 from patchsight.scan.verdicts import DISPLAY_ORDER, Alert, order
 
 STALE_AFTER = timedelta(days=7)
@@ -18,6 +21,15 @@ FOOTNOTE = (
     "'Not called' covers direct, statically resolvable use in your code only. Transitive "
     "use through other dependencies is not analysed, and no alert is hidden."
 )
+
+
+UPGRADES_HEADING = "UPGRADES (versions the advisories name as fixed)"
+
+
+def _severity_and_fix(alert: Alert) -> str:
+    severity = alert.severity.lower() if alert.severity else "not rated"
+    fix = f"fixed in {alert.fixed_in}" if alert.fixed_in else "no fixed version named"
+    return f"severity: {severity}; {fix}"
 
 
 def stale_warning(db_meta: dict[str, str], now: datetime | None = None) -> str | None:
@@ -36,6 +48,7 @@ def render_text(
     lockfile: str,
     db_meta: dict[str, str],
     now: datetime | None = None,
+    upgrades: Sequence[Suggestion] = (),
 ) -> str:
     pinned = [d for d in dependencies if d.version]
     unpinned = [d for d in dependencies if not d.version]
@@ -54,6 +67,9 @@ def render_text(
         for alert in group:
             also = f" (also {', '.join(alert.aliases)})" if alert.aliases else ""
             lines.append(f"  {alert.advisory}{also}  {alert.package} {alert.version}")
+            if alert.title:
+                lines.append(f"    {alert.title}")
+                lines.append(f"    {_severity_and_fix(alert)}")
             lines.append(f"    {alert.reason}")
             if alert.matched:
                 lines.append(f"    matched: {', '.join(alert.matched)}")
@@ -67,6 +83,11 @@ def render_text(
                 lines.append(f"    at: {shown}{more}")
             if alert.confidence:
                 lines.append(f"    symbol data: {alert.confidence} confidence")
+    if upgrades:
+        lines += ["", f"{UPGRADES_HEADING}  {len(upgrades)}"]
+        for s in upgrades:
+            move = f"{s.package} {s.version}" + (f" -> {s.to}" if s.to else "")
+            lines.append(f"  {move}: {upgrading.describe(s)}")
     if unpinned:
         lines += ["", f"Not checked (no exact pin)  {len(unpinned)}"]
         lines += [f"  {d.raw_name}: {d.unpinned_reason} ({d.source}:{d.line})" for d in unpinned]
@@ -79,12 +100,14 @@ def render_json(
     dependencies: Sequence[Dependency],
     lockfile: str,
     db_meta: dict[str, str],
+    upgrades: Sequence[Suggestion] = (),
 ) -> str:
     return json.dumps(
         {
             "lockfile": lockfile,
             "database": db_meta,
             "alerts": [a.model_dump(mode="json") for a in order(alerts)],
+            "upgrades": [s.model_dump(mode="json") for s in upgrades],
             "unpinned": [d.model_dump(mode="json") for d in dependencies if not d.version],
             "note": FOOTNOTE,
         },
@@ -96,6 +119,7 @@ def render_json(
 MARKDOWN_MARKER = "<!-- patchsight -->"
 # GitHub refuses a comment over 65,536 characters; leave room for the closing lines.
 MARKDOWN_LIMIT = 60_000
+UPGRADES_SHOWN = 5
 _MARKS = {"CALLED": "🔴", "IMPORTED_NOT_CALLED": "🟢", "NOT_IMPORTED": "⚪", "UNKNOWN": "🟡"}
 
 
@@ -104,21 +128,41 @@ def _cell(text: str) -> str:
     return " ".join(text.split()).replace("|", "\\|").replace("<", "&lt;")
 
 
-def _row(alert: Alert) -> str:
-    also = f" ({', '.join(alert.aliases)})" if alert.aliases else ""
+# What GitHub turns into a mention, an issue link, a web link, maths or an emoji. It does so
+# after reading the markdown, where a backslash has no effect, so each one goes between
+# invisible word joiners instead.
+_LIVE = re.compile(r"[@#$]|:(?=[\w/+-])|\bwww\.|\bgh-(?=\d)", re.IGNORECASE)
+
+
+def _text(text: str) -> str:
+    """Advisory text inside a cell. Anyone can write it, so it must show as plain text: no
+    markup, no link of its own, no mention."""
+    plain = re.sub(r"([\\`*_{}\[\]()~!])", r"\\\1", text)
+    return _LIVE.sub(lambda m: f"\u2060{m.group()}\u2060", _cell(plain))
+
+
+def _row(alert: Alert, extras: int = 2) -> str:
+    """One table row. ``extras`` is what it carries beyond the essentials: 2 for the title
+    and the other IDs, 1 for the other IDs alone, 0 for neither."""
+    also = f" ({', '.join(alert.aliases)})" if alert.aliases and extras else ""
     where = ", ".join(f"`{_cell(e.path)}:{e.line}`" for e in alert.evidence[:3])
     if len(alert.evidence) > 3:
         where += f" +{len(alert.evidence) - 3}"
+    package = f"{alert.package} {alert.version}"
+    if alert.fixed_in:
+        package += f" → {alert.fixed_in}"
+    advisory = _cell(alert.advisory + also)
+    if alert.severity:
+        advisory += f" · {alert.severity.lower()}"
     if alert.verdict == "CALLED":
+        if extras == 2 and alert.title:
+            advisory += f" · {_text(alert.title)}"
         detail = ", ".join(f"`{_cell(m)}`" for m in alert.matched[:4]) or "—"
         if alert.path:
             detail += f", which reaches `{_cell(alert.path[-1])}`"
     else:
         detail = _cell(alert.reason)
-    return (
-        f"| {_cell(alert.advisory + also)} | {_cell(alert.package)} {_cell(alert.version)} | "
-        f"{detail} | {where or '—'} |"
-    )
+    return f"| {advisory} | {_cell(package)} | {detail} | {where or '—'} |"
 
 
 def render_markdown(
@@ -128,6 +172,7 @@ def render_markdown(
     db_meta: dict[str, str],
     now: datetime | None = None,
     limit: int = MARKDOWN_LIMIT,
+    upgrades: Sequence[Suggestion] = (),
 ) -> str:
     """A report for a pull-request comment or a job summary. Every verdict is counted; if
     the list would pass ``limit`` characters, the least urgent rows are left out and the
@@ -149,6 +194,17 @@ def render_markdown(
     ]
     if warning := stale_warning(db_meta, now):
         head += ["", f"> [!WARNING]\n> {warning}"]
+    moves = [s for s in upgrades if s.to]
+    if moves:
+        head += [
+            "",
+            "**Upgrades that clear the most** (versions the advisories name as fixed):",
+            "",
+        ]
+        head += [f"- {_cell(s.package)} {_cell(s.version)} → **{_cell(s.to or '')}**: "
+                 f"{upgrading.describe(s)}" for s in moves[:UPGRADES_SHOWN]]  # fmt: skip
+        if len(moves) > UPGRADES_SHOWN:
+            head.append(f"- and {len(moves) - UPGRADES_SHOWN} more in `patchsight scan`")
     tail = ["", f"*{FOOTNOTE}*", ""]
     closing: list[str] = []  # after the rows: the unpinned packages, then the left-out note
     if unpinned:
@@ -183,13 +239,15 @@ def render_markdown(
     used = size(head + tail + closing) + size(["", note(len(alerts))])
     used += sum(size(section + end) + size([f"| … | {len(groups[v])} more | | |"])
                 for v, (section, end) in skeletons.items())  # fmt: skip
+    # Detail gives way before rows do: the titles first, then the other IDs of each alert.
+    extras = next((n for n in (2, 1) if used + size([_row(a, n) for a in ordered]) <= limit), 0)
     body: list[str] = []
     left_out = 0
     for verdict, (section, end) in skeletons.items():
         group = groups[verdict]
         rows = 0
         for alert in group:
-            row = _row(alert)
+            row = _row(alert, extras)
             if used + len(row) + 1 > limit:
                 break
             section.append(row)

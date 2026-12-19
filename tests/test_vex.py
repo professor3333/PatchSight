@@ -187,7 +187,7 @@ def test_the_command_writes_nothing_without_approval_and_the_document_with_it(
     from patchsight.scan import run
 
     (tmp_path / "requirements.txt").write_text("PyYAML==5.3.1\n")
-    monkeypatch.setattr(run, "run_scan", lambda *a, **k: ([_alert()], [], {"db_version": "d"}))
+    monkeypatch.setattr(run, "run_scan", lambda *a, **k: ([_alert()], [], {"db_version": "d"}, []))
 
     class Database:  # the aliases the command reads; the scan itself is faked above
         def __init__(self, path: Path) -> None: ...

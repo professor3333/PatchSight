@@ -149,7 +149,7 @@ def measure(repo: Repo, path: Path, database: Path, runs: int) -> RepoResult:
     seconds = []
     for _ in range(runs):
         start = time.perf_counter()
-        alerts, dependencies, _ = run_scan(path, path / repo.lockfile, database)
+        alerts, dependencies, _, _ = run_scan(path, path / repo.lockfile, database)
         seconds.append(round(time.perf_counter() - start, 3))
     start = time.perf_counter()
     usage = ast_scanner.scan(path)

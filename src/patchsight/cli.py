@@ -128,16 +128,17 @@ def scan(
         typer.echo(f"error: no lockfile at {looked}; pass --lockfile", err=True)
         raise typer.Exit(code=2)
     try:
-        alerts, dependencies, meta = run_scan(path, lockfile, database or default_db_path())
+        result = run_scan(path, lockfile, database or default_db_path())
     except DatabaseError as error:
         typer.echo(f"error: {error}; run 'patchsight db update' or pass --db", err=True)
         raise typer.Exit(code=2) from None
     except (OsvError, ValueError) as error:
         typer.echo(f"error: {error}", err=True)
         raise typer.Exit(code=2) from None
+    alerts, dependencies, meta, upgrades = result
     shown = lockfile.as_posix()
     if output == "json":
-        typer.echo(render_json(alerts, dependencies, shown, meta))
+        typer.echo(render_json(alerts, dependencies, shown, meta, upgrades))
     elif output == "sarif":
         import os
 
@@ -151,9 +152,9 @@ def scan(
     elif output == "markdown":
         from patchsight.scan.report import render_markdown
 
-        typer.echo(render_markdown(alerts, dependencies, shown, meta))
+        typer.echo(render_markdown(alerts, dependencies, shown, meta, upgrades=upgrades))
     else:
-        typer.echo(render_text(alerts, dependencies, shown, meta))
+        typer.echo(render_text(alerts, dependencies, shown, meta, upgrades=upgrades))
     failing = {"called": {"CALLED"}, "unknown": {"CALLED", "UNKNOWN"}}.get(fail_on, set())
     if any(a.verdict in failing for a in alerts):
         raise typer.Exit(code=1)
@@ -292,7 +293,7 @@ def vex(
         typer.echo(f"error: no lockfile at {looked}; pass --lockfile", err=True)
         raise typer.Exit(code=2)
     try:
-        alerts, _, meta = run_scan(path, lockfile, database or default_db_path())
+        alerts, _, meta, _ = run_scan(path, lockfile, database or default_db_path())
     except DatabaseError as error:
         typer.echo(f"error: {error}; run 'patchsight db update' or pass --db", err=True)
         raise typer.Exit(code=2) from None

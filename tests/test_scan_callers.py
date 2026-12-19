@@ -302,7 +302,7 @@ def test_a_scan_shows_the_call_path_in_every_format(
         "query",
         lambda packages, client=None: {key: [record.vulnerability] for key in packages},
     )
-    alerts, dependencies, meta = run.run_scan(project, project / "requirements.txt", database)
+    alerts, dependencies, meta, _ = run.run_scan(project, project / "requirements.txt", database)
     assert [a.verdict for a in alerts] == ["CALLED"]
     path = "yaml.full_load -> yaml.load -> " + SYMBOL
     assert f"call path: {path}" in render_text(alerts, dependencies, "requirements.txt", meta)

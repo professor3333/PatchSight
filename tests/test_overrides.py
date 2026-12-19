@@ -156,7 +156,7 @@ def _scan(
     monkeypatch.setattr(
         run.osv_client, "query", lambda packages, client=None: {key: [VULN] for key in packages}
     )
-    alerts, _, _ = run.run_scan(project, project / "requirements.txt", database)
+    alerts = run.run_scan(project, project / "requirements.txt", database).alerts
     return {"verdict": alerts[0].verdict, "reason": alerts[0].reason}
 
 

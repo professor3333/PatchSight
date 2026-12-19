@@ -94,18 +94,31 @@ def test_the_upgrade_clears_every_known_vulnerability_of_the_package() -> None:
         # Introduced after the pinned version: 1.4 would walk into it.
         _facts(("1.3", "1.5"), vulnerability="C"),
     ]
-    found = upgrade("pkg", "1.0", known)
+    found = upgrade("pkg", "1.0", known, known[:2])
     assert found is not None
     assert (found.to, found.remaining) == ("1.5", ())
 
 
 def test_without_a_clean_version_the_upgrade_says_what_remains() -> None:
     known = [_facts((None, "1.2"), vulnerability="A"), _facts((None, None), vulnerability="B")]
-    found = upgrade("pkg", "1.0", known)
+    found = upgrade("pkg", "1.0", known, known[:2])
     assert found is not None
     assert (found.to, found.remaining) == ("1.2", ("B",))
-    assert upgrade("pkg", "1.0", [known[1]]) is None
-    assert upgrade("pkg", "3.0", known) is None  # never a downgrade
+    assert upgrade("pkg", "1.0", [known[1]], [known[1]]) is None
+    assert upgrade("pkg", "3.0", known, known) is None  # never a downgrade
+
+
+def test_the_upgrade_is_one_that_clears_an_alert() -> None:
+    # 1.7 and 2.0 are each left with one known vulnerability, but only 2.0 clears the alert.
+    alert = _facts((None, "2.0"), vulnerability="A")
+    known = [
+        alert,
+        _facts(("2.0", None), vulnerability="B"),
+        _facts(("1.6", "1.7"), vulnerability="C"),
+    ]
+    found = upgrade("pkg", "1.4", known, [alert])
+    assert found is not None
+    assert (found.to, found.remaining) == ("2.0", ("B",))
 
 
 _VERSIONS = st.builds("{}.{}".format, st.integers(0, 4), st.integers(0, 4))
@@ -123,8 +136,13 @@ def test_a_named_fix_is_above_the_pin_and_clear_of_what_it_claims_to_clear(
         if (fix := fixed_in(facts, pinned)) is not None:
             assert Version(fix) > Version(pinned)
             assert not facts.affects(Version(fix))
-    if (found := upgrade("pkg", pinned, known)) is not None:
+    alerted = [f for f in known if f.affects(Version(pinned))]
+    found = upgrade("pkg", pinned, known, alerted)
+    # Whenever an alert has a fix of its own, some upgrade is suggested.
+    assert found is not None or not any(fixed_in(f, pinned) for f in alerted)
+    if found is not None:
         assert Version(found.to) > Version(pinned)
+        assert any(not f.affects(Version(found.to)) for f in alerted)
         affecting = {f.vulnerability for f in known if f.affects(Version(found.to))}
         assert set(found.remaining) == affecting
 

@@ -236,7 +236,7 @@ def test_a_vulnerability_without_a_record_is_one_alert_that_says_why(
     monkeypatch.setattr(
         run.osv_client, "query", lambda packages, client=None: dict.fromkeys(packages, ids)
     )
-    alerts, _, _ = run.run_scan(project, project / "requirements.txt", database)
+    alerts = run.run_scan(project, project / "requirements.txt", database).alerts
     by_id = {a.advisory: a for a in alerts}
     assert set(by_id) == {"GHSA-0002", "MAL-2099-1", "GHSA-other"}  # PYSEC-2 joined GHSA-0002
     assert by_id["GHSA-0002"].aliases == ("PYSEC-2",)
@@ -547,7 +547,7 @@ def test_ids_of_one_vulnerability_become_one_alert(
     monkeypatch.setattr(
         run.osv_client, "query", lambda packages, client=None: dict.fromkeys(packages, ids)
     )
-    alerts, _, _ = run.run_scan(project, project / "requirements.txt", database)
+    alerts = run.run_scan(project, project / "requirements.txt", database).alerts
     by_id = {a.advisory: a for a in alerts}
     assert set(by_id) == {"GHSA-0001-0001-0001", "GHSA-other"}
     assert by_id["GHSA-0001-0001-0001"].aliases == ("PYSEC-2021-1",)

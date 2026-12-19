@@ -89,6 +89,8 @@ def _alerts(draw: st.DrawFn) -> list[Alert]:
             matched=tuple(draw(st.lists(TEXT, max_size=3))),
             confidence=draw(st.sampled_from([None, "low", "high"])),
             path=tuple(draw(st.lists(TEXT, max_size=4))),
+            title=draw(TEXT), severity=draw(st.sampled_from([None, "CRITICAL", "LOW"])),
+            fixed_in=draw(st.sampled_from([None, "6.0"])),
         ))  # fmt: skip
     return found
 

@@ -51,6 +51,7 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict
 
 from patchsight.db import Callers, Record, symbols_digest
+from patchsight.facts import SEVERITIES, Severity
 from patchsight.names import KNOWN_IMPORT_NAMES, canonical_package_name, import_names
 from patchsight.scan.ast_scanner import Location, Usage
 
@@ -103,6 +104,10 @@ class Alert(BaseModel):
     # CALLED through a stored caller: the definition matched, then each next one on a
     # static call path, ending at a vulnerable symbol.
     path: tuple[str, ...] = ()
+    # What the advisories say (ADR 0025), added after the verdict, which never reads it.
+    title: str = ""
+    severity: Severity | None = None
+    fixed_in: str | None = None  # the lowest fixed version above the pinned one
 
 
 def matches(reference: str, symbol: str, reexports: bool = True) -> bool:
@@ -450,6 +455,19 @@ def decide(
     )
 
 
+# Within a verdict, the worst severity first. An alert without one ranks above MODERATE: it
+# may be worse, and what is not known must not sink to the end of a long list (design rule 3).
+_SEVERITY_ORDER: tuple[Severity | None, ...] = (*SEVERITIES[:2], None, *SEVERITIES[2:])
+
+
 def order(alerts: Sequence[Alert]) -> list[Alert]:
     rank = {v: i for i, v in enumerate(DISPLAY_ORDER)}
-    return sorted(alerts, key=lambda a: (rank[a.verdict], a.package, a.advisory))
+    return sorted(
+        alerts,
+        key=lambda a: (
+            rank[a.verdict],
+            _SEVERITY_ORDER.index(a.severity),
+            a.package,
+            a.advisory,
+        ),
+    )

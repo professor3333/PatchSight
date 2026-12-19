@@ -102,17 +102,23 @@ class Upgrade(BaseModel):
     remaining: tuple[str, ...] = ()
 
 
-def upgrade(package: str, pinned: str, known: Sequence[AdvisoryFacts]) -> Upgrade | None:
-    """The lowest named fix above ``pinned`` that the fewest of ``known`` affect. ``known`` is
-    every vulnerability recorded for the package, not only those of the pinned version, so an
-    upgrade does not lead into another known vulnerability when a clean version is named."""
+def upgrade(
+    package: str,
+    pinned: str,
+    known: Sequence[AdvisoryFacts],
+    alerted: Sequence[AdvisoryFacts],
+) -> Upgrade | None:
+    """The lowest named fix above ``pinned`` that clears at least one of ``alerted`` and that
+    the fewest of ``known`` affect. ``known`` is every vulnerability recorded for the package,
+    not only those of the pinned version, so an upgrade does not lead into another known
+    vulnerability when a clean version is named."""
     current = parse_version(pinned)
     if current is None:
         return None
     named = {v for f in known for text in f.fixed_versions() if (v := parse_version(text))}
     ranked = []
     for candidate in named:
-        if candidate > current:
+        if candidate > current and not all(f.affects(candidate) for f in alerted):
             remaining = tuple(sorted(f.vulnerability for f in known if f.affects(candidate)))
             ranked.append((len(remaining), candidate.is_prerelease, candidate, remaining))
     if not ranked:

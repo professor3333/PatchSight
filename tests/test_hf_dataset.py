@@ -12,6 +12,7 @@ from typer.testing import CliRunner
 
 from patchsight import db
 from patchsight.db import FixCommitRef, Record, Symbol
+from patchsight.facts import AdvisoryFacts, Span
 from patchsight.pipeline import hf_dataset
 from patchsight.pipeline.__main__ import app
 from patchsight.pipeline.attribution import ATTRIBUTION
@@ -19,7 +20,9 @@ from patchsight.pipeline.attribution import ATTRIBUTION
 NOW = datetime(2026, 11, 21, tzinfo=UTC)
 
 
-def _asset(tmp_path: Path, version: str = "2026.11.21.1") -> Path:
+def _asset(
+    tmp_path: Path, version: str = "2026.11.21.1", facts: tuple[AdvisoryFacts, ...] = ()
+) -> Path:
     symbol = Symbol(qualified_name="yaml.load", module="yaml", name="load", kind="function",
                     path="lib/yaml/__init__.py")  # fmt: skip
     commit = FixCommitRef(repo="y/p", sha="a" * 40)
@@ -39,7 +42,7 @@ def _asset(tmp_path: Path, version: str = "2026.11.21.1") -> Path:
     })  # fmt: skip
     db.write(sqlite, records, {"GHSA-a": "GHSA-a", "CVE-1": "GHSA-a", "GHSA-b": "GHSA-b",
                                "GHSA-c": "GHSA-c"},
-             {"db_version": version}, overrides=[created])  # fmt: skip
+             {"db_version": version}, overrides=[created], advisories=facts)  # fmt: skip
     asset = tmp_path / f"patchsight-db-{version}.sqlite.gz"
     asset.write_bytes(gzip.compress(sqlite.read_bytes(), mtime=0))
     return asset
@@ -61,6 +64,7 @@ def test_the_folder_holds_records_aliases_the_asset_and_a_card(tmp_path: Path) -
     card = (folder / "README.md").read_text()
     assert card.startswith("---\nlicense: cc-by-4.0\n")
     assert "data_files: records.jsonl" in card
+    assert "advisories.jsonl" not in card  # this release stores no facts
     assert f"SHA-256 `{hf_dataset.asset_sha256(asset)}`" in card
     assert "releases/tag/db-2026.11.21.1" in card
     assert f"[explorer]({hf_dataset.EXPLORER})" in card
@@ -68,6 +72,22 @@ def test_the_folder_holds_records_aliases_the_asset_and_a_card(tmp_path: Path) -
     assert (summary.records, summary.vulnerabilities, summary.identifiers) == (3, 3, 4)
     with pytest.raises(ValueError, match=r"not the release db-2026\.11\.22"):
         hf_dataset.build(asset, "db-2026.11.22", tmp_path / "hf2")
+
+
+def test_the_advisories_facts_are_a_table_of_their_own(tmp_path: Path) -> None:
+    facts = AdvisoryFacts(vulnerability="GHSA-a", package="pyyaml", title="Unsafe loading",
+                          severity="CRITICAL", spans=(Span(fixed="5.4"),))  # fmt: skip
+    summary = hf_dataset.build(_asset(tmp_path, facts=(facts,)), "db-2026.11.21.1",
+                               tmp_path / "hf")  # fmt: skip
+    assert "advisories.jsonl" in summary.files
+    (line,) = (tmp_path / "hf" / "advisories.jsonl").read_text("utf-8").splitlines()
+    assert json.loads(line) == {
+        "vulnerability": "GHSA-a", "package": "pyyaml", "title": "Unsafe loading",
+        "severity": "CRITICAL", "affected": ["<5.4"], "affected_versions": [], "fixed": ["5.4"],
+    }  # fmt: skip
+    card = (tmp_path / "hf" / "README.md").read_text("utf-8")
+    assert "- config_name: advisories\n  data_files: advisories.jsonl\n---\n" in card
+    assert "- `advisories.jsonl`: " in card
 
 
 class _Hub:

@@ -10,10 +10,11 @@ considered, with the hash of the inputs extraction reads (ADR 0001). Against a n
 * **removed:** in the ledger but no longer in the snapshot (withdrawn, or merged into another
   alias group), so it is dropped.
 
-Aliases are always recomputed from the new snapshot, so a carried vulnerability picks up any
-new alias. A database without a ledger cannot be updated; rebuild it with ``build-db``.
+Aliases and advisory facts (ADR 0025) are always recomputed from the new snapshot, so a carried
+vulnerability picks up any new alias, severity or fixed version. A database without a ledger
+cannot be updated; rebuild it with ``build-db``.
 
-``changed`` says whether anything users can see differs: records or aliases.
+``changed`` says whether anything users can see differs: records, aliases or advisory facts.
 """
 
 from collections import Counter
@@ -51,13 +52,15 @@ class UpdateReport(BaseModel):
     to_extract: tuple[str, ...]  # rebuilt or new vulnerabilities that have a record
     # Vulnerabilities with no GitHub fix candidate: ledgered and mapped, never built.
     without_fix: int = 0
+    # Entries of the advisory facts added, removed or changed (ADR 0025).
+    facts_changed: int = 0
 
 
 def changed(report: "UpdateReport") -> bool:
-    """Whether the update differs from the previous database in records or aliases."""
+    """Whether the update differs from the previous database in anything users see."""
     return bool(
         report.rebuilt or report.new or report.removed
-        or report.aliases_added or report.aliases_removed
+        or report.aliases_added or report.aliases_removed or report.facts_changed
     )  # fmt: skip
 
 

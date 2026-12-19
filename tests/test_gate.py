@@ -8,6 +8,7 @@ from typer.testing import CliRunner
 
 from patchsight import db
 from patchsight.db import BuildEntry, FixCommitRef, Record, Symbol
+from patchsight.facts import AdvisoryFacts
 from patchsight.pipeline import gate
 from patchsight.pipeline.__main__ import app
 
@@ -321,3 +322,31 @@ def test_every_override_must_still_apply(tmp_path: Path) -> None:
     stale = check(_override("GHSA-0003"), _override("GHSA-0009", mode="replace"))
     assert not stale.passed  # nothing to add to; a vulnerability the build no longer knows
     assert stale.detail.endswith("no longer apply: GHSA-0003/pkg, GHSA-0009/pkg")
+
+
+def test_a_rewrite_that_drops_the_advisory_facts_fails(tmp_path: Path) -> None:
+    records = [_record("GHSA-0001")]
+    builds = [BuildEntry(vulnerability=v, input_hash="h", status="built")
+              for v in ("GHSA-0001", "GHSA-0002")]  # fmt: skip
+    facts = [AdvisoryFacts(vulnerability=b.vulnerability, package="pkg") for b in builds]
+    names = [db.ImportNames(package="pkg", names=("pkg",), source="w")]
+
+    def check(old: list[AdvisoryFacts], new: list[AdvisoryFacts]) -> gate.Check:
+        opened = []
+        for name, stored in (("old", old), ("new", new)):
+            path = tmp_path / f"{name}.sqlite"
+            db.write(path, records, {"GHSA-0001": "GHSA-0001"}, {"db_version": name},
+                     builds=builds, import_names=names, advisories=stored)  # fmt: skip
+            opened.append(db.SymbolDatabase(path))
+        report = gate.run(opened[1], opened[0])
+        for database in opened:
+            database.close()
+        return next(c for c in report.checks if c.name == "advisories")
+
+    assert check(facts, facts).passed
+    assert check([], facts).passed  # the first release that stores them
+    assert check([], []).passed
+    assert not check(facts, []).passed
+    partial = check(facts, facts[:1])
+    assert not partial.passed
+    assert "GHSA-0002" in partial.detail

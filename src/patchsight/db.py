@@ -21,6 +21,10 @@ Manual overrides (design rule 10, ADR 0021) sit in their own ``overrides`` table
 in a database that has one, and are applied over a record wherever it is read
 (``apply_override``, ``SymbolDatabase.effective_record``). The stored record stays as the
 pipeline built it, so changing or removing an override takes effect with the next release.
+
+What the advisories say about each vulnerability (title, severity, affected versions) sits in
+an ``advisories`` table, created only in a database that stores them (ADR 0025). It covers
+every vulnerability considered, with or without a record, and no verdict reads it.
 """
 
 import hashlib
@@ -32,6 +36,8 @@ from pathlib import Path
 from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict
+
+from patchsight.facts import AdvisoryFacts, Span
 
 SCHEMA_VERSION = 1
 
@@ -151,6 +157,21 @@ CREATE TABLE overrides (
     file_sha256 TEXT NOT NULL,
     PRIMARY KEY (vulnerability, package)
 );
+"""
+
+
+# Created only in a database that stores advisory facts (ADR 0025).
+_ADVISORIES_SCHEMA = """
+CREATE TABLE advisories (
+    vulnerability TEXT NOT NULL,
+    package TEXT NOT NULL,
+    title TEXT NOT NULL,
+    severity TEXT,
+    spans TEXT NOT NULL,
+    versions TEXT NOT NULL,
+    PRIMARY KEY (vulnerability, package)
+);
+CREATE INDEX advisories_by_package ON advisories (package);
 """
 
 
@@ -405,6 +426,7 @@ def write(
     import_names: Iterable[ImportNames] = (),
     callers: Iterable[Callers] = (),
     overrides: Iterable[Override] = (),
+    advisories: Iterable[AdvisoryFacts] = (),
 ) -> int:
     """Write a fresh database file. Returns the number of records written."""
     if path.exists():
@@ -457,6 +479,15 @@ def write(
                   json.dumps(list(o.entry_points)), json.dumps(list(o.import_roots)), o.reason,
                   o.reviewed_by, o.reviewed_on.isoformat(), o.issue, o.file_sha256)
                  for o in corrections],
+            )  # fmt: skip
+        facts = sorted(advisories, key=lambda f: (f.vulnerability, f.package))
+        if facts:
+            connection.executescript(_ADVISORIES_SCHEMA)
+            connection.executemany(
+                "INSERT INTO advisories VALUES (?, ?, ?, ?, ?, ?)",
+                [(f.vulnerability, f.package, f.title, f.severity,
+                  json.dumps([[s.introduced, s.fixed, s.last_affected] for s in f.spans]),
+                  json.dumps(list(f.versions))) for f in facts],
             )  # fmt: skip
         for record in records:
             count += 1
@@ -553,6 +584,7 @@ class SymbolDatabase:
             "callers", "callers_source", "callers_names", "callers_collisions"
         } <= tables  # fmt: skip
         self._has_overrides = "overrides" in tables
+        self._has_advisories = "advisories" in tables
 
     def close(self) -> None:
         self._connection.close()
@@ -714,6 +746,43 @@ class SymbolDatabase:
             f"{self._OVERRIDES} WHERE vulnerability = ? AND package = ?", (vulnerability, package)
         ).fetchone()
         return self._override(row) if row else None
+
+    _ADVISORIES = "SELECT vulnerability, package, title, severity, spans, versions FROM advisories"
+
+    @staticmethod
+    def _facts(row: tuple[Any, ...]) -> AdvisoryFacts:
+        return AdvisoryFacts(
+            vulnerability=row[0], package=row[1], title=row[2], severity=row[3],
+            spans=tuple(Span(introduced=s[0], fixed=s[1], last_affected=s[2])
+                        for s in json.loads(row[4])),
+            versions=tuple(json.loads(row[5])),
+        )  # fmt: skip
+
+    def advisory_facts(self) -> dict[tuple[str, str], AdvisoryFacts]:
+        """Every vulnerability's advisory facts, by (vulnerability, package); empty for an
+        older database."""
+        if not self._has_advisories:
+            return {}
+        rows = self._connection.execute(f"{self._ADVISORIES} ORDER BY 1, 2")
+        return {(r[0], r[1]): self._facts(r) for r in rows}
+
+    def facts_for_package(self, package: str) -> dict[str, AdvisoryFacts]:
+        """The facts of every vulnerability known in one package, by vulnerability."""
+        if not self._has_advisories:
+            return {}
+        rows = self._connection.execute(
+            f"{self._ADVISORIES} WHERE package = ? ORDER BY vulnerability", (package,)
+        )
+        return {r[0]: self._facts(r) for r in rows}
+
+    def facts_for(self, vulnerability: str) -> list[AdvisoryFacts]:
+        """One vulnerability's facts, one entry per package it affects."""
+        if not self._has_advisories:
+            return []
+        rows = self._connection.execute(
+            f"{self._ADVISORIES} WHERE vulnerability = ? ORDER BY package", (vulnerability,)
+        )
+        return [self._facts(r) for r in rows]
 
     def effective_record(self, vulnerability: str, package: str) -> Record | None:
         """The record as a scan uses it: the stored record with its override applied, or the

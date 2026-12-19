@@ -240,3 +240,12 @@ def test_a_module_level_only_fix_is_built_from_the_definitions_it_names(
 def test_statuses_to_rebuild_follow_the_revision() -> None:
     assert build_db.statuses_to_rebuild(1) == {"module_level_only"}
     assert build_db.statuses_to_rebuild(build_db.BUILDER_REVISION) == frozenset()
+
+
+def test_a_changed_fact_alone_is_worth_a_release() -> None:
+    quiet = update_db.UpdateReport(
+        previous_version="v1", db_version="v2", carried=1, rebuilt=0, new=0, removed=0,
+        aliases_added=0, aliases_removed=0, status={}, to_extract=(),
+    )  # fmt: skip
+    assert not update_db.changed(quiet)
+    assert update_db.changed(quiet.model_copy(update={"facts_changed": 1}))

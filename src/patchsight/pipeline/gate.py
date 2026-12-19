@@ -25,6 +25,9 @@ workflow then opens an issue with this report instead.
   with its manual override applied (ADR 0021).
 * ``overrides``: every manual override still applies to the candidate: its vulnerability is
   in the ledger, and an ``add`` override has a record to add to (ADR 0021).
+* ``advisories``: every vulnerability in the ledger has advisory facts, so a scan can name the
+  fix for any alert it knows (ADR 0025). A rewrite that dropped the table fails here; a
+  database passes without facts only while the previous release has none either.
 """
 
 from collections import Counter
@@ -213,6 +216,20 @@ def run(candidate: SymbolDatabase, previous: SymbolDatabase) -> GateReport:
             f"{modes['add']} add)" + (f"; no longer apply: {_sample(stale)}" if stale else ""),
         )
     )
+    facts = candidate.advisory_facts()
+    described = {v for v, _ in facts}
+    missing = sorted(v for v in ledger if v not in described)
+    expected = bool(facts or previous.advisory_facts())
+    with_fix = sum(1 for f in facts.values() if f.fixed_versions())
+    detail = (
+        f"{len(facts)} entries for {len(described)} vulnerabilities, {with_fix} naming a fixed "
+        "version"
+        if expected
+        else "neither release stores advisory facts"
+    )
+    if expected and missing:
+        detail += f"; without facts: {_sample(missing)}"
+    checks.append(Check(name="advisories", passed=not (expected and missing), detail=detail))
     return GateReport(
         candidate_version=candidate.meta.get("db_version", "?"),
         previous_version=previous.meta.get("db_version", "?"),

@@ -17,6 +17,7 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
+from patchsight.facts import SEVERITIES, Severity
 from patchsight.names import canonical_package_name
 from patchsight.pipeline.ingest.references import (
     FixCandidate,
@@ -74,6 +75,10 @@ class OsvRecord(_Raw):
     affected: tuple[OsvAffected, ...] = ()
     references: tuple[OsvReference, ...] = ()
     schema_version: str | None = None
+    # Read leniently (``_severity_label``, ``_cvss_vectors``): a malformed severity never
+    # quarantines an advisory.
+    severity: Any = None
+    database_specific: Any = None
 
 
 # --- Normalised output -----------------------------------------------------------------
@@ -120,6 +125,8 @@ class Advisory(BaseModel):
     references: tuple[OsvReference, ...]
     fix_candidates: tuple[FixCandidate, ...]
     symbol_hints: tuple[SymbolHint, ...]
+    severity: Severity | None = None  # the label GitHub gives its reviewed advisories
+    cvss: tuple[str, ...] = ()  # every CVSS vector
 
 
 ExclusionReason = Literal["withdrawn", "malicious_package", "no_pypi_package"]
@@ -183,6 +190,18 @@ def _symbol_hints(record: OsvRecord) -> tuple[SymbolHint, ...]:
     return tuple(hints)
 
 
+def _severity_label(record: OsvRecord) -> Severity | None:
+    specific = record.database_specific
+    label = specific.get("severity") if isinstance(specific, dict) else None
+    return next((s for s in SEVERITIES if s == label), None)
+
+
+def _cvss_vectors(record: OsvRecord) -> tuple[str, ...]:
+    entries = record.severity if isinstance(record.severity, list) else []
+    scores = [e.get("score") for e in entries if isinstance(e, dict)]
+    return tuple(s for s in scores if isinstance(s, str) and s.startswith("CVSS:"))
+
+
 def normalise(raw: dict[str, Any], source_name: str) -> NormaliseResult:
     """Normalise one raw OSV record. Never raises on bad input; quarantines it instead."""
     try:
@@ -224,6 +243,8 @@ def normalise(raw: dict[str, Any], source_name: str) -> NormaliseResult:
         references=record.references,
         fix_candidates=_fix_candidates(record),
         symbol_hints=_symbol_hints(record),
+        severity=_severity_label(record),
+        cvss=_cvss_vectors(record),
     )
 
 

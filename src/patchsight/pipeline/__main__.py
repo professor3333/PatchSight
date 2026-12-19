@@ -20,7 +20,7 @@ import typer
 
 from patchsight import db
 from patchsight.eval.metrics import SetScores, score
-from patchsight.pipeline import build_db, drift, fix_sample, week1
+from patchsight.pipeline import advisory_facts, build_db, drift, fix_sample, week1
 from patchsight.pipeline import callers as callers_step
 from patchsight.pipeline.attribution import ATTRIBUTION
 from patchsight.pipeline.benchmarks import (
@@ -1522,6 +1522,7 @@ def build_db_command(
     db.write(
         target.with_name(target.name + ".sqlite"), records, aliases, meta,
         builds=build_db.ledger(report.outcomes),
+        advisories=advisory_facts.collect([*groups, *unfixed], by_id),
     )  # fmt: skip
     target.with_name(target.name + ".jsonl").write_text(build_db.jsonl(records), "utf-8")
     target.with_name(target.name + "-build.json").write_text(
@@ -2439,6 +2440,7 @@ def update_db_command(
     prior_meta = dict(prior.meta)
     prior_callers = prior.callers()
     prior_overrides = prior.overrides()
+    prior_facts = prior.advisory_facts()
     github = GitHubClient(root / cache / "github", token=token, wait_for_rate_limit=3900)
     pypi = PyPIClient(root / cache / "pypi")
     try:
@@ -2453,6 +2455,8 @@ def update_db_command(
         prior.close()
         github.close()
         pypi.close()
+    facts = advisory_facts.collect([*groups, *unfixed], by_id)
+    report = report.model_copy(update={"facts_changed": advisory_facts.changed(prior_facts, facts)})
     merged: dict[str, int] = {}
     if llm is not None:
         fresh = set(report.to_extract)
@@ -2482,7 +2486,7 @@ def update_db_command(
     target = root / out
     db.write(
         target.with_name(target.name + ".sqlite"), records, aliases, meta, builds=builds,
-        callers=kept, overrides=prior_overrides.values(),
+        callers=kept, overrides=prior_overrides.values(), advisories=facts,
     )  # fmt: skip
     target.with_name(target.name + "-update.json").write_text(
         report.model_dump_json(indent=2) + "\n", "utf-8"
@@ -2490,7 +2494,8 @@ def update_db_command(
     typer.echo(
         f"db {version} from {report.previous_version}: carried {report.carried}, "
         f"rebuilt {report.rebuilt}, new {report.new}, removed {report.removed}; "
-        f"{len(records)} records; to extract {len(report.to_extract)}; {report.status}"
+        f"{len(records)} records; to extract {len(report.to_extract)}; "
+        f"{report.facts_changed} advisory facts changed; {report.status}"
     )
     if merged:
         typer.echo(f"LLM merge: {merged}")
@@ -2519,6 +2524,7 @@ def merge_llm_command(
         records, aliases = source.all_records(), source.alias_map()
         builds, meta = list(source.build_ledger().values()), dict(source.meta)
         stored, corrections = source.callers(), source.overrides()
+        facts = source.advisory_facts().values()
     finally:
         source.close()
     if not builds:
@@ -2561,7 +2567,7 @@ def merge_llm_command(
     target = root / out
     db.write(
         target.with_name(target.name + ".sqlite"), merged, aliases, meta, builds=builds,
-        callers=kept, overrides=corrections.values(),
+        callers=kept, overrides=corrections.values(), advisories=facts,
     )  # fmt: skip
     target.with_name(target.name + "-merge.json").write_text(
         report.model_dump_json(indent=2) + "\n", "utf-8"
@@ -2639,6 +2645,7 @@ def import_names_command(
         records, aliases = source.all_records(), source.alias_map()
         builds, meta = list(source.build_ledger().values()), dict(source.meta)
         stored, corrections = source.callers(), source.overrides()
+        facts = source.advisory_facts().values()
     finally:
         source.close()
     earlier: dict[str, db.ImportNames] = {}
@@ -2666,7 +2673,7 @@ def import_names_command(
         meta["callers"] = callers_step.summary(relabelled, kept)
     staged = target.with_name(target.name + ".tmp")
     db.write(staged, relabelled, aliases, meta, builds=builds, import_names=names, callers=kept,
-             overrides=corrections.values())  # fmt: skip
+             overrides=corrections.values(), advisories=facts)  # fmt: skip
     staged.replace(target)
     target.with_name(target.stem + "-import-names.json").write_text(
         report.model_dump_json(indent=2) + "\n", "utf-8"
@@ -2713,7 +2720,7 @@ def callers_command(
         records, aliases = source.all_records(), source.alias_map()
         builds, meta = list(source.build_ledger().values()), dict(source.meta)
         names, existing = list(source.import_names().values()), source.callers()
-        corrections = source.overrides()
+        corrections, facts = source.overrides(), source.advisory_facts().values()
     finally:
         source.close()
     # Callers follow each record as a scan sees it, with its override applied (ADR 0021).
@@ -2753,7 +2760,7 @@ def callers_command(
     meta["callers"] = callers.summary(effective, stored)
     staged = target.with_name(target.name + ".tmp")
     db.write(staged, records, aliases, meta, builds=builds, import_names=names, callers=stored,
-             overrides=corrections.values())  # fmt: skip
+             overrides=corrections.values(), advisories=facts)  # fmt: skip
     staged.replace(target)
     target.with_name(target.stem + "-callers.json").write_text(
         report.model_dump_json(indent=2) + "\n", "utf-8"
@@ -2789,6 +2796,7 @@ def overrides_command(
         names, stored, before = list(source.import_names().values()), source.callers(), (
             source.overrides()
         )  # fmt: skip
+        facts = source.advisory_facts().values()
         resolved, problems = overrides_step.resolve(root / directory, source)
     finally:
         source.close()
@@ -2814,7 +2822,7 @@ def overrides_command(
         meta["overrides"] = json.dumps(dict(sorted(modes.items())))
     staged = target.with_name(target.name + ".tmp")
     db.write(staged, records, aliases, meta, builds=builds, import_names=names, callers=kept,
-             overrides=resolved)  # fmt: skip
+             overrides=resolved, advisories=facts)  # fmt: skip
     staged.replace(target)
     typer.echo(f"{summary}; the database had {len(before)} before")
 
@@ -2991,6 +2999,7 @@ def release_notes_command(
         meta, tiers, total = dict(opened.meta), opened.confidence_counts(), opened.record_count()
         vulnerabilities = len(opened.vulnerabilities())
         considered = len(opened.build_ledger())
+        facts = opened.advisory_facts()
     finally:
         opened.close()
     published = dbcache.Pointer.model_validate_json((root / pointer).read_text("utf-8"))
@@ -3057,6 +3066,14 @@ def release_notes_command(
             f"{considered - vulnerabilities:,} without symbol data, so a scan shows one alert per "
             "vulnerability, with or without symbol data."
         )
+    if facts:
+        with_fix = sum(1 for f in facts.values() if f.fixed_versions())
+        lines.append(
+            f"- **Titles, severities and affected versions** for "
+            f"{len({v for v, _ in facts}):,} vulnerabilities, {with_fix:,} of {len(facts):,} "
+            "package entries naming a fixed version (ADR 0025; PatchSight 0.12.0 and earlier "
+            "ignore them)."
+        )
     if "import_names" in meta:
         counts = json.loads(meta["import_names"])
         lines.append(
@@ -3090,8 +3107,10 @@ def release_notes_command(
             f"- **Changes since {report.previous_version}:** {report.carried:,} carried "
             f"unchanged, {report.rebuilt} rebuilt, {report.new} new, {report.removed} removed"
             + (f"; {report.aliases_added:,} aliases added" if report.aliases_added else "")
-            + (f", {report.aliases_removed:,} removed" if report.aliases_removed else ""),
-        ]
+            + (f", {report.aliases_removed:,} removed" if report.aliases_removed else "")
+            + (f"; {report.facts_changed:,} titles, severities or version ranges changed"
+               if report.facts_changed else ""),
+        ]  # fmt: skip
     if gate is not None:
         result = GateReport.model_validate_json((root / gate).read_text("utf-8"))
         lines += [

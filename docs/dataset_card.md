@@ -59,10 +59,15 @@ A reference is a fix candidate when it is a commit or pull-request URL on GitHub
 
 Each record carries: vulnerability ID and aliases, package (PEP 503 name) and its import names (read from its wheels on PyPI when possible, [ADR 0009](adr/0009-import-names-from-wheels.md)), fix commits (repository and SHA), symbols (qualified name, module, name, kind, file path), entry points, confidence, source (`llm`, `fallback` or `override`), model and second-opinion model, prompt version, input hash, the advisory's `modified` time, truncation flag and extraction time. Model picks add their rationale and cited hunk locations (commit, path and line ranges). A record with source `override` carries a correction a person reviewed, from [`overrides/`](https://github.com/professor3333/PatchSight/tree/main/overrides); its tier reason gives the reason, the reviewer and the date, and the record as built stays in the database's own table ([ADR 0021](adr/0021-manual-overrides.md)). A fallback record whose extraction failed names, in its tier reason, the model and prompt that tried ([ADR 0013](adr/0013-llm-extraction-in-the-nightly.md#amendment-2026-11-21-the-backlog)). The full schema is in the [architecture doc](architecture.md#the-symbol-database).
 
+**For every vulnerability, with or without a record,** the database also holds what its advisories say ([ADR 0025](adr/0025-advisory-facts-in-the-database.md)):
+
+- **Title:** one line from the advisory, at most 160 characters, with control and invisible characters removed.
+- **Severity:** GitHub's label, else the band of the CVSS v3 score. About 3% of vulnerabilities have neither.
+- **Affected versions:** the union of every advisory's ranges, per package, so a version counts as fixed only when none of them lists it. Which alerts a project gets is still OSV's answer at scan time.
+
 **Not included:**
 
 - **Third-party source code.** Only names, paths, line ranges and commit SHAs.
-- **Affected version ranges.** Version matching is left to OSV at scan time.
 - **Line ranges for fallback symbols.** Only model-picked symbols record the hunks they rest on.
 - **Upstream symbol data.** The two PyPI advisories that already name their symbols upstream (PYSEC-2026-4009 and PYSEC-2026-4010) are built from their fix commits like the rest. They are gold-set items, and only a reviewed override can bring their data in ([ADR 0024](adr/0024-upstream-symbol-data-stays-out-of-records.md)).
 

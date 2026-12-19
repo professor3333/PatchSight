@@ -36,7 +36,7 @@ patchsight scan .         # scan the lockfile and the code under .
 In GitHub Actions, the [PatchSight action](https://github.com/professor3333/PatchSight#in-ci-the-github-action) scans, uploads the SARIF report to code scanning, writes the full report to the job summary and, with `comment: "true"` (and `pull-requests: write`), keeps one pull-request comment up to date:
 
 ```yaml
-- uses: professor3333/PatchSight@v0.12.0
+- uses: professor3333/PatchSight@v0.13.0
   with:
     fail-on: called
     comment: "true"
@@ -50,6 +50,8 @@ In GitHub Actions, the [PatchSight action](https://github.com/professor3333/Patc
 | 🟡 | **UNKNOWN** | No symbol data (the alert says why, for example "the fix changes no Python code"), only low-confidence data, or code the scanner can't follow: dynamic imports, a vulnerable method called on an object of unknown type, a template filter, a package whose import name isn't known, or a package your project runs as a command (`exec gunicorn app.wsgi`). |
 | 🟢 | **IMPORTED, NOT CALLED** | The package is imported, but no vulnerable symbol is referenced. Given only for high-confidence data, which is [withheld for now](https://github.com/professor3333/PatchSight/blob/main/docs/adr/0008-withhold-high-confidence.md). |
 | ⚪ | **NOT IMPORTED** | Your code never imports the package directly, and no file that starts processes names it (a Dockerfile, Procfile, start script or CI workflow). It may still be used through other dependencies. |
+
+Each alert also says what the vulnerability is, how severe its advisory rates it and which version fixes it. After the alerts, the report suggests one upgrade for each package that has a fixed version: of the versions its advisories name, the one that clears at least one alert and leaves the fewest known vulnerabilities. Severity orders alerts within a verdict and never changes one. Check an upgrade before you take it, because PatchSight doesn't know whether it breaks your code ([ADR 0025](https://github.com/professor3333/PatchSight/blob/main/docs/adr/0025-advisory-facts-in-the-database.md)).
 
 Reports list alerts in this order, so an alert that may be called comes before one the data says is not ([ADR 0022](https://github.com/professor3333/PatchSight/blob/main/docs/adr/0022-unknown-ranks-second.md)).
 

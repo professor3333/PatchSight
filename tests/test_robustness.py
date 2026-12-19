@@ -75,7 +75,7 @@ def test_a_fix_that_changes_too_many_definitions_gets_no_record(
     huge = _mapping([_file("src/some_pkg/big.py", names)])
     monkeypatch.setattr(
         build_db, "fix_mappings",
-        lambda g, b, gh, p: build_db.FixMappings(status="mapped", packages=("some-pkg",),
+        lambda g, b, gh, p, f: build_db.FixMappings(status="mapped", packages=("some-pkg",),
                                                  mappings=(huge,), commits=1),
     )  # fmt: skip
     advisories = [make_advisory()]

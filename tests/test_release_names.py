@@ -11,8 +11,8 @@ import pytest
 from conftest import AdvisoryFactory
 from patchsight.pipeline import release_names as rn
 from patchsight.pipeline.callers import DistFetcher, DownloadError
-from patchsight.pipeline.diffs.commits import MappedFile
-from patchsight.pipeline.diffs.mapping import FileMapping
+from patchsight.pipeline.diffs.commits import CommitMapping, MappedFile
+from patchsight.pipeline.diffs.mapping import ChangedDefinition, FileMapping
 from patchsight.pipeline.http import NotFoundError
 
 INIT = b"def load(stream):\n    pass\n\ndef full_load(stream):\n    pass\n\nunsafe_load = load\n"
@@ -206,3 +206,35 @@ def test_a_release_that_cannot_be_downloaded_is_a_status_not_a_crash(
     }])  # fmt: skip
     pypi = _PyPI({"releases": {"5.3": [file]}})
     assert rn.affected_release([advisory], "pyyaml", pypi, Failing()) == "error: HTTP 503"  # type: ignore[arg-type]
+
+
+def _commit(*changed: tuple[str, str, tuple[str, ...]]) -> CommitMapping:
+    """A commit changing (path, name, sides) definitions."""
+    files = tuple(
+        MappedFile(
+            mapping=FileMapping.model_validate({
+                "path": path, "module_level_hunks": (), "parse_errors": False,
+                "changed": [ChangedDefinition.model_validate(
+                    {"path": path, "name": name, "kind": "function", "sides": sides, "hunks": (0,)}
+                )],
+            }),
+            status="modified", previous_path=None, diff_source="github_patch",
+        )
+        for path, name, sides in changed
+    )  # fmt: skip
+    return CommitMapping(repo="r/r", sha="a" * 40, parent="p", files=files, skipped=(),
+                         truncated=False)  # fmt: skip
+
+
+def test_the_shipped_share_counts_what_existed_before_the_fix_in_the_same_module() -> None:
+    release = rn.ReleaseNames([rn.ReleaseSource("pyyaml", "5.3", "w", SOURCES)], {})
+    both, new = ("pre", "post"), ("post",)
+    load, full = ("lib/yaml/__init__.py", "load", both), ("lib/yaml/__init__.py", "full_load", both)
+    assert rn.shipped_share(_commit(load, full), release) == 1.0
+    assert rn.shipped_share(_commit(load, ("lib/yaml/__init__.py", "gone", both)), release) == 0.5
+    # The same name in another module is another function.
+    assert rn.shipped_share(_commit(("server/api.py", "load", both)), release) == 0.0
+    # A definition the fix adds was in no release; it neither helps nor hurts.
+    assert rn.shipped_share(_commit(load, ("lib/yaml/__init__.py", "checked", new)), release) == 1.0
+    assert rn.shipped_share(_commit(("lib/yaml/__init__.py", "load", new)), release) == 0.0
+    assert rn.shipped_share(_commit(load), rn.ReleaseNames([], {"pyyaml": "not on PyPI"})) == 0.0

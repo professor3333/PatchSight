@@ -26,11 +26,13 @@ from pydantic import BaseModel, ConfigDict
 from patchsight.db import BuildEntry, Record, SymbolDatabase
 from patchsight.pipeline.build_db import (
     NO_GITHUB_FIX,
+    RETRIED,
     fallback_records,
     input_hash,
     statuses_to_rebuild,
     unfixed_outcome,
 )
+from patchsight.pipeline.callers import DistFetcher
 from patchsight.pipeline.diffs.github import GitHubClient
 from patchsight.pipeline.ingest.aliases import AliasGroup
 from patchsight.pipeline.ingest.osv import Advisory
@@ -79,14 +81,16 @@ def update(
     progress: Callable[[int, int], None] | None = None,
     unfixed: Sequence[AliasGroup] = (),
     rebuild: frozenset[str] = frozenset(),
+    fetcher: DistFetcher | None = None,
 ) -> tuple[list[Record], dict[str, str], list[BuildEntry], UpdateReport]:
     """``rebuild``: ledger statuses to build again although their inputs are unchanged, after
-    the builder learned to handle them (a one-off; the nightly never passes it)."""
+    the builder learned to handle them (a one-off; the nightly never passes it). A build that
+    failed is always tried again, and counts as carried if it fails the same way."""
     ledger = previous.build_ledger()
     if not ledger:
         raise NoLedgerError("the previous database has no builds ledger; run build-db instead")
     revision = int(previous.meta.get("builder_revision", "1"))
-    rebuild = rebuild | statuses_to_rebuild(revision)
+    rebuild = rebuild | statuses_to_rebuild(revision) | RETRIED
     now = now or datetime.now(UTC)
     records: list[Record] = []
     aliases: dict[str, str] = {}
@@ -110,13 +114,14 @@ def update(
             builds.append(entry)
             counts["carried"] += 1
         else:
-            kept, outcome = fallback_records(group, by_id, github, pypi, now)
+            kept, outcome = fallback_records(group, by_id, github, pypi, now, fetcher)
             builds.append(
                 BuildEntry(
                     vulnerability=group.key, input_hash=outcome.input_hash, status=outcome.status
                 )
             )
-            counts["new" if entry is None else "rebuilt"] += 1
+            same = entry == builds[-1] and outcome.status in RETRIED
+            counts["new" if entry is None else "carried" if same else "rebuilt"] += 1
             statuses[outcome.status] += 1
             if kept:
                 to_extract.append(group.key)

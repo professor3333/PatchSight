@@ -63,6 +63,8 @@ NO_DATA = {
     "module_level_only": "the fix changes only module-level code, so no function can be named",
     "no_github_fix": "the advisory links no fix commit on GitHub",
     "no_resolvable_commit": "the fix commit could not be found",
+    "other_repository": "the linked fix is in another repository, and changes no code this "
+    "package ships",
     "too_broad": "the fix changes too many definitions to single any out",
     "error": "building the record failed",
     "built": "the record covers another affected package",

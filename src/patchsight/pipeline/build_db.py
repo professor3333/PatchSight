@@ -22,6 +22,7 @@ from pydantic import BaseModel
 
 from patchsight.db import BuildEntry, FixCommitRef, Record, Symbol
 from patchsight.names import module_for_path
+from patchsight.pipeline.callers import DistFetcher
 from patchsight.pipeline.diffs.commits import CommitMapping, map_commit
 from patchsight.pipeline.diffs.github import GitHubClient
 from patchsight.pipeline.diffs.paths import classify_path
@@ -30,6 +31,7 @@ from patchsight.pipeline.http import CacheMissError, HttpError, NotFoundError, R
 from patchsight.pipeline.ingest.aliases import AliasGroup
 from patchsight.pipeline.ingest.osv import Advisory
 from patchsight.pipeline.pypi import PyPIClient
+from patchsight.pipeline.release_names import NOT_CACHED, release_names, shipped_share
 
 # Above this many changed definitions a fallback record carries no location signal.
 # Set well beyond the 99th percentile (214 in the first full build).
@@ -40,13 +42,23 @@ NO_GITHUB_FIX = "no_github_fix"
 # A fix that changes only module-level code: its records list the definitions those
 # changes name (for example registration calls), not a changed definition.
 MODULE_LEVEL_REFERENCES = "module_level_references"
+# Every linked commit that could be read is outside the package's declared repository, and no
+# affected release ships the code they change: usually another project's fix (ADR 0026).
+OTHER_REPOSITORY = "other_repository"
 # The builder's revision, kept in each database's meta. When the builder learns to build a
 # status it could not, the next update rebuilds the vulnerabilities with that status once,
 # although their inputs are unchanged (ADR 0001 rebuilds only on input changes otherwise).
-BUILDER_REVISION = 2
+BUILDER_REVISION = 3
 REBUILT_AT_REVISION: dict[int, frozenset[str]] = {
     2: frozenset({"module_level_only"}),  # records from the definitions a fix names
+    3: frozenset({"no_python_fix"}),  # fixes outside the declared repository (ADR 0026)
 }
+# A failure that may pass, such as an HTTP error after every retry: each update tries again.
+RETRIED = frozenset({"error"})
+
+# A fix outside the package's declared repository counts when an affected release defines at
+# least this share of the definitions it changes, in the same modules (ADR 0026).
+SHIPPED_SHARE = 0.5
 
 
 def statuses_to_rebuild(previous_revision: int) -> frozenset[str]:
@@ -101,20 +113,25 @@ def _python_source(path: str) -> bool:
 def _fix_commits(
     group: AliasGroup, by_id: dict[str, Advisory], github: GitHubClient
 ) -> tuple[list[tuple[str, str]], int]:
-    """(repo, sha) pairs to map, and how many tag comparisons were skipped."""
+    """(repo, sha) pairs to map, and how many linked pull requests could not be read. One
+    that GitHub does not show says nothing about the other links."""
     found: dict[tuple[str, str], None] = {}
-    comparisons = 0
+    unreadable = 0
     for advisory_id in group.advisory_ids:
         for c in by_id[advisory_id].fix_candidates:
             if c.kind == "github_commit" and c.repo and c.commit:
                 found.setdefault((c.repo, c.commit), None)
             elif c.kind == "github_pull" and c.repo and c.number is not None:
-                pull = github.pull(c.repo, c.number)
+                try:
+                    pull = github.pull(c.repo, c.number)
+                except (RateLimitError, CacheMissError):
+                    raise
+                except NotFoundError:
+                    unreadable += 1
+                    continue
                 if pull.merged and pull.merge_commit_sha:
                     found.setdefault((pull.repo, pull.merge_commit_sha), None)
-            elif c.kind == "github_compare":
-                comparisons += 1
-    return list(found), comparisons
+    return list(found), unreadable
 
 
 @dataclass(frozen=True)
@@ -135,9 +152,33 @@ class FixMappings:
     referenced: tuple[CommitMapping, ...] = ()
 
 
+def _shipped(
+    outside: Sequence[CommitMapping],
+    group: AliasGroup,
+    by_id: dict[str, Advisory],
+    packages: Sequence[str],
+    pypi: PyPIClient,
+    fetcher: DistFetcher,
+) -> tuple[list[CommitMapping], bool]:
+    """The commits outside the declared repository whose changed code an affected release of
+    the package ships (ADR 0026), and whether reading a release failed."""
+    release = release_names([by_id[i] for i in group.advisory_ids], packages, pypi, fetcher)
+    accepted = [m for m in outside if shipped_share(m, release) >= SHIPPED_SHARE]
+    if not accepted and NOT_CACHED in release.statuses.values():
+        raise CacheMissError(f"{group.key}: an affected release is {NOT_CACHED}")
+    return accepted, any(s.startswith("error") for s in release.statuses.values())
+
+
 def fix_mappings(
-    group: AliasGroup, by_id: dict[str, Advisory], github: GitHubClient, pypi: PyPIClient
+    group: AliasGroup,
+    by_id: dict[str, Advisory],
+    github: GitHubClient,
+    pypi: PyPIClient,
+    fetcher: DistFetcher | None,
 ) -> FixMappings:
+    """The vulnerability's fix, from the commits on the package's declared repository. When
+    none of those touches Python, commits elsewhere count if an affected release ships the
+    code they change (ADR 0026); without a ``fetcher`` no release can be read, so none does."""
     try:
         packages, repos = package_repos(group, by_id, github, pypi)
         commits, _ = _fix_commits(group, by_id, github)
@@ -148,17 +189,26 @@ def fix_mappings(
         return FixMappings(status="error")
 
     used: list[CommitMapping] = []
+    outside: list[CommitMapping] = []
     referencing: list[CommitMapping] = []
     module_level_only = False
+    read = failed = own = False
     for repo, sha in commits:
         try:
             mapping = map_commit(github, repo, sha, include=_python_source)
         except (RateLimitError, CacheMissError):
             raise
-        except (NotFoundError, HttpError, KeyError, ValueError):
+        except NotFoundError:
             continue
+        except (HttpError, KeyError, ValueError):
+            failed = True
+            continue
+        read = True
         if repos and mapping.repo not in repos:
+            if mapping.files:
+                outside.append(mapping)
             continue
+        own = True
         if not any(f.mapping.changed for f in mapping.files):
             # Python changed, but only at module level (for example registration calls):
             # the paper's "vulnerable function unchanged" case.
@@ -169,13 +219,22 @@ def fix_mappings(
                 referencing.append(mapping)
             continue
         used.append(mapping)
+    changing = [m for m in outside if any(f.mapping.changed for f in m.files)]
+    if not used and not module_level_only and changing and fetcher is not None:
+        used, unread = _shipped(changing, group, by_id, packages, pypi, fetcher)
+        failed = failed or unread
     if not used:
         if module_level_only:
             return FixMappings(
                 status="module_level_only", packages=tuple(packages), commits=len(commits),
                 referenced=tuple(referencing),
             )  # fmt: skip
-        status = "no_python_fix" if commits else "no_resolvable_commit"
+        if failed:
+            status = "error"
+        elif outside and not own:
+            status = OTHER_REPOSITORY
+        else:
+            status = "no_python_fix" if read else "no_resolvable_commit"
         return FixMappings(status=status, commits=len(commits))
     return FixMappings(
         status="mapped", packages=tuple(packages), mappings=tuple(used), commits=len(commits)
@@ -216,9 +275,10 @@ def fallback_records(
     github: GitHubClient,
     pypi: PyPIClient,
     now: datetime,
+    fetcher: DistFetcher | None = None,
 ) -> tuple[list[Record], BuildOutcome]:
     digest = input_hash(group, by_id)
-    fixes = fix_mappings(group, by_id, github, pypi)
+    fixes = fix_mappings(group, by_id, github, pypi, fetcher)
     from_references = fixes.status == "module_level_only" and bool(fixes.referenced)
     if fixes.status != "mapped" and not from_references:
         return [], BuildOutcome(
@@ -284,6 +344,7 @@ def build(
     db_version: str,
     progress: Callable[[int, int], None] | None = None,
     unfixed: Sequence[AliasGroup] = (),
+    fetcher: DistFetcher | None = None,
 ) -> tuple[list[Record], dict[str, str], BuildReport]:
     """Build ``groups``; ledger ``unfixed`` (no GitHub fix candidate) without building.
     Every vulnerability considered gets its IDs mapped, with or without a record."""
@@ -292,7 +353,7 @@ def build(
     aliases: dict[str, str] = {}
     outcomes: list[BuildOutcome] = []
     for number, group in enumerate(groups, 1):
-        built, outcome = fallback_records(group, by_id, github, pypi, now)
+        built, outcome = fallback_records(group, by_id, github, pypi, now, fetcher)
         if progress is not None and (number % 100 == 0 or number == len(groups)):
             progress(number, len(groups))
         outcomes.append(outcome)

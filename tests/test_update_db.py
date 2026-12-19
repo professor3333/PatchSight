@@ -1,5 +1,6 @@
 """Incremental updates: unchanged vulnerabilities are carried, changed ones rebuilt."""
 
+import contextlib
 import sqlite3
 from datetime import UTC, datetime
 from pathlib import Path
@@ -12,6 +13,7 @@ from patchsight import db
 from patchsight.pipeline import build_db, update_db
 from patchsight.pipeline.diffs.commits import CommitMapping, MappedFile
 from patchsight.pipeline.diffs.mapping import ChangedDefinition, FileMapping
+from patchsight.pipeline.http import HttpError
 from patchsight.pipeline.ingest.aliases import alias_groups
 
 NOW = datetime(2026, 11, 17, tzinfo=UTC)
@@ -150,7 +152,7 @@ def test_vulnerabilities_without_a_record_or_a_github_fix_keep_their_ids(
     no_python = alias_groups(advisories)[-1]  # GHSA-dddd: the fix changes no Python code
     monkeypatch.setattr(
         build_db, "fix_mappings",
-        lambda g, b, gh, p: build_db.FixMappings(status="no_python_fix", commits=1)
+        lambda g, b, gh, p, f: build_db.FixMappings(status="no_python_fix", commits=1)
         if g.key == no_python.key else build_db.FixMappings(
             status="mapped", packages=("some-pkg",), mappings=(_mapping(),), commits=1),
     )  # fmt: skip
@@ -166,7 +168,13 @@ def test_vulnerabilities_without_a_record_or_a_github_fix_keep_their_ids(
     assert report.groups == 4
 
     path = tmp_path / "previous.sqlite"
-    db.write(path, records, aliases, {"db_version": "v1"}, builds=build_db.ledger(report.outcomes))
+    db.write(
+        path,
+        records,
+        aliases,
+        {"db_version": "v1", "builder_revision": str(build_db.BUILDER_REVISION)},
+        builds=build_db.ledger(report.outcomes),
+    )
     previous = db.SymbolDatabase(path)
     assert previous.build_status("GHSA-eeee-eeee-eeee") == build_db.NO_GITHUB_FIX
     # The advisory gains a GitHub fix: its input hash changes, so it is built.
@@ -205,7 +213,7 @@ def test_a_module_level_only_fix_is_built_from_the_definitions_it_names(
     advisories = [make_advisory(id="GHSA-aaaa-aaaa-aaaa", aliases=[])]
     by_id = {a.id: a for a in advisories}
     group = alias_groups(advisories)[0]
-    fixes = build_db.fix_mappings(group, by_id, None, None)  # type: ignore[arg-type]
+    fixes = build_db.fix_mappings(group, by_id, None, None, None)  # type: ignore[arg-type]
     assert fixes.status == "module_level_only"  # what extraction sees: no candidates
     assert fixes.mappings == ()
     assert len(fixes.referenced) == 1
@@ -238,8 +246,40 @@ def test_a_module_level_only_fix_is_built_from_the_definitions_it_names(
 
 
 def test_statuses_to_rebuild_follow_the_revision() -> None:
-    assert build_db.statuses_to_rebuild(1) == {"module_level_only"}
+    assert build_db.statuses_to_rebuild(1) == {"module_level_only", "no_python_fix"}
+    assert build_db.statuses_to_rebuild(2) == {"no_python_fix"}
     assert build_db.statuses_to_rebuild(build_db.BUILDER_REVISION) == frozenset()
+
+
+def test_a_failed_build_is_tried_again_and_is_no_news_if_it_fails_again(
+    tmp_path: Path, make_advisory: AdvisoryFactory, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(
+        build_db, "package_repos", lambda g, b, gh, p: (("some-pkg",), {"example/some-pkg"})
+    )
+    answers: list[CommitMapping | Exception] = [HttpError("HTTP 502"), HttpError("HTTP 502")]
+
+    def mapped(gh: object, repo: str, sha: str, include: object) -> CommitMapping:
+        answer = answers.pop(0) if answers else _mapping()
+        if isinstance(answer, Exception):
+            raise answer
+        return answer
+
+    monkeypatch.setattr(build_db, "map_commit", mapped)
+    advisories = [make_advisory(id="GHSA-aaaa-aaaa-aaaa", aliases=[])]
+    by_id, groups = {a.id: a for a in advisories}, alias_groups(advisories)
+    records, aliases, report = build_db.build(groups, by_id, None, None, "v1")  # type: ignore[arg-type]
+    assert (records, report.status) == ([], {"error": 1})  # not "the fix changes no Python"
+    meta = {"db_version": "v1", "builder_revision": str(build_db.BUILDER_REVISION)}
+    path = tmp_path / "v1.sqlite"
+    db.write(path, records, aliases, meta, builds=build_db.ledger(report.outcomes))
+    with contextlib.closing(db.SymbolDatabase(path)) as previous:
+        _, _, _, failed = update_db.update(previous, groups, by_id, None, None, "v2", NOW)  # type: ignore[arg-type]
+        assert (failed.rebuilt, failed.carried) == (0, 1)
+        assert not update_db.changed(failed)  # the same failure is not worth a release
+        rebuilt, _, _, passed = update_db.update(previous, groups, by_id, None, None, "v3", NOW)  # type: ignore[arg-type]
+    assert (passed.rebuilt, len(rebuilt)) == (1, 1)
+    assert passed.to_extract == ("GHSA-aaaa-aaaa-aaaa",)
 
 
 def test_a_changed_fact_alone_is_worth_a_release() -> None:

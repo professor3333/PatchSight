@@ -82,7 +82,7 @@ One SQLite file, schema version 1. Tables added since the first release are addi
 | `evidence` | model-picked symbol | the one-sentence rationale and the cited hunks: commit, path and line ranges |
 | `extraction` | LLM record | the second-opinion model and why the tier was chosen |
 | `aliases` | identifier | the vulnerability it belongs to, for every vulnerability the builder considered, with or without a record, so a scan shows one alert per vulnerability |
-| `builds` | vulnerability | its input hash and build status (`built`, `module_level_references`, `no_python_fix`, `module_level_only`, `no_github_fix`, …). A scan uses the status to say why an alert has no symbol data |
+| `builds` | vulnerability | its input hash and build status (`built`, `module_level_references`, `no_python_fix`, `other_repository`, `module_level_only`, `no_github_fix`, …). A scan uses the status to say why an alert has no symbol data |
 | `advisories` | vulnerability and package | what its advisories say: one title, one severity, the union of their affected version ranges, and the affected versions they list outside those ranges. It covers every vulnerability, with or without a record, and no verdict reads it ([ADR 0025](adr/0025-advisory-facts-in-the-database.md)) |
 | `import_names` | package | the top-level import names in its wheels on PyPI, and which wheels were read ([ADR 0009](adr/0009-import-names-from-wheels.md)) |
 | `overrides` | vulnerability and package | a reviewed correction: mode (`replace` or `add`), symbols, entry points, import roots, reason, reviewer, review date, issue and the source file's SHA-256. Every reader applies it over the record ([ADR 0021](adr/0021-manual-overrides.md)) |

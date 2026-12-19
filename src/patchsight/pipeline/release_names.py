@@ -31,7 +31,7 @@ from patchsight.pipeline.callers import (
     python_sources,
     vulnerable_release,
 )
-from patchsight.pipeline.diffs.commits import MappedFile
+from patchsight.pipeline.diffs.commits import CommitMapping, MappedFile
 from patchsight.pipeline.diffs.mapping import assignments, definitions
 from patchsight.pipeline.http import CacheMissError, HttpError, NotFoundError
 from patchsight.pipeline.ingest.osv import Advisory, AffectedPackage
@@ -176,6 +176,19 @@ def release_names(
         else:
             sources.append(found)
     return ReleaseNames(sources, statuses)
+
+
+def shipped_share(mapping: CommitMapping, release: ReleaseNames) -> float:
+    """Of the definitions a commit changed that existed before it, the share some affected
+    release defines in the same module: how far the commit changes the code the package
+    ships, wherever its repository is. 0.0 when none existed before it."""
+    total = shipped = 0
+    for file in mapping.files:
+        before = {d.name for d in file.mapping.changed if "pre" in d.sides}
+        module = module_for_path(file.previous_path or file.mapping.path)
+        total += len(before)
+        shipped += len(before & ((release.names(module) if module else None) or frozenset()))
+    return shipped / total if total else 0.0
 
 
 def file_entry_names(

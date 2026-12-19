@@ -33,6 +33,7 @@ from patchsight.pipeline.benchmarks import (
     replay,
     splits,
 )
+from patchsight.pipeline.callers import DistFetcher
 from patchsight.pipeline.diffs.github import GitHubClient
 from patchsight.pipeline.extract.prompt import AdvisoryText, load_template
 from patchsight.pipeline.ingest import ghsa_repo, snapshot
@@ -632,6 +633,7 @@ def topup_plan_command(
     counter = HfTokenizer(configs[0].tokenizer, root / cache / "tokenizer")
     github = GitHubClient(root / cache / "http" / "github", offline=True)
     pypi = PyPIClient(root / cache / "http" / "pypi", offline=True)
+    fetcher = DistFetcher(root / cache / "http" / "dists", offline=True)
     parts = []
     try:
         _, dump = _load_verified(root)
@@ -639,7 +641,7 @@ def topup_plan_command(
         skipped, changes, considered = [], [], 0
         for group in sorted(groups, key=lambda g: g.key):
             prompts = pypi_extract.rendered_prompts(
-                group, by_id, github, pypi, configs, role, template, counter
+                group, by_id, github, pypi, configs, role, template, counter, fetcher
             )
             if isinstance(prompts, str):
                 skipped.append(prompts)
@@ -1490,15 +1492,17 @@ def build_db_command(
     # A full build takes hours: wait out GitHub's hourly limit instead of failing.
     github = GitHubClient(root / cache / "github", token=token, wait_for_rate_limit=3900)
     pypi = PyPIClient(root / cache / "pypi")
+    fetcher = DistFetcher(root / cache / "dists")
     try:
         records, aliases, report = build_db.build(
             groups, by_id, github, pypi, version,
             progress=lambda done, total: typer.echo(f"built {done}/{total}", err=True),
-            unfixed=unfixed,
+            unfixed=unfixed, fetcher=fetcher,
         )  # fmt: skip
     finally:
         github.close()
         pypi.close()
+        fetcher.close()
     merged: dict[str, int] = {}
     if llm is not None:
         primaries = llm_records.load(root / llm)
@@ -2443,11 +2447,12 @@ def update_db_command(
     prior_facts = prior.advisory_facts()
     github = GitHubClient(root / cache / "github", token=token, wait_for_rate_limit=3900)
     pypi = PyPIClient(root / cache / "pypi")
+    fetcher = DistFetcher(root / cache / "dists")
     try:
         records, aliases, builds, report = update_db.update(
             prior, groups, by_id, github, pypi, version,
             progress=lambda done, total: typer.echo(f"rebuilt {done}/{total}", err=True),
-            unfixed=unfixed, rebuild=frozenset(rebuild_status or ()),
+            unfixed=unfixed, rebuild=frozenset(rebuild_status or ()), fetcher=fetcher,
         )  # fmt: skip
     except update_db.NoLedgerError as error:
         raise typer.BadParameter(str(error)) from None
@@ -2455,6 +2460,7 @@ def update_db_command(
         prior.close()
         github.close()
         pypi.close()
+        fetcher.close()
     facts = advisory_facts.collect([*groups, *unfixed], by_id)
     report = report.model_copy(update={"facts_changed": advisory_facts.changed(prior_facts, facts)})
     merged: dict[str, int] = {}
@@ -3219,11 +3225,14 @@ def pypi_extract_command(
         root / cache / "http" / "github", token=token, wait_for_rate_limit=3900, offline=offline
     )
     pypi = PyPIClient(root / cache / "http" / "pypi", offline=offline)
+    # An affected release says whether a fix elsewhere changes the package's code (ADR 0026)
+    # and which names an entry point may have; the callers step shares its files.
+    fetcher = DistFetcher(root / cache / "http" / "dists", offline=offline)
     if plan:
         try:
             plans = [
                 pypi_extract.plan_vulnerability(
-                    g, by_id, github, pypi, llm_config, role, template, counter
+                    g, by_id, github, pypi, llm_config, role, template, counter, fetcher
                 )
                 for g in sorted(groups, key=lambda g: g.key)
             ]
@@ -3247,12 +3256,6 @@ def pypi_extract_command(
         return
     make_client = cache_only_client if cache_only else client_for
     llm, model_id = make_client(llm_config, role, root / cache / "llm", counter)
-    # Entry points checked against an affected release need its files (the callers cache).
-    fetcher = None
-    if llm_config.validation.entry_point_definitions == "affected_release":
-        from patchsight.pipeline.callers import DistFetcher
-
-        fetcher = DistFetcher(root / cache / "http" / "dists", offline=offline)
     try:
         with _run_trace(
             root, f"pypi-extract-{role}{suffix}", "pypi-extract", llm, role=role, model=model_id,
@@ -3337,12 +3340,13 @@ def drift_freeze_command(
     github = GitHubClient(root / cache / "http" / "github", offline=True)
     pypi = PyPIClient(root / cache / "http" / "pypi", offline=True)
     llm, _ = cache_only_client(llm_config, role, root / cache / "llm", counter)
+    fetcher = DistFetcher(root / cache / "http" / "dists", offline=True)
     pool: list[drift.PinnedCase] = []
     skipped: Counter[str] = Counter()
     try:
         for group in sorted(groups, key=lambda g: g.key):
             rendered = pypi_extract.rendered_prompts(
-                group, by_id, github, pypi, [llm_config], role, template, counter
+                group, by_id, github, pypi, [llm_config], role, template, counter, fetcher
             )
             if isinstance(rendered, str) or not rendered[0].candidates:
                 skipped[rendered if isinstance(rendered, str) else "no_candidates"] += 1
@@ -3434,6 +3438,7 @@ def drift_check_command(
     # tonight is reported, not waited for.
     github = GitHubClient(root / cache / "http" / "github", token=token)
     pypi = PyPIClient(root / cache / "http" / "pypi")
+    fetcher = DistFetcher(root / cache / "http" / "dists")
     llm, model_id = client_for(llm_config, pins.role, root / cache / "llm", counter)
 
     def render(key: str) -> RenderedPrompt | str:
@@ -3442,7 +3447,7 @@ def drift_check_command(
             return "no GitHub fix candidate"
         try:
             rendered = pypi_extract.rendered_prompts(
-                group, by_id, github, pypi, [llm_config], pins.role, template, counter
+                group, by_id, github, pypi, [llm_config], pins.role, template, counter, fetcher
             )
         except HttpError as error:
             return f"a fix request failed ({type(error).__name__})"
@@ -3700,7 +3705,6 @@ def regression_freeze_command(
     from patchsight.pipeline.benchmarks import pypi_regression as regression
     from patchsight.pipeline.benchmarks.extraction import candidate_inputs
     from patchsight.pipeline.benchmarks.replay import _Recorder
-    from patchsight.pipeline.callers import DistFetcher
     from patchsight.pipeline.extract.extractor import extract_attempts
     from patchsight.pipeline.release_names import release_names
 
@@ -3728,7 +3732,7 @@ def regression_freeze_command(
     try:
         for key, stratum in chosen:
             group, run = by_key[key], outcomes[key]
-            fixes = build_db.fix_mappings(group, by_id, github, pypi)
+            fixes = build_db.fix_mappings(group, by_id, github, pypi, fetcher)
             side = llm_config.validation.entry_point_definitions
             release = None
             if side == "affected_release":

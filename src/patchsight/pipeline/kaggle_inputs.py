@@ -63,11 +63,12 @@ def walk(
     pypi: PyPIClient,
 ) -> dict[str, int]:
     """Map every vulnerability's fixes, as pypi-extract will, so the clients record exactly
-    which cached responses the backfill reads. Returns the build statuses."""
+    which cached responses the backfill reads. Returns the build statuses. The bundle holds
+    no package releases, so a fix outside the declared repository is not looked up there."""
     statuses: Counter[str] = Counter()
     for group in sorted(groups, key=lambda g: g.key):
         try:
-            statuses[build_db.fix_mappings(group, by_id, github, pypi).status] += 1
+            statuses[build_db.fix_mappings(group, by_id, github, pypi, None).status] += 1
         except CacheMissError:
             statuses["cache_miss"] += 1
     return dict(sorted(statuses.items()))

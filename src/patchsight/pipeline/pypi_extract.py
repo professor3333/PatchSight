@@ -103,10 +103,11 @@ def plan_vulnerability(
     role: str,
     template: PromptTemplate,
     counter: TokenCounter,
+    fetcher: DistFetcher | None = None,
 ) -> PromptPlan | str:
     """Render the prompt twice, unbounded and as it would be sent; no model call."""
     try:
-        fixes = build_db.fix_mappings(group, by_id, github, pypi)
+        fixes = build_db.fix_mappings(group, by_id, github, pypi, fetcher)
     except CacheMissError:
         return "cache_miss"
     if fixes.status != "mapped":
@@ -140,11 +141,12 @@ def rendered_prompts(
     role: str,
     template: PromptTemplate,
     counter: TokenCounter,
+    fetcher: DistFetcher | None = None,
 ) -> list[RenderedPrompt] | str:
     """The prompt as each config would send it, from one fetch of the fix; no model call.
     Or why there is none (a build status)."""
     try:
-        fixes = build_db.fix_mappings(group, by_id, github, pypi)
+        fixes = build_db.fix_mappings(group, by_id, github, pypi, fetcher)
     except CacheMissError:
         return "cache_miss"
     if fixes.status != "mapped":
@@ -289,7 +291,7 @@ def extract_vulnerability(
     With ``entry_point_definitions = "affected_release"`` and a ``fetcher``, entry points
     are checked against the newest affected release's source."""
     try:
-        fixes = build_db.fix_mappings(group, by_id, github, pypi)
+        fixes = build_db.fix_mappings(group, by_id, github, pypi, fetcher)
     except CacheMissError:
         return "cache_miss"  # offline run without this response: visible, never "no fix"
     if fixes.status != "mapped":

@@ -38,7 +38,7 @@ The 3,525 built vulnerabilities give 3,685 records (one per vulnerability and pa
 
 ## How fix commits are found
 
-A reference is a fix candidate when it is a commit or pull-request URL on GitHub. It is used only when it resolves, sits on the package's declared repository (from PyPI's project URLs, when one is declared) and changes Python source. Pull requests are resolved to their commits. Tests, docs, changelogs and vendored code are removed by path, and each remaining hunk is mapped with tree-sitter to the innermost function, method or class that contains it, before and after the fix. Fixes referenced only by a tag range, or hosted outside GitHub, are not resolved yet.
+A reference is a fix candidate when it is a commit or pull-request URL on GitHub. It is used only when it resolves, changes Python source and sits on the package's declared repository (from PyPI's project URLs, when one is declared). When no linked commit there changes Python, one on another repository counts if an affected release of the package defines at least half of the definitions it changes ([ADR 0026](adr/0026-a-fix-outside-the-declared-repository.md)). Pull requests are resolved to their commits. Tests, docs, changelogs and vendored code are removed by path, and each remaining hunk is mapped with tree-sitter to the innermost function, method or class that contains it, before and after the fix. Fixes referenced only by a tag range, or hosted outside GitHub, are not resolved yet.
 
 ## Extraction
 

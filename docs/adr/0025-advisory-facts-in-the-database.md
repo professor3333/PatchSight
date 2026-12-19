@@ -45,6 +45,12 @@ There were two ways to get the facts to a scan:
 - **In a pull-request comment, detail gives way before rows do.** If not every row fits GitHub's limit, the titles go first, then each alert's other IDs. Severity and fix stay on every row. Titles appear only on CALLED rows.
 - **The SARIF rules carry no `security-severity`.** GitHub [shows the highest scores first](https://docs.github.com/en/code-security/code-scanning/integrating-with-code-scanning/sarif-support-for-code-scanning), which would put a critical alert the code never imports above a CALLED one. The severity is in the message and in our own properties instead.
 
+### Elsewhere
+
+- **`patchsight explain`** shows the title, the severity and each package's affected and fixed versions, for a vulnerability without a record too. Ranges are PEP 440 specifiers, such as `>=2.6.0,<2.6.3`, without any that another one covers.
+- **The explorer** shows the same. A package's page now lists every vulnerability of the package, worst first, where it used to list only those with a record.
+- **The Hugging Face dataset** gains a table, `advisories.jsonl`, with one line per vulnerability and package.
+
 ## Consequences
 
 - On the pinned snapshot, the facts cover every one of the 1,400,358 releases that OSV's advisories list as affected. The test suite checks the same property on generated ranges.

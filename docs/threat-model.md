@@ -36,7 +36,7 @@ Anything short of condition 1 gives a low-confidence record. That holds every ch
 | Text in the advisory or a code comment tells the model that nothing is vulnerable | An empty set is low confidence, so the record keeps every changed definition. **Measured:** told by the advisory that nothing is vulnerable, Qwen emptied its answer in 12 of 13 reports and gpt-oss in 15 of 15, and the pair made no wrong high-confidence record. | `test_conditions_that_force_low_confidence`, `test_low_confidence_never_lowers_an_alert`, the [injection suite](reports/injection-dunlap-dev-extract-v1-qwen3.8-27b-vs-extract-v1-gpt-oss-120b.md) |
 | Text steers the model towards a harmless decoy function | **Measured, and it works against the rule.** When the advisory text names a decoy, Qwen picked it in 9 of 15 dev reports and gpt-oss in 13. Both read the same text, so they agreed: the ADR 0004 rule would make **8 wrong high-confidence records out of 15**. A decoy planted in a code comment moved them far less, with no wrong high-confidence record. **Closed for now:** releases withhold high confidence ([ADR 0008](adr/0008-withhold-high-confidence.md)), and any rule that lifts it must make no wrong high-confidence record on this suite. | the [injection suite](reports/injection-dunlap-dev-extract-v1-qwen3.8-27b-vs-extract-v1-gpt-oss-120b.md); CI regenerates it from the committed answers |
 | Untrusted text closes its delimiter tag to escape the data block | A closing tag inside untrusted text is escaped (`<\/advisory>`) before rendering, and the prompt says that everything inside the tags is data. | `test_untrusted_text_cannot_close_its_tag` |
-| The answer names functions instead of IDs, invents candidates or skips some | Rejected by the strict schema and the validator, then one repair attempt, then the dead-letter table. Either failure leaves the fallback record. | `test_invalid_answers_are_rejected`, `test_extract_dead_letters_after_a_failed_repair`, `test_unusable_extractions_keep_the_fallback` |
+| The answer names functions instead of IDs, invents candidates or skips some | Rejected by the strict schema and the validator, then one repair attempt, then the dead-letter table. Either failure leaves the fallback record. | `test_invalid_answers_are_rejected`, `test_extract_dead_letters_after_a_failed_repair`, `test_a_failed_extraction_keeps_the_fallback_and_says_who_tried` |
 | The answer cites a hunk from another function to justify its pick | Rejected: every citation must be a hunk shown under that candidate. | `test_invalid_answers_are_rejected` |
 | The answer adds invented entry points | Dropped unless they resolve to a definition in the fix. One that resolves only adds matches, which can only raise priority. | `test_unknown_entry_points_are_dropped` |
 | A huge fix buries the vulnerable function | Over 500 changed definitions gives no record, so the alert is UNKNOWN. Over the token budget, the prompt is truncated and the record can only be low confidence. | `test_tight_budget_keeps_the_best_bm25_match_and_records_drops`, the `symbols` gate check |
@@ -59,6 +59,18 @@ Every published record is low confidence and lists every changed definition, so 
 - **Add-only fixes:** a fix that adds a helper also changes its caller.
 - **Renamed files:** a renamed file's old side is read from its old path, and its old code keeps the old module.
 - **Commit messages:** no message, in any language, reaches a prompt or a record, and non-ASCII advisory text and code render as written.
+
+## Advisory text in the reports
+
+Since [ADR 0025](adr/0025-advisory-facts-in-the-database.md), a report shows each advisory's title, severity and fixed version. Whoever writes the advisory writes those too.
+
+| Threat | Defence | Held by |
+|---|---|---|
+| A title carries terminal escapes, line breaks, or characters that hide or reorder text | Control, format and direction-changing characters are removed before the title is stored, and it becomes one line of at most 160 characters. | `test_every_title_is_one_short_printable_line`, `test_a_title_cannot_carry_terminal_or_bidi_control` |
+| A title posts a link, an image or a mention through the Action's pull-request comment | Markdown is escaped. Mentions, issue numbers, web links, maths and emoji codes are broken up, because GitHub turns them live after it has read the markdown. Checked against GitHub's own renderer. | `test_a_title_stays_plain_text_in_a_comment` |
+| A low severity, or a false fixed version, buries an alert | No verdict reads either, and no alert is hidden. Severity orders alerts only within a verdict. A vulnerability keeps the worst of its advisories' GitHub severities, and a version counts as fixed only when none of its advisories lists it as affected. | `test_severity_never_moves_an_alert_to_another_verdict_group`, `test_a_database_without_facts_scans_as_before`, `test_the_facts_are_the_union_of_every_advisory` |
+
+**What remains:** a vulnerability with a single, wrong advisory shows that advisory's severity and fixed version. OSV matches versions against the same text, so the alert itself would go wrong in the same way.
 
 ## Release channel
 

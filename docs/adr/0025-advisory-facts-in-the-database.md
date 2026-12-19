@@ -37,6 +37,14 @@ There were two ways to get the facts to a scan:
 - **OSV still decides which alerts exist.** The stored ranges only answer which version fixes one.
 - **They are recomputed from the snapshot every night,** with no network call and no model. A changed title, severity or range counts as a change worth a release. The gate fails a database that drops the table, or lacks facts for a vulnerability in its ledger.
 
+### In the scan
+
+- **Each alert says what the bug is, how severe it is and the lowest version that fixes it:** the lowest version above the pinned one that an advisory names as fixed and none lists as affected. Final releases come before pre-releases. When the advisories name none, the report says so.
+- **Each package with alerts gets one suggested upgrade.** One package often has several alerts with different fixes, so following them one at a time means upgrading more than once. The suggestion is the named fix that clears at least one of the alerts and that the fewest known vulnerabilities of the package affect, including those introduced after the pinned version. If some remain, it says how many. Suggestions that clear the most CALLED alerts come first.
+- **Severity orders alerts within a verdict, never across verdicts.** Whether the code calls the vulnerable symbol stays the first question. This replaces the package order of [ADR 0022](0022-unknown-ranks-second.md) inside each group, so a pull-request comment that must leave rows out drops the least severe. An alert without a severity ranks between HIGH and MODERATE: what is not known must not sink to the end of a long list (design rule 3).
+- **In a pull-request comment, detail gives way before rows do.** If not every row fits GitHub's limit, the titles go first, then each alert's other IDs. Severity and fix stay on every row. Titles appear only on CALLED rows.
+- **The SARIF rules carry no `security-severity`.** GitHub [shows the highest scores first](https://docs.github.com/en/code-security/code-scanning/integrating-with-code-scanning/sarif-support-for-code-scanning), which would put a critical alert the code never imports above a CALLED one. The severity is in the message and in our own properties instead.
+
 ## Consequences
 
 - On the pinned snapshot, the facts cover every one of the 1,400,358 releases that OSV's advisories list as affected. The test suite checks the same property on generated ranges.
@@ -44,3 +52,19 @@ There were two ways to get the facts to a scan:
 - PatchSight 0.12.0 and earlier ignore the table. The first nightly after this change publishes a release even if OSV is quiet, because every entry is new.
 - The derived data now includes text from the advisories, so the attribution says so (CC BY 4.0, design rule 14).
 - **A fixed version is what the advisories say.** It may be missing from PyPI, or yanked, or need a newer Python. PatchSight names it and does not check that it installs.
+
+Measured on the 20-project panel with today's OSV data (2,116 alerts on 283 distinct pinned packages), asking OSV and PyPI about every version named:
+
+| Check | Result |
+|---|---|
+| Alerts with a fixed version named | 2,070 (97.8%) |
+| … which PyPI has, not yanked | 2,061 (6 missing, 3 yanked) |
+| … which OSV still matches to the same vulnerability | 2, both `langchain-community` 0.2.19: a withdrawn advisory that OSV's API still returns |
+| Packages with an upgrade suggested | 280 of 283 |
+| Alerts those upgrades clear | 2,095 (99.0%) |
+| Upgrades said to leave nothing known | 273; OSV has no alert for any of them |
+| Suggested versions PyPI has, not yanked | 279 of 280 (`transformers` 5.10.0 is yanked) |
+
+Working out every upgrade took 0.2 seconds for the whole panel.
+
+Against PatchSight 0.12.0 on the same database, all 3,815 alerts of the 20 projects keep their verdict, reason and evidence. The comments of the four largest projects leave out 340 rows in all, against 329 before: posthog's drops 4 UNKNOWN alerts and all 51 NOT_IMPORTED ones, where it used to drop 45 NOT_IMPORTED. The rows left out are the least severe of their group.

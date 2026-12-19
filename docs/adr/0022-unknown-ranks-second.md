@@ -29,7 +29,7 @@ In posthog's comment, the alerts a reader could skip were listed, and some that 
 
 - **UNKNOWN is second.** It means the scanner could not rule out a call: no symbol data, low-confidence data, or code it cannot follow. An alert that may be called ranks above any alert whose direct use was checked and found absent.
 - **IMPORTED_NOT_CALLED comes before NOT_IMPORTED.** Both leave transitive use unanalysed. IMPORTED_NOT_CALLED means the package is used directly and only its vulnerable symbols are absent, so a code change can start calling them. NOT_IMPORTED means no direct use at all.
-- **Within a verdict,** alerts stay in package, then advisory, order.
+- **Within a verdict,** alerts stay in package, then advisory, order. *(Since 2026-12-19 the worst severity comes first: [ADR 0025](0025-advisory-facts-in-the-database.md#in-the-scan).)*
 - **Verdicts and counts do not change.** No alert is hidden, and the SARIF levels and `--fail-on` stay as they were; the list order now agrees with them.
 - **Evaluation reports keep the proposal's order** (`verdicts.VERDICTS`) for their tables, so committed panel and fixture reports still render byte for byte.
 

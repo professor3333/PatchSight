@@ -182,6 +182,24 @@ def test_each_record_gets_its_callers_and_unchanged_records_reuse_theirs(tmp_pat
     assert {c.graph_revision for c in found} == {callgraph.REVISION}
 
 
+def test_a_failed_download_is_stored_as_such_and_tried_again_next_time(tmp_path: Path) -> None:
+    wheel = _wheel({"pkg/__init__.py": b"", "pkg/core.py": CORE, "pkg/api.py": API})
+    advisory = _advisory(_package(versions=("1.0",)))
+    records = [_record("pkg.core._parse")]
+    pypi = _pypi(tmp_path, {"1.0": [_file("pkg-1.0-py3-none-any.whl", wheel)]})
+
+    class Down(callers.DistFetcher):
+        def fetch(self, file: Any) -> bytes:
+            raise callers.DownloadError("HTTP 503")  # what is left after every retry
+
+    found, _ = callers.annotate(records, lambda v: [advisory], pypi, Down(tmp_path / "dists"))
+    assert (found[0].status, found[0].callers) == ("error: DownloadError", ())
+    previous = {(c.vulnerability, c.package): c for c in found}
+    fetcher = _fetcher(tmp_path, {"pkg-1.0-py3-none-any.whl": wheel})
+    again, report = callers.annotate(records, lambda v: [advisory], pypi, fetcher, previous)
+    assert (again[0].status, report.reused) == ("ok", 0)
+
+
 def test_a_record_with_no_affected_release_says_so(tmp_path: Path) -> None:
     pypi = _pypi(tmp_path, {"2.0": [_file("pkg-2.0-py3-none-any.whl", b"x")]})
     advisory = _advisory(_package(versions=("1.0",)))

@@ -57,6 +57,8 @@ CACHE_SUFFIX = ".dist"
 # anything in such a package reaches its symbols, so the callers would sharpen no alert,
 # and they would multiply the database. The same bound as a fix too broad to extract.
 MAX_CALLERS = 500
+# How the status of a file that could not be read begins. It may work next time.
+FAILED = "error"
 
 
 def _versions(packages: Iterable[AffectedPackage], releases: Iterable[str]) -> set[str]:
@@ -167,8 +169,8 @@ def python_sources(data: bytes, filename: str) -> dict[str, bytes]:
     return found
 
 
-class _Retryable(Exception):
-    pass
+class DownloadError(Exception):
+    """A release file could not be downloaded; the fetcher tries again before raising it."""
 
 
 class DistFetcher:
@@ -204,16 +206,16 @@ class DistFetcher:
         if self.offline:
             raise CacheMissError(f"{file.get('filename', url)}: not in the offline cache")
         for attempt in Retrying(
-            retry=retry_if_exception_type(_Retryable), stop=stop_after_attempt(4),
+            retry=retry_if_exception_type(DownloadError), stop=stop_after_attempt(4),
             wait=wait_exponential(multiplier=1, max=30), reraise=True,
         ):  # fmt: skip
             with attempt:
                 try:
                     response = self._http.get(url)
                 except httpx.TransportError as error:
-                    raise _Retryable(str(error)) from error
+                    raise DownloadError(str(error)) from error
                 if response.status_code in (429, 500, 502, 503, 504):
-                    raise _Retryable(f"HTTP {response.status_code}")
+                    raise DownloadError(f"HTTP {response.status_code}")
                 if response.status_code != 200:
                     raise ValueError(f"{url}: HTTP {response.status_code}")
                 data = response.content
@@ -283,7 +285,7 @@ def annotate(
 ) -> tuple[list[Callers], CallersReport]:
     """Callers for every record, in record order. A previous database's are reused while
     the record's symbols and the call graph's revision are the same; a failure for one
-    record is stored as its status.
+    record is stored as its status, and tried again by the next run.
 
     Records are planned first (which release file each needs), then each file is read and
     parsed once for all its records. With ``jobs`` above 1, files are handled in that many
@@ -303,6 +305,7 @@ def annotate(
             earlier is not None
             and earlier.symbols_digest == digest
             and earlier.graph_revision == callgraph.REVISION
+            and not earlier.status.startswith(FAILED)
         ):
             found[index], reused = _capped(earlier), reused + 1
             continue
@@ -440,7 +443,7 @@ def _plan(
     except NotFoundError:
         return Callers(**base, status="not on PyPI")
     except (HttpError, httpx.HTTPError) as error:
-        return Callers(**base, status=f"error: {type(error).__name__}")
+        return Callers(**base, status=f"{FAILED}: {type(error).__name__}")
     chosen = vulnerable_release(packages, data.get("releases") or {})
     if chosen is None:
         return Callers(**base, status="no affected release with files")
@@ -465,9 +468,9 @@ def _run_group(
         graph = callgraph.build(sources) if sources else "no Python source"
     except CacheMissError:
         graph = "not in the offline cache"
-    except (ValueError, OSError, zipfile.BadZipFile, tarfile.TarError, httpx.HTTPError,
-            HttpError) as error:  # fmt: skip
-        graph = f"error: {type(error).__name__}"
+    except (DownloadError, ValueError, OSError, zipfile.BadZipFile, tarfile.TarError,
+            httpx.HTTPError, HttpError) as error:  # fmt: skip
+        graph = f"{FAILED}: {type(error).__name__}"
     results = []
     for item in items:
         if isinstance(graph, str):

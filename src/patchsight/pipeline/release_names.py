@@ -26,6 +26,7 @@ from typing import Any
 from patchsight.names import canonical_package_name, module_for_path
 from patchsight.pipeline.callers import (
     DistFetcher,
+    DownloadError,
     choose_file,
     python_sources,
     vulnerable_release,
@@ -35,6 +36,8 @@ from patchsight.pipeline.diffs.mapping import assignments, definitions
 from patchsight.pipeline.http import CacheMissError, HttpError, NotFoundError
 from patchsight.pipeline.ingest.osv import Advisory, AffectedPackage
 from patchsight.pipeline.pypi import PyPIClient
+
+NOT_CACHED = "not in the offline cache"
 
 
 class ReleaseSource:
@@ -124,7 +127,7 @@ def affected_release(
     except NotFoundError:
         return "not on PyPI"
     except CacheMissError:
-        return "not in the offline cache"
+        return NOT_CACHED
     except HttpError as error:
         return f"error: {type(error).__name__}"
     chosen = vulnerable_release(packages_of(advisories, package), data.get("releases") or {})
@@ -137,8 +140,8 @@ def affected_release(
     try:
         content = fetcher.fetch(file)
     except CacheMissError:
-        return "not in the offline cache"
-    except ValueError as error:
+        return NOT_CACHED
+    except (DownloadError, ValueError) as error:
         return f"error: {str(error)[:80]}"
     filename = str(file["filename"])
     return ReleaseSource(package, version, filename, python_sources(content, filename))

@@ -10,7 +10,7 @@ import pytest
 
 from conftest import AdvisoryFactory
 from patchsight.pipeline import release_names as rn
-from patchsight.pipeline.callers import DistFetcher
+from patchsight.pipeline.callers import DistFetcher, DownloadError
 from patchsight.pipeline.diffs.commits import MappedFile
 from patchsight.pipeline.diffs.mapping import FileMapping
 from patchsight.pipeline.http import NotFoundError
@@ -188,3 +188,21 @@ def test_names_across_packages_are_their_union(found: frozenset[str] | None) -> 
     both = rn.ReleaseNames([yaml, Source()], {})  # type: ignore[list-item]
     assert both.names("yaml") == {"load", "full_load", "unsafe_load"}
     assert rn.ReleaseNames([Source()], {}).names("yaml") == found  # type: ignore[list-item]
+
+
+def test_a_release_that_cannot_be_downloaded_is_a_status_not_a_crash(
+    make_advisory: AdvisoryFactory,
+) -> None:
+    class Failing:
+        def fetch(self, file: object) -> bytes:
+            raise DownloadError("HTTP 503")
+
+    file = {"filename": "PyYAML-5.3-py3-none-any.whl", "size": 1, "packagetype": "bdist_wheel",
+            "url": "https://files.pythonhosted.org/x.whl",
+            "digests": {"sha256": "0" * 64}}  # fmt: skip
+    advisory = make_advisory(affected=[{
+        "package": {"ecosystem": "PyPI", "name": "PyYAML"},
+        "ranges": [{"type": "ECOSYSTEM", "events": [{"introduced": "5.1"}]}],
+    }])  # fmt: skip
+    pypi = _PyPI({"releases": {"5.3": [file]}})
+    assert rn.affected_release([advisory], "pyyaml", pypi, Failing()) == "error: HTTP 503"  # type: ignore[arg-type]

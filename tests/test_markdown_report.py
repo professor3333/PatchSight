@@ -2,10 +2,13 @@
 
 from datetime import UTC, datetime
 
+from hypothesis import given
+from hypothesis import strategies as st
+
 from patchsight.scan.ast_scanner import Location
 from patchsight.scan.lockfiles import Dependency
 from patchsight.scan.report import MARKDOWN_MARKER, render_markdown
-from patchsight.scan.verdicts import Alert
+from patchsight.scan.verdicts import DISPLAY_ORDER, Alert, Verdict, order
 
 NOW = datetime(2026, 11, 20, tzinfo=UTC)
 META = {"db_version": "2026.11.20", "built_at": NOW.isoformat(), "builder": "llm-v1"}
@@ -80,6 +83,28 @@ def test_alerts_that_may_be_called_are_listed_before_transitive_ones() -> None:
     listed = sum(line.startswith("| GHSA-n") for line in lines)
     assert listed < 20
     assert f"| … | {20 - listed} more | | |" in text
+
+
+@given(
+    sizes=st.lists(
+        st.tuples(st.sampled_from(DISPLAY_ORDER), st.integers(1, 400)), min_size=4, max_size=30
+    ),
+    short_by=st.integers(0, 3_000),
+)
+def test_no_alert_is_listed_after_a_more_urgent_one_was_left_out(
+    sizes: list[tuple[Verdict, int]], short_by: int
+) -> None:
+    alerts = [
+        _alert(f"GHSA-{i:03d}", verdict, "x" * size) for i, (verdict, size) in enumerate(sizes)
+    ]
+    full = render_markdown(alerts, [], "requirements.txt", META, now=NOW)
+    text = render_markdown(alerts, [], "requirements.txt", META, now=NOW,
+                           limit=len(full) - short_by)  # fmt: skip
+    ids = [a.advisory for a in order(alerts)]
+    listed = [line[2:10] for line in text.splitlines() if line.startswith("| GHSA-")]
+    assert listed == ids[: len(listed)]
+    if len(listed) < len(ids):
+        assert f"{len(ids) - len(listed)} alerts are counted above but not listed" in text
 
 
 def test_a_stale_database_is_flagged() -> None:

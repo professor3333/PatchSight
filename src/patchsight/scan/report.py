@@ -248,7 +248,8 @@ def render_markdown(
         rows = 0
         for alert in group:
             row = _row(alert, extras)
-            if used + len(row) + 1 > limit:
+            # Once a row is left out, so is every less urgent one, however short it is.
+            if left_out or used + len(row) + 1 > limit:
                 break
             section.append(row)
             used += len(row) + 1

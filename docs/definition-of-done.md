@@ -28,21 +28,23 @@ The [proposal](proposal.md#15-implementation-roadmap-and-definition-of-done) (§
 
 **2. Lockfiles.** `patchsight` 0.12.0, installed from PyPI, read the same pinned package from all three formats and gave the same verdict.
 
-**3. Coverage.** In [`db-2026.12.19`](https://github.com/professor3333/PatchSight/releases/tag/db-2026.12.19), 3,752 of the 7,299 vulnerabilities have a record. The database says why each of the others has none:
+**3. Coverage.** In [`db-2026.12.19`](https://github.com/professor3333/PatchSight/releases/tag/db-2026.12.19), 3,752 of the 7,299 vulnerabilities have a record. The other 3,547 have none because:
 
 | Why there is no record | Vulnerabilities |
 |---|---:|
 | No advisory links a fix commit on GitHub | 2,307 |
-| The fix changes no Python code | 1,093 |
-| The commit a link names could not be resolved | 64 |
+| The fix changes no Python code | 969 |
+| The linked fix is outside the repository the package declares | 102 |
+| No linked commit or pull request could be resolved on GitHub | 94 |
 | The fix changes only module-level code that names no definition | 53 |
 | The fix changes more than 500 definitions, too many to say anything | 19 |
-| The build failed | 11 |
+| One link GitHub does not show made the build ignore the good ones | 3 |
 
 All 3,916 records carry a confidence tier, their fix commits, the file of every symbol, an input hash and the advisory's date. The exceptions:
 
 - **378 records cite no changed lines.** They rest on the list of every definition the fix changed. The other 3,538 also hold the model's picks, each with a reason and the lines it cites.
-- **The 11 failed builds** have a fix commit and no record.
+- **54 more can have a record.** The 3 with ignored links can, and so can 51 of the 102 with a fix in another repository, because the package ships the code that fix changes. Synapse's fixes from before its repository moved are an example. The change is built and waits for a release.
+- **The release gives 135 of the others the wrong reason**, mostly "the fix changes no Python code". The table above has the right ones. The same change corrects them.
 - **2,307 vulnerabilities link no fix commit on GitHub.** An agent that looks for one was built and evaluated twice, and missed its targets both times, so it builds no records ([ADR 0020](adr/0020-locator-agent-v2-declared.md#result-2026-12-01)).
 
 A scan shows an alert without a record as UNKNOWN, with the reason.

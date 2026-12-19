@@ -11,6 +11,7 @@ from typer.testing import CliRunner
 from patchsight import db
 from patchsight.cli import app
 from patchsight.db import FixCommitRef, HunkLocation, Record, Symbol, SymbolEvidence
+from patchsight.facts import AdvisoryFacts, Span
 from patchsight.scan.explain import normalise_identifier
 from patchsight.scan.feedback import MAX_URL, issue_url
 
@@ -133,6 +134,34 @@ def test_a_vulnerability_without_a_record_says_why(tmp_path: Path) -> None:
     assert "not evidence of safety" in result.output
     as_json = CliRunner().invoke(app, ["explain", "PYSEC-2", "--db", str(path), "--format", "json"])
     assert '"build_status": "no_github_fix"' in as_json.output
+
+
+def test_the_advisories_facts_are_shown_with_or_without_a_record(tmp_path: Path) -> None:
+    path = tmp_path / "db.sqlite"
+    key, other = "GHSA-8q59-q68h-6hv4", "GHSA-65pc-fj4g-8rjx"
+    facts = [
+        AdvisoryFacts(vulnerability=key, package="pyyaml", title="Unsafe loading",
+                      severity="CRITICAL", spans=(Span(fixed="5.4"), Span(fixed="5.3"))),
+        AdvisoryFacts(vulnerability=other, package="idna", title="Slow encoding",
+                      spans=(Span(),), versions=tuple(f"1.{n}" for n in range(10))),
+    ]  # fmt: skip
+    db.write(path, [_record()], {key: key, other: other}, {"db_version": "2026.12.19"},
+             advisories=facts)  # fmt: skip
+    known = CliRunner().invoke(app, ["explain", key, "--db", str(path)])
+    assert known.exit_code == 0, known.output
+    assert (
+        "\nUnsafe loading\nseverity: critical\npyyaml: affected <5.4; fixed in: 5.4\n"
+        in known.output
+    )
+    bare = CliRunner().invoke(app, ["explain", other, "--db", str(path)])
+    assert bare.exit_code == 1
+    assert "\nSlow encoding\nseverity: not rated\nidna: affected all versions; 1.0, 1.1, " in (
+        bare.output
+    )
+    assert "1.7 and 2 more; fixed in: none named" in bare.output
+    as_json = CliRunner().invoke(app, ["explain", key, "--db", str(path), "--format", "json"])
+    (entry,) = json.loads(as_json.output)["advisories"]
+    assert (entry["severity"], entry["affected"], entry["fixed"]) == ("CRITICAL", ["<5.4"], ["5.4"])
 
 
 def test_missing_database_exits_2(tmp_path: Path) -> None:

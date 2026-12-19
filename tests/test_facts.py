@@ -7,6 +7,7 @@ from pathlib import Path
 import pytest
 from hypothesis import given
 from hypothesis import strategies as st
+from packaging.specifiers import SpecifierSet
 from packaging.version import Version
 from typer.testing import CliRunner
 
@@ -145,6 +146,25 @@ def test_a_named_fix_is_above_the_pin_and_clear_of_what_it_claims_to_clear(
         assert any(not f.affects(Version(found.to)) for f in alerted)
         affecting = {f.vulnerability for f in known if f.affects(Version(found.to))}
         assert set(found.remaining) == affecting
+
+
+def test_ranges_are_specifiers_without_the_covered_ones() -> None:
+    facts = _facts((None, "0.11.0"), (None, "0.11.5"), ("2.6.0", "2.6.3"), ("2.6.1", "2.6.2"))
+    assert facts.ranges() == ("<0.11.5", ">=2.6.0,<2.6.3")
+    assert facts.fixes() == ("0.11.5", "2.6.3")  # 0.11.0 is still listed as affected
+    last = AdvisoryFacts(vulnerability="G", package="pkg", spans=(Span(last_affected="1.5"),))
+    assert (last.ranges(), last.fixes()) == (("<=1.5",), ())
+    assert _facts((None, None), (None, "2.0")).ranges() == ("all versions",)
+
+
+@given(_SPANS, _VERSIONS)
+def test_the_ranges_shown_hold_what_the_facts_hold(
+    spans: list[tuple[str | None, str | None]], version: str
+) -> None:
+    facts = _facts(*spans)
+    shown = facts.ranges()
+    held = any(r == "all versions" or SpecifierSet(r).contains(version) for r in shown)
+    assert held == facts.affects(Version(version))
 
 
 # --- Collecting them from OSV --------------------------------------------------------------

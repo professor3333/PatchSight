@@ -18,6 +18,13 @@ from pydantic import BaseModel, ConfigDict
 
 Severity = Literal["CRITICAL", "HIGH", "MODERATE", "LOW"]
 SEVERITIES: tuple[Severity, ...] = ("CRITICAL", "HIGH", "MODERATE", "LOW")  # worst first
+# In lists, an entry without a severity ranks above MODERATE: it may be worse, and what is not
+# known must not sink to the end of a long list (design rule 3).
+_SEVERITY_ORDER: tuple[Severity | None, ...] = (*SEVERITIES[:2], None, *SEVERITIES[2:])
+
+
+def severity_rank(severity: Severity | None) -> int:
+    return _SEVERITY_ORDER.index(severity)
 
 
 @lru_cache(maxsize=65_536)
@@ -51,6 +58,28 @@ class Span(BaseModel):
         last = parse_version(self.last_affected) if self.last_affected else None
         return last is None or version <= last
 
+    def specifier(self) -> str:
+        """As a PEP 440 specifier, such as ``>=2.6.0,<2.6.3``. Like ``holds``, it leaves out
+        a bound that is not a version."""
+        bounds = ((">=", self.introduced), ("<", self.fixed), ("<=", self.last_affected))
+        parts = [f"{sign}{text}" for sign, text in bounds if text and parse_version(text)]
+        return ",".join(parts) or "all versions"
+
+    def covers(self, other: "Span") -> bool:
+        """Whether every version ``other`` holds is in this span too."""
+        start, theirs = (parse_version(s.introduced or "") for s in (self, other))
+        if start is not None and (theirs is None or theirs < start):
+            return False
+        end, their_end = self._end(), other._end()
+        return end is None or (their_end is not None and their_end <= end)
+
+    def _end(self) -> tuple[Version, bool] | None:
+        """(last bound, whether the bound itself is affected); None when there is none."""
+        if (fixed := parse_version(self.fixed or "")) is not None:
+            return fixed, False
+        last = parse_version(self.last_affected or "")
+        return None if last is None else (last, True)
+
 
 class AdvisoryFacts(BaseModel):
     """One vulnerability in one package, as its advisories describe it."""
@@ -72,6 +101,19 @@ class AdvisoryFacts(BaseModel):
     def fixed_versions(self) -> set[str]:
         """Every version an advisory names as fixed, whether or not another still lists it."""
         return {s.fixed for s in self.spans if s.fixed}
+
+    def fixes(self) -> tuple[str, ...]:
+        """The versions named as fixed that no advisory lists as affected, lowest first."""
+        named = {v for text in self.fixed_versions() if (v := parse_version(text))}
+        return tuple(str(v) for v in sorted(named) if not self.affects(v))
+
+    def ranges(self) -> tuple[str, ...]:
+        """The affected ranges as PEP 440 specifiers, without any that another one covers."""
+        kept: list[Span] = []
+        for span in self.spans:
+            if not any(k.covers(span) for k in kept):
+                kept = [k for k in kept if not span.covers(k)] + [span]
+        return tuple(s.specifier() for s in kept)
 
 
 def _lowest(candidates: Iterable[Version]) -> Version | None:

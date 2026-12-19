@@ -10,14 +10,16 @@ corrected (ADR 0021) is shown as corrected, with who reviewed it and why.
 """
 
 import json
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from typing import Any
 
 from patchsight.db import Callers, HunkLocation, Record, SymbolDatabase, symbols_digest
+from patchsight.facts import AdvisoryFacts
 from patchsight.scan.verdicts import no_data_reason
 
 LOW_NOTE = "A low-confidence record can mark an alert CALLED, but never IMPORTED, NOT CALLED."
 CALLERS_SHOWN = 5
+VERSIONS_SHOWN = 8
 
 
 def normalise_identifier(identifier: str) -> str:
@@ -129,26 +131,61 @@ def _record_text(record: Record, callers: Callers | None = None) -> list[str]:
     return lines
 
 
+def _facts_text(facts: Sequence[AdvisoryFacts]) -> list[str]:
+    """What the advisories say (ADR 0025): the title and severity, then each package's
+    affected and fixed versions."""
+    if not facts:
+        return []
+    severity = facts[0].severity
+    lines = ["", facts[0].title, f"severity: {severity.lower() if severity else 'not rated'}"]
+    for item in facts:
+        affected = list(item.ranges())
+        if item.versions:
+            shown = ", ".join(item.versions[:VERSIONS_SHOWN])
+            more = len(item.versions) - VERSIONS_SHOWN
+            affected.append(shown + (f" and {more} more" if more > 0 else ""))
+        fixed = ", ".join(item.fixes()) or "none named"
+        lines.append(f"{item.package}: affected {'; '.join(affected)}; fixed in: {fixed}")
+    return lines
+
+
+def facts_json(facts: Sequence[AdvisoryFacts]) -> list[dict[str, Any]]:
+    """One entry per package, with the ranges as PEP 440 specifiers."""
+    return [
+        {
+            "vulnerability": item.vulnerability,
+            "package": item.package,
+            "title": item.title,
+            "severity": item.severity,
+            "affected": list(item.ranges()),
+            "affected_versions": list(item.versions),
+            "fixed": list(item.fixes()),
+        }
+        for item in facts
+    ]
+
+
 def render_text(
     identifier: str, vulnerability: str, identifiers: list[str], records: list[Record],
     meta: dict[str, str], status: str | None = None,
-    callers: Mapping[str, Callers] | None = None,
+    callers: Mapping[str, Callers] | None = None, facts: Sequence[AdvisoryFacts] = (),
 ) -> str:  # fmt: skip
     db = f"database {meta.get('db_version', '?')} ({meta.get('builder', '?')})"
     if not records:
         why = no_data_reason(identifier, status).removeprefix("no symbol data")
         why = why.removeprefix(" for this advisory").removeprefix(": ")
         also = [i for i in identifiers if i != identifier]
-        return (
+        return "\n".join([
             f"{identifier}: no symbol data in {db}"
             + (f" (also {', '.join(also)})" if also else "")
             + "."
             + (f" Why: {why}." if why else "")
-            + " A scan reports its alerts as UNKNOWN; missing data is not evidence of safety."
-        )
+            + " A scan reports its alerts as UNKNOWN; missing data is not evidence of safety.",
+            *_facts_text(facts),
+        ])  # fmt: skip
     also = [i for i in identifiers if i != vulnerability]
     header = f"{vulnerability}" + (f" (also {', '.join(also)})" if also else "")
-    lines = [header, db]
+    lines = [header, db, *_facts_text(facts)]
     for record in records:
         lines += ["", *_record_text(record, (callers or {}).get(record.package))]
     return "\n".join(lines)
@@ -157,7 +194,7 @@ def render_text(
 def render_json(
     identifier: str, vulnerability: str, identifiers: list[str], records: list[Record],
     meta: dict[str, str], status: str | None = None,
-    callers: Mapping[str, Callers] | None = None,
+    callers: Mapping[str, Callers] | None = None, facts: Sequence[AdvisoryFacts] = (),
 ) -> str:  # fmt: skip
     payload: dict[str, Any] = {
         "identifier": identifier,
@@ -167,6 +204,8 @@ def render_json(
         "database": {k: meta.get(k) for k in ("db_version", "builder", "schema_version")},
         "records": [r.model_dump(mode="json") for r in records],
     }
+    if facts:
+        payload["advisories"] = facts_json(facts)
     if callers:
         payload["callers"] = {p: c.model_dump(mode="json") for p, c in sorted(callers.items())}
     return json.dumps(payload, indent=2)

@@ -51,7 +51,7 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict
 
 from patchsight.db import Callers, Record, symbols_digest
-from patchsight.facts import SEVERITIES, Severity
+from patchsight.facts import Severity, severity_rank
 from patchsight.names import KNOWN_IMPORT_NAMES, canonical_package_name, import_names
 from patchsight.scan.ast_scanner import Location, Usage
 
@@ -455,18 +455,14 @@ def decide(
     )
 
 
-# Within a verdict, the worst severity first. An alert without one ranks above MODERATE: it
-# may be worse, and what is not known must not sink to the end of a long list (design rule 3).
-_SEVERITY_ORDER: tuple[Severity | None, ...] = (*SEVERITIES[:2], None, *SEVERITIES[2:])
-
-
 def order(alerts: Sequence[Alert]) -> list[Alert]:
+    """Most urgent verdict first (ADR 0022); within a verdict, the worst severity (ADR 0025)."""
     rank = {v: i for i, v in enumerate(DISPLAY_ORDER)}
     return sorted(
         alerts,
         key=lambda a: (
             rank[a.verdict],
-            _SEVERITY_ORDER.index(a.severity),
+            severity_rank(a.severity),
             a.package,
             a.advisory,
         ),

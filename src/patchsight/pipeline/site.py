@@ -6,11 +6,13 @@ to an output directory and writes the release beside it as JSON:
 * ``data/meta.json``: the release and its counts.
 * ``data/ids.json``: every advisory ID (GHSA, PYSEC, CVE, ...) -> its vulnerability and the
   shard that holds it.
-* ``data/packages.json``: each package -> its records, in brief.
+* ``data/packages.json``: each package -> its vulnerabilities, in brief, worst first; those
+  without a record too, where the release stores the advisories' facts (ADR 0025).
 * ``data/v/<shard>.json``: the vulnerabilities, 256 shards by the first byte of the SHA-256
   of their ID, each as ``patchsight explain`` shows it: records, symbols, the model's
   rationale with the hunks it cited (linked to the fix commit on GitHub), entry points and
-  stored callers; or, without a record, why there is none.
+  stored callers; or, without a record, why there is none. Each also has the title, the
+  severity and the affected and fixed versions its advisories give.
 
 Everything is the database's own content, which is CC BY 4.0 and holds no third-party source
 code (rule 13): names, paths, line ranges and commit links. The output is a pure function of
@@ -27,7 +29,8 @@ from pathlib import Path
 from typing import Any
 
 from patchsight.db import Callers, HunkLocation, Record, SymbolDatabase, symbols_digest
-from patchsight.scan.explain import caller_order
+from patchsight.facts import AdvisoryFacts, severity_rank
+from patchsight.scan.explain import caller_order, facts_json
 from patchsight.scan.verdicts import no_data_reason
 
 PAGE = Path("site")
@@ -115,6 +118,10 @@ def data(database: SymbolDatabase) -> dict[str, Any]:
     callers = database.callers()
     ledger = database.build_ledger()
     aliases = database.alias_map()
+    facts = database.advisory_facts()
+    described: dict[str, list[AdvisoryFacts]] = {}
+    for _, item in sorted(facts.items()):
+        described.setdefault(item.vulnerability, []).append(item)
     by_vulnerability: dict[str, list[Record]] = {}
     for record in records:
         by_vulnerability.setdefault(record.vulnerability, []).append(record)
@@ -132,16 +139,32 @@ def data(database: SymbolDatabase) -> dict[str, Any]:
             "status": status,
             "records": [_record(r, callers.get((r.vulnerability, r.package))) for r in found],
         }
+        if about := described.get(vulnerability):
+            entry["title"], entry["severity"] = about[0].title, about[0].severity
+            entry["advisories"] = [
+                {k: e[k] for k in ("package", "affected", "affected_versions", "fixed")}
+                for e in facts_json(about)
+            ]
         if not found:
             entry["reason"] = no_data_reason(vulnerability, status) if status else None
         shards.setdefault(shard(vulnerability), {})[vulnerability] = entry
 
+    brief = {
+        (r.package, r.vulnerability): [
+            r.confidence, len(r.symbols), len(r.evidence), len(r.entry_points),
+        ]
+        for r in records
+    }  # fmt: skip
     packages: dict[str, list[list[Any]]] = {}
-    for record in sorted(records, key=lambda r: (r.package, r.vulnerability)):
-        packages.setdefault(record.package, []).append(
-            [record.vulnerability, shard(record.vulnerability), record.confidence,
-             len(record.symbols), len(record.evidence), len(record.entry_points)]
+    for package, vulnerability in brief.keys() | {(p, v) for v, p in facts}:
+        said = facts.get((vulnerability, package))
+        packages.setdefault(package, []).append(
+            [vulnerability, shard(vulnerability),
+             *brief.get((package, vulnerability), [None, 0, 0, 0]),
+             said.severity if said else None, said.title if said else ""]
         )  # fmt: skip
+    for rows in packages.values():
+        rows.sort(key=lambda row: (severity_rank(row[6]), row[0]))
     ids = {
         identifier: [vulnerability, shard(vulnerability)]
         for vulnerability in vulnerabilities
@@ -154,7 +177,8 @@ def data(database: SymbolDatabase) -> dict[str, Any]:
         **{k: database.meta.get(k) for k in ("db_version", "builder", "built_at")},
         "vulnerabilities": len(vulnerabilities),
         "records": len(records),
-        "packages": len(packages),
+        "packages": len({r.package for r in records}),
+        "with_facts": len(described),
         "identifiers": len(ids),
         "symbols": sum(len(r.symbols) for r in records),
         "with_picks": sum(1 for r in records if r.evidence),

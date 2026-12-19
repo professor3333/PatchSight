@@ -22,6 +22,7 @@ from patchsight.db import (
     SymbolEvidence,
     symbols_digest,
 )
+from patchsight.facts import AdvisoryFacts, Span
 from patchsight.pipeline import site
 from patchsight.pipeline.__main__ import app
 from patchsight.scan.verdicts import no_data_reason
@@ -100,12 +101,12 @@ def test_every_id_leads_to_its_vulnerability_and_back(database: Path, tmp_path: 
         entry = files[f"data/v/{shard}.json"][vulnerability]  # type: ignore[index]
         assert identifier in entry["ids"]
     packages = files["data/packages.json"]
-    assert packages == {"pyyaml": [[YAML, site.shard(YAML), "low", 2, 1, 1]]}
+    assert packages == {"pyyaml": [[YAML, site.shard(YAML), "low", 2, 1, 1, None, ""]]}
     meta = files["data/meta.json"]
     assert meta == {
         "db_version": "2026.12.06", "builder": "llm-v1", "built_at": NOW.isoformat(),
         "vulnerabilities": 2, "records": 1, "packages": 1, "identifiers": 5, "symbols": 2,
-        "with_picks": 1, "with_callers": 1, "confidence": {"low": 1},
+        "with_facts": 0, "with_picks": 1, "with_callers": 1, "confidence": {"low": 1},
         "statuses": {"built": 1, "no_github_fix": 1},
     }  # fmt: skip
 
@@ -191,6 +192,39 @@ def test_the_build_is_a_pure_function_of_the_database(database: Path, tmp_path: 
     )
 
 
+def test_a_release_with_facts_lists_every_vulnerability_of_a_package(tmp_path: Path) -> None:
+    path = tmp_path / "facts.sqlite"
+    no_record = "GHSA-rprw-h62v-c2w7"
+    facts = [
+        AdvisoryFacts(vulnerability=YAML, package="pyyaml", title="Unsafe loading",
+                      severity="HIGH", spans=(Span(fixed="5.4"),)),
+        AdvisoryFacts(vulnerability=no_record, package="pyyaml", title="Arbitrary code",
+                      severity="CRITICAL", spans=(Span(fixed="5.1"),)),
+    ]  # fmt: skip
+    ledger = [
+        BuildEntry(vulnerability=YAML, input_hash="h", status="built"),
+        BuildEntry(vulnerability=no_record, input_hash="h", status="no_python_fix"),
+    ]
+    db.write(path, [_record()], {YAML: YAML, no_record: no_record},
+             {"db_version": "2026.12.19", "builder": "llm-v1", "built_at": NOW.isoformat()},
+             builds=ledger, advisories=facts)  # fmt: skip
+    files = _build(path, tmp_path / "out")
+    packages = files["data/packages.json"]
+    assert isinstance(packages, dict)
+    assert packages["pyyaml"] == [  # worst first, the one without a record included
+        [no_record, site.shard(no_record), None, 0, 0, 0, "CRITICAL", "Arbitrary code"],
+        [YAML, site.shard(YAML), "low", 2, 1, 1, "HIGH", "Unsafe loading"],
+    ]
+    entry = files[f"data/v/{site.shard(no_record)}.json"][no_record]  # type: ignore[index]
+    assert (entry["title"], entry["severity"]) == ("Arbitrary code", "CRITICAL")
+    assert entry["advisories"] == [
+        {"package": "pyyaml", "affected": ["<5.1"], "affected_versions": [], "fixed": ["5.1"]}
+    ]
+    meta = files["data/meta.json"]
+    assert isinstance(meta, dict)
+    assert (meta["packages"], meta["records"], meta["with_facts"]) == (1, 1, 2)
+
+
 def test_the_command_reports_what_it_built(database: Path, tmp_path: Path) -> None:
     out = tmp_path / "out"
     result = CliRunner().invoke(
@@ -209,6 +243,13 @@ def test_the_page_loads_nothing_from_other_hosts() -> None:
     for directive in ("script-src", "style-src", "img-src", "connect-src"):
         assert policy[directive] == "'self'", directive
     assert not re.search(r'<(script|link|img)[^>]+(src|href)="(https?:)?//', page)
+
+
+def test_a_skipped_part_of_a_page_is_not_shown_as_null() -> None:
+    """``replaceChildren(null)`` inserts the text "null", so parts left out are dropped first."""
+    script = (ROOT / site.PAGE / "assets" / "app.js").read_text("utf-8")
+    (call,) = re.findall(r"view\.replaceChildren\((.*)\);", script)
+    assert call.endswith(".filter(Boolean)")
 
 
 def test_the_script_inserts_no_data_as_html() -> None:

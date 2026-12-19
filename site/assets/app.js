@@ -1,6 +1,6 @@
 // PatchSight explorer. Reads the JSON that `site-build` writes beside this page and shows it.
-// Every value from the database is inserted as text, never as HTML: rationales are model
-// output written from advisory text, which anyone can author.
+// Every value from the database is inserted as text, never as HTML: anyone can write an
+// advisory's title, and rationales are model output written from advisory text.
 "use strict";
 
 const REPO = "https://github.com/professor3333/PatchSight";
@@ -88,7 +88,8 @@ function osvLink(id) {
 function show(title, ...nodes) {
   document.title = title ? `${title} · PatchSight explorer` : "PatchSight explorer";
   status.textContent = "";
-  view.replaceChildren(...nodes);
+  // replaceChildren would show a skipped part as the word "null".
+  view.replaceChildren(...nodes.flat(Infinity).filter(Boolean));
   const heading = view.querySelector("h1");
   if (heading) {
     heading.setAttribute("tabindex", "-1");
@@ -166,7 +167,7 @@ async function search(query) {
     h("h1", {}, `No advisory or package “${query}”`),
     searchForm(query),
     matches.length
-      ? [h("p", {}, "Packages with records whose names match:"),
+      ? [h("p", {}, "Packages whose names match:"),
          h("ul", { class: "names" }, matches.map((n) =>
            h("li", {}, h("a", { href: `#/package/${encodeURIComponent(n)}` }, n))))]
       : h("p", { class: "muted" },
@@ -185,21 +186,30 @@ async function packagePage(name) {
   const packages = await load("data/packages.json");
   const rows = packages[name];
   if (!rows) return search(name);
+  const recorded = rows.filter((row) => row[2]).length;
+  // A release from before the advisories' facts were stored lists only the records.
+  const described = rows.some((row) => row[7]);
   show(name,
     h("h1", {}, name),
     h("p", { class: "muted" },
-      `${plural(rows.length, "vulnerability", "vulnerabilities")} with a record. ` +
-      "Advisories without a record (no fix on GitHub, no Python change) are found by their ID."),
+      described
+        ? `${plural(rows.length, "vulnerability", "vulnerabilities")}, ${number(recorded)} with a record. ` +
+          "The rest have no symbols (no fix on GitHub, no Python change): a scan reports them as UNKNOWN."
+        : `${plural(rows.length, "vulnerability", "vulnerabilities")} with a record. ` +
+          "Advisories without a record (no fix on GitHub, no Python change) are found by their ID."),
     h("div", { class: "table-wrap" },
       h("table", {},
         h("thead", {}, h("tr", {},
-          h("th", {}, "Advisory"), h("th", {}, "Confidence"), h("th", { class: "num" }, "Symbols"),
+          h("th", {}, "Advisory"), described ? h("th", {}, "Severity") : null,
+          h("th", {}, "Confidence"), h("th", { class: "num" }, "Symbols"),
           h("th", { class: "num" }, "Model's picks"), h("th", { class: "num" }, "Entry points"))),
-        h("tbody", {}, rows.map(([vulnerability, , confidence, symbols, picks, entries]) =>
+        h("tbody", {}, rows.map(([vulnerability, , confidence, symbols, picks, entries, severity, title]) =>
           h("tr", {},
-            h("td", {}, h("a", { href: `#/vuln/${encodeURIComponent(vulnerability)}`, class: "mono" }, vulnerability)),
-            h("td", {}, h("span", { class: `badge ${confidence}` }, confidence)),
-            h("td", { class: "num" }, number(symbols)),
+            h("td", {}, h("a", { href: `#/vuln/${encodeURIComponent(vulnerability)}`, class: "mono" }, vulnerability),
+              title ? h("div", { class: "title" }, withCode(title)) : null),
+            described ? h("td", {}, severity ? severity.toLowerCase() : "not rated") : null,
+            h("td", {}, confidence ? h("span", { class: `badge ${confidence}` }, confidence) : "no record"),
+            h("td", { class: "num" }, symbols ? number(symbols) : "—"),
             h("td", { class: "num" }, picks ? number(picks) : "—"),
             h("td", { class: "num" }, entries ? number(entries) : "—")))))));
 }
@@ -286,6 +296,23 @@ function recordCard(vulnerability, record, dbVersion) {
         " (opens a draft issue on GitHub; nothing is sent until you submit it)")));
 }
 
+// What the advisories say: which versions are affected, and which fix it.
+function versionsTable(advisories) {
+  return h("div", { class: "table-wrap" },
+    h("table", {},
+      h("thead", {}, h("tr", {},
+        h("th", {}, "Package"), h("th", {}, "Affected versions"), h("th", {}, "Fixed in"))),
+      h("tbody", {}, advisories.map((a) => {
+        const listed = a.affected_versions;
+        const affected = [...a.affected,
+          ...(listed.length ? [listed.slice(0, 8).join(", ") + (listed.length > 8 ? ` and ${number(listed.length - 8)} more` : "")] : [])];
+        return h("tr", {},
+          h("td", {}, h("a", { href: `#/package/${encodeURIComponent(a.package)}` }, a.package)),
+          h("td", { class: "versions" }, affected.map((r) => h("div", {}, r))),
+          h("td", { class: "versions" }, a.fixed.length ? a.fixed.map((v) => h("div", {}, v)) : "none named"));
+      }))));
+}
+
 async function vulnerabilityPage(vulnerability, typed) {
   const [ids, meta] = await Promise.all([load("data/ids.json"), load("data/meta.json")]);
   const known = ids[vulnerability] || ids[normaliseId(vulnerability)];
@@ -297,8 +324,12 @@ async function vulnerabilityPage(vulnerability, typed) {
   const nodes = [
     h("h1", { class: "mono" }, key),
     others.length ? h("div", { class: "ids" }, h("span", { class: "muted" }, "also"), others.map(osvLink)) : null,
-    h("p", { class: "muted" }, "Advisory on ", osvLink(key),
+    entry.title ? h("p", { class: "lead" }, withCode(entry.title)) : null,
+    h("p", { class: "muted" },
+      entry.advisories ? `Severity: ${entry.severity ? entry.severity.toLowerCase() : "not rated"} · ` : "",
+      "Advisory on ", osvLink(key),
       entry.status ? ` · build status: ${STATUS_TEXT[entry.status] || entry.status}` : ""),
+    entry.advisories ? versionsTable(entry.advisories) : null,
   ];
   if (typed && typed !== key) nodes.splice(1, 0, h("p", { class: "muted" }, `You searched for ${typed}.`));
   if (!entry.records.length) {
@@ -320,6 +351,11 @@ async function about() {
     h("p", {}, `Database ${meta.db_version}, built ${String(meta.built_at || "").slice(0, 10)} ` +
       `by ${meta.builder}. It covers ${number(meta.vulnerabilities)} PyPI vulnerabilities from OSV ` +
       `under ${number(meta.identifiers)} IDs (GHSA, PYSEC, CVE and others).`),
+    meta.with_facts
+      ? h("p", {}, "Titles, severities and affected versions are the advisories' own. Where two " +
+          "advisories of one vulnerability differ, the page shows the worst severity and every " +
+          "version either lists, so a fixed version is one that neither lists as affected.")
+      : null,
     h("h2", {}, "Why some vulnerabilities have no record"),
     h("div", { class: "table-wrap" }, h("table", {},
       h("thead", {}, h("tr", {}, h("th", {}, "Build status"), h("th", { class: "num" }, "Vulnerabilities"))),

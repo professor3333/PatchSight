@@ -126,22 +126,28 @@ Each alert also says what the vulnerability is, how severe its advisory rates it
 <summary>The same output as text</summary>
 
 ```text
-Lockfile: requirements.txt (3 pinned, 1 unpinned)   Alerts: 5 (10 advisory IDs)   DB: 2026.12.12.1 (llm-v1)
+Lockfile: requirements.txt (3 pinned, 1 unpinned)   Alerts: 5 (10 advisory IDs)   DB: 2026.12.20 (llm-v1)
 
 CALLED (fix first)  3
   GHSA-8q59-q68h-6hv4 (also PYSEC-2021-142)  pyyaml 5.3.1
+    Improper Input Validation in PyYAML
+    severity: critical; fixed in 5.4
     your code references yaml.full_load, which reaches a vulnerable symbol (static call path in the source of pyyaml 5.3.1)
     matched: yaml.full_load
     call path: yaml.full_load -> yaml.loader.FullLoader -> yaml.constructor.FullConstructor
     at: app/main.py:9
     symbol data: low confidence
   GHSA-9hjg-9r4m-mvj7 (also PYSEC-2026-1872)  requests 2.31.0
+    Requests vulnerable to .netrc credentials leak via malicious URLs
+    severity: moderate; fixed in 2.32.4
     your code references requests.get, which reaches a vulnerable symbol (static call path in the source of requests 2.32.3)
     matched: requests.get
     call path: requests.api.get -> requests.api.request -> requests.sessions.Session.request -> requests.sessions.Session.prepare_request -> requests.utils.get_netrc_auth
     at: app/main.py:13
     symbol data: low confidence
   GHSA-9wx4-h78v-vm56 (also PYSEC-2026-1873)  requests 2.31.0
+    Requests `Session` object does not verify requests after making first request with verify=False
+    severity: moderate; fixed in 2.32.0
     your code references requests.get, which reaches a vulnerable symbol (static call path in the source of requests 2.31.0)
     matched: requests.get
     call path: requests.api.get -> requests.api.request -> requests.sessions.Session -> requests.sessions.Session.__init__ -> requests.adapters.HTTPAdapter
@@ -150,6 +156,8 @@ CALLED (fix first)  3
 
 UNKNOWN (no symbol data, low confidence, or dynamic use)  1
   GHSA-gc5v-m9x4-r6x2 (also PYSEC-2026-2275)  requests 2.31.0
+    Requests has Insecure Temp File Reuse in its extract_zipped_paths() utility function
+    severity: moderate; fixed in 2.33.0
     symbol data is low confidence, so 'not called' cannot be claimed
     your code uses: requests.get
     at: app/main.py:3
@@ -159,8 +167,15 @@ IMPORTED, NOT CALLED  0
 
 NOT IMPORTED (transitive only)  1
   GHSA-vqfr-h8mv-ghfj (also PYSEC-2026-348)  h11 0.14.0
+    h11 accepts some malformed Chunked-Encoding bodies
+    severity: critical; fixed in 0.16.0
     your code never imports h11; transitive use is not analysed
     symbol data: low confidence
+
+UPGRADES (versions the advisories name as fixed)  3
+  requests 2.31.0 -> 2.33.0: clears 3 alerts, 2 CALLED
+  pyyaml 5.3.1 -> 5.4: clears 1 alert, CALLED
+  h11 0.14.0 -> 0.16.0: clears 1 alert
 
 Not checked (no exact pin)  1
   flask: not an exact pin (>=3.0) (requirements.txt:4)

@@ -60,7 +60,7 @@ It matters most to projects that use Ansible or Synapse directly. In the six lar
 
 ## Consequences
 
-- The first nightly with this makes about 2,800 GitHub requests and reads 72 release files (537 MB). Actions allows 1,000 requests an hour, so that night takes about two hours longer, inside the job's limit. Later nights only look at what changed.
+- The first nightly with this makes about 2,800 GitHub requests and reads 72 release files (537 MB). Later nights only look at what changed. This was expected to take two hours longer, at 1,000 requests an hour. In a trial run on Actions on 2026-12-20 the rate limit never made it wait: the update took 11 minutes and the whole run 24, with the same 54 new records and 81 corrected reasons.
 - A fork's commit can now be used when an advisory links it and the release ships the code it changes. The records are low confidence, so a wrong one can only add noise.
 
 ## Alternatives considered

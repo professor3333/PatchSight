@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-19T14:51:34Z",
+  "generated_at": "2026-12-20T12:39:55Z",
   "sessions": [
     {
       "name": "patchsight-kaggle-run",
@@ -683,7 +683,7 @@
     }
   ],
   "database": {
-    "db_version": "2026.12.19",
+    "db_version": "2026.12.20",
     "records": {
       "llm, low": 3842,
       "fallback, low": 74
@@ -5773,6 +5773,51 @@
           "latency_p50": 1.2,
           "latency_p90": 3.3,
           "completion_tokens_per_second": 298.0
+        }
+      ]
+    },
+    {
+      "run_id": 50606424224,
+      "event": "schedule",
+      "conclusion": "success",
+      "started": "2026-12-20T09:15:47Z",
+      "db_version": "2026.12.20",
+      "previous_version": "2026.12.19",
+      "carried": 4992,
+      "rebuilt": 0,
+      "new": 0,
+      "removed": 0,
+      "to_extract": 0,
+      "backlog": 0,
+      "gate_passed": true,
+      "published": true,
+      "extraction": {},
+      "extraction_model": null,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "drift": "ok",
+      "drift_counts": {
+        "known": 1,
+        "rejected": 2,
+        "same": 7
+      },
+      "runs": [
+        {
+          "trace": "drift-check-extractor-20261220T091643Z.jsonl",
+          "command": "drift-check",
+          "role": "extractor",
+          "model": "qwen/qwen3.8-27b",
+          "started": "2026-12-20T09:16:43.171000Z",
+          "outcome": "complete",
+          "seconds": 544.4,
+          "calls": 10,
+          "network_calls": 10,
+          "cache_hits": 0,
+          "rejections": 2,
+          "extractions": {},
+          "latency_p50": 1.3,
+          "latency_p90": 2.9,
+          "completion_tokens_per_second": 267.3
         }
       ]
     }

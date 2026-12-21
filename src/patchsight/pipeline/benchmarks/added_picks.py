@@ -21,7 +21,7 @@ from pydantic import BaseModel, ConfigDict
 from patchsight.eval.metrics import Interval, SetScores, score
 from patchsight.eval.parity import parity
 from patchsight.pipeline.benchmarks.replay import ReplayBundle, replay_report
-from patchsight.pipeline.diffs.commits import CommitMapping
+from patchsight.pipeline.diffs.commits import CommitMapping, defined_before
 
 NAME = "dunlap-v1-added"
 PRIMARY = "extract-v1-qwen3.8-27b-q4km"  # the declared run: Kaggle Qwen, as published
@@ -51,7 +51,7 @@ def describe(
     report: str, split: str, mappings: Sequence[CommitMapping], candidates: Sequence[str]
 ) -> Case:
     """``candidates``: the report's candidate names (changed functions and methods)."""
-    before = {name for m in mappings for f in m.files for name in f.mapping.vulnerable_names}
+    before = defined_before(mappings)
     return Case(
         report=report,
         split=split,

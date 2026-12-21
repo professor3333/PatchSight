@@ -16,7 +16,7 @@ from pydantic import BaseModel
 
 from patchsight.eval.metrics import Interval, SetScores, score
 from patchsight.pipeline.benchmarks import dunlap
-from patchsight.pipeline.diffs.commits import CommitMapping, map_commit
+from patchsight.pipeline.diffs.commits import CommitMapping, defined_before, map_commit
 from patchsight.pipeline.diffs.github import GitHubClient
 from patchsight.pipeline.extract.extractor import ExtractionOutcome, extract
 from patchsight.pipeline.extract.prompt import AdvisoryText, CandidateInput, PromptTemplate
@@ -77,6 +77,7 @@ def candidate_inputs(
     an earlier commit of a multi-commit fix added still counts."""
     inputs: list[CandidateInput] = []
     known: set[str] = set()
+    before = defined_before(mappings)
     for mapping in mappings:
         for file in mapping.files:
             known.update(file_entry_names(file, side, release)[0])
@@ -91,6 +92,7 @@ def candidate_inputs(
                         kind=changed.kind,
                         hunks=tuple(by_index[i] for i in changed.hunks if i in by_index),
                         source=mapping.sha,
+                        added=changed.name not in before,
                     )
                 )
     return inputs, known

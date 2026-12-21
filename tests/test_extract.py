@@ -6,6 +6,8 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from hypothesis import given
+from hypothesis import strategies as st
 
 from patchsight.pipeline.diffs.hunks import Hunk
 from patchsight.pipeline.extract import prompt as prompts
@@ -118,6 +120,31 @@ def test_smallest_first_keeps_the_cheapest_and_changes_nothing_that_fits() -> No
         rendered = prompts.render(TEMPLATE, ADVISORY, INPUTS, budget, counter, 80, None,
                                   "smallest_first")  # fmt: skip
         assert {c.name for c in rendered.candidates} == {INPUTS[i].name for i in kept}
+
+
+def test_existing_first_keeps_what_the_fix_adds_for_last() -> None:
+    counter = CharEstimate(3.0)
+    plan = prompts.budget_plan(TEMPLATE, ADVISORY, INPUTS, counter, 80)
+    best = plan.order[0]  # what BM25 keeps when only one fits
+    fix = [i.model_copy(update={"added": n == best}) for n, i in enumerate(INPUTS)]
+    cut = prompts.render(TEMPLATE, ADVISORY, fix, 1, counter, 80, None, "existing_first")
+    assert [c.name for c in cut.candidates] == [INPUTS[plan.order[1]].name]
+    assert INPUTS[best].name in cut.dropped  # recorded, never lost silently
+    # The flag alone changes nothing: BM25 prompts, and so their cached answers, stay the same.
+    assert prompts.render(TEMPLATE, ADVISORY, fix, 1, counter, 80) == _render(budget=1)
+    # Not cut: the same prompt, byte for byte.
+    assert prompts.render(TEMPLATE, ADVISORY, fix, 5000, counter, 80, None,
+                          "existing_first") == _render()  # fmt: skip
+
+
+@given(st.permutations(range(6)), st.lists(st.booleans(), min_size=6, max_size=6))
+def test_existing_first_moves_added_candidates_and_nothing_else(
+    order: list[int], added: list[bool]
+) -> None:
+    new = prompts.existing_first(order, added)
+    assert new == tuple([i for i in order if not added[i]] + [i for i in order if added[i]])
+    if len(set(added)) == 1:  # all new, or none: BM25's order
+        assert new == tuple(order)
 
 
 def test_candidate_limit_keeps_the_best_ranked_and_records_drops() -> None:
@@ -456,6 +483,16 @@ def test_the_shipped_config_keeps_bm25_until_the_switch_on() -> None:
     assert load_config(ROOT / "configs" / "llm.toml").budget.candidate_order == "bm25"
     experiment = ROOT / "configs" / "experiments" / "llm-smallest-first.toml"
     assert load_config(experiment).budget.candidate_order == "smallest_first"
+
+
+def test_the_e20_config_changes_the_candidate_order_and_nothing_else() -> None:
+    from patchsight.pipeline.llm.config import load_config
+
+    live = load_config(ROOT / "configs" / "llm.toml")
+    e20 = load_config(ROOT / "configs" / "experiments" / "llm-existing-first.toml")
+    assert e20.budget.candidate_order == "existing_first"
+    budget = live.budget.model_copy(update={"candidate_order": "existing_first"})
+    assert e20 == live.model_copy(update={"budget": budget})
 
 
 COUNTER = CharEstimate(3.0)

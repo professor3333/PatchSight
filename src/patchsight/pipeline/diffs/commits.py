@@ -1,6 +1,6 @@
 """Map a whole fix commit to the definitions it changes: fetch, filter, parse, map."""
 
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict
@@ -48,6 +48,12 @@ class CommitMapping(BaseModel):
 
     def changed_names(self) -> set[str]:
         return {c.name for f in self.files for c in f.mapping.changed}
+
+
+def defined_before(mappings: Iterable[CommitMapping]) -> set[str]:
+    """Every name a changed file defines at its commit's parent. A changed definition not
+    among them is one the fix adds (E19, E20); one it moves between changed files is not."""
+    return {name for m in mappings for f in m.files for name in f.mapping.vulnerable_names}
 
 
 def _map_file(

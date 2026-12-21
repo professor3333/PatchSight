@@ -61,8 +61,9 @@ class BudgetConfig(BaseModel):
     # max_output_tokens // this many candidates, so the answer fits the output limit.
     output_tokens_per_candidate: int | None = None
     # How candidates are ordered when a prompt must be cut to its budget (experiment E10):
-    # BM25 against the advisory, or the smallest first, which kept more true functions.
-    candidate_order: Literal["bm25", "smallest_first"] = "bm25"
+    # BM25 against the advisory; the smallest first, which kept more true functions but gave
+    # no better picks (E12); or BM25 with the definitions the fix adds last (E20).
+    candidate_order: Literal["bm25", "smallest_first", "existing_first"] = "bm25"
     # When output_tokens_per_candidate applies: to every prompt, or only to a second try
     # after a prompt with more candidates got no valid answer (E12: cutting every prompt
     # left vulnerable functions out). A role's own output_tokens_per_candidate, set for a

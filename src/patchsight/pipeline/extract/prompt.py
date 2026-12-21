@@ -60,6 +60,8 @@ class CandidateInput(BaseModel):
     hunks: tuple[Hunk, ...]
     # Which commit the hunks come from, so two commits touching one file never collide.
     source: str = ""
+    # The fix adds it: no changed file defines it before the fix (``commits.defined_before``).
+    added: bool = False
 
 
 class Candidate(BaseModel):
@@ -252,7 +254,7 @@ def budget_plan(
     )
 
 
-CandidateOrder = Literal["bm25", "smallest_first"]
+CandidateOrder = Literal["bm25", "smallest_first", "existing_first"]
 # What a prompt cut to a provider's input limit keeps at least, as long as it can: the first
 # characters of the advisory's details, and lines of each hunk.
 ADVISORY_FLOOR_CHARS = 2000
@@ -262,6 +264,12 @@ HUNK_LINES_FLOOR = 10
 def smallest_first(costs: Sequence[int]) -> tuple[int, ...]:
     """Candidate indices by token cost, cheapest first, ties in file order (E10)."""
     return tuple(sorted(range(len(costs)), key=lambda i: (costs[i], i)))
+
+
+def existing_first(order: Sequence[int], added: Sequence[bool]) -> tuple[int, ...]:
+    """``order`` with the candidates the fix adds moved behind the others, each group in the
+    order it had (E20): vulnerable code exists before the fix, so new code goes last."""
+    return tuple(sorted(order, key=lambda i: added[i]))
 
 
 def fit(
@@ -299,7 +307,7 @@ def render(
 
     ``max_candidates`` caps the count as well, so the model's answer fits its output limit.
     ``candidate_order`` decides which are kept when not all fit; a prompt that is not cut is
-    the same under either.
+    the same under every order.
 
     A prompt always keeps its first candidate, and its advisory whole, so a long advisory or
     one candidate with a very long diff can pass the budget. ``input_limit`` is the
@@ -391,7 +399,11 @@ def _render(
 
     plan = budget_plan(template, advisory, inputs, counter, max_hunk_lines, advisory_chars,
                        max_hunks)  # fmt: skip
-    order = plan.order if candidate_order == "bm25" else smallest_first(plan.costs)
+    order = plan.order
+    if candidate_order == "smallest_first":
+        order = smallest_first(plan.costs)
+    elif candidate_order == "existing_first":
+        order = existing_first(plan.order, [i.added for i in inputs])
     kept = fit(order, plan.costs, plan.base_tokens, budget_tokens, max_candidates)
     kept_in_order = [i for i in range(len(inputs)) if i in kept]
 

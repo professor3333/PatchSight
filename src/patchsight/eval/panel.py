@@ -174,11 +174,27 @@ def measure(repo: Repo, path: Path, database: Path, runs: int) -> RepoResult:
     )
 
 
+def _cpu_model(cpuinfo: str) -> str:
+    """The processor's name in Linux's /proc/cpuinfo; empty when it has none."""
+    for line in cpuinfo.splitlines():
+        key, _, value = line.partition(":")
+        if key.strip() == "model name":
+            return value.strip()
+    return ""
+
+
 def machine() -> str:
     """The machine, without host or user names."""
+    try:
+        model = _cpu_model(Path("/proc/cpuinfo").read_text("utf-8", "replace"))
+    except OSError:
+        model = ""  # not Linux
+    hosted = os.environ.get("RUNNER_ENVIRONMENT") == "github-hosted"
     return (
+        f"{'GitHub-hosted runner, ' if hosted else ''}"
         f"{platform.system()} {platform.release()} {platform.machine()}, "
-        f"{os.cpu_count()} CPUs, Python {platform.python_version()}"
+        f"{os.cpu_count()} CPUs{f' ({model})' if model else ''}, "
+        f"Python {platform.python_version()}"
     )
 
 

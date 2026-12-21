@@ -193,6 +193,11 @@ So the result holds for a quiet machine. On a busy one, a large project may take
 
 Coverage and verdicts do not depend on the load.
 
+**From 2026-12-21 the panel is timed on a GitHub-hosted runner** ([workflow](../.github/workflows/panel.yml)), as the proposal planned (§11). The laptop never had ten quiet minutes in the 21 hours after the next run was due. Two rules, set before the first run there:
+
+- The first complete run on a published database counts, whatever it shows. It is repeated only if it fails, and any repeat is listed here.
+- Its times are not compared with the laptop's. The two machines differ, so a change between them says nothing about the scanner.
+
 ## Reproducing
 
 - `make reproduce` recomputes the ChangedFuncs baseline and replays every committed Dunlap answer set through the live validator. It runs offline and needs no API key.

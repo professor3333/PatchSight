@@ -1,6 +1,7 @@
 """The repository panel: its definition, checkout, measurement and report, offline."""
 
 import re
+import socket
 import subprocess
 from datetime import UTC, datetime
 from pathlib import Path
@@ -100,7 +101,7 @@ def test_measure_counts_coverage_verdicts_and_time(
     assert panel.unknown_reason("a dynamic import with a computed name could load it") == (
         "a computed dynamic import somewhere in the code"
     )
-    assert "host" not in panel.machine().lower()
+    assert socket.gethostname().lower() not in panel.machine().lower()
 
 
 def test_latency_percentiles() -> None:
@@ -188,3 +189,18 @@ def test_the_report_calls_every_record_low_confidence_only_when_none_is_high() -
 
     assert "Every record is low confidence for now" in text("UNKNOWN")
     assert "Every record is low confidence" not in text("IMPORTED_NOT_CALLED")
+
+
+def test_the_machine_line_names_the_processor_where_linux_reports_it() -> None:
+    cpuinfo = "processor\t: 0\nmodel name\t: AMD EPYC 7763 64-Core Processor\n\nprocessor\t: 1\n"
+    assert panel._cpu_model(cpuinfo) == "AMD EPYC 7763 64-Core Processor"
+    assert panel._cpu_model("processor\t: 0\nBogoMIPS\t: 50.00\n") == ""
+
+
+def test_the_machine_line_says_when_a_github_runner_timed_the_panel(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.delenv("RUNNER_ENVIRONMENT", raising=False)
+    assert not panel.machine().startswith("GitHub-hosted")
+    monkeypatch.setenv("RUNNER_ENVIRONMENT", "github-hosted")
+    assert panel.machine().startswith("GitHub-hosted runner, ")

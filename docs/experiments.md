@@ -821,6 +821,8 @@ gpt-oss-120b on test is reported for completeness and decides nothing. The confi
 - **Dunlap dev:** on its 7 cut reports, 33 of 43 true functions are kept instead of 26. 3 reports gain and none lose.
 - **PyPI:** on 767 cut prompts, 674 of the 1,236 existing definitions the advisory names are kept instead of 567.
 
+Corrected on 2026-12-21, after the declaration and before any model run: the PyPI numbers used a stricter meaning of "existed", counting only definitions in the same file. With the meaning declared above, 676 of 1,267 are kept instead of 579 (45.7% to 53.4%; 72 prompts gain, 4 lose). The criteria are unchanged.
+
 **Why a model run is needed.** Smallest-first ordering also kept more true functions ([E10](#e10-a-replacement-for-bm25-at-the-prompt-budget-declared-before-measuring)), and the model's picks did not improve ([E12](#e12-the-switch-on-batch-before-and-after)).
 
 **Method.** One top-up run on Kaggle answers every prompt the order changes, on Dunlap and on the PyPI backfill. The model, prompt text, budget and validation stay as they are. Everything else replays from the cache.

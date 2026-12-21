@@ -1,0 +1,147 @@
+"""Experiment E20, criterion 1: existing definitions first when a prompt is cut.
+
+Declared in docs/experiments.md before the model ran. The order changes only which candidates
+a cut prompt shows, so this scores two replay bundles of the same extractor on the Dunlap
+benchmark: the shipped order and the new one. The declared rule is decided on the test split,
+once; dev is shown and decides nothing, because the order was designed on it.
+
+Computed from the committed bundles with the live validator: no model call.
+"""
+
+from collections.abc import Mapping, Set
+
+from pydantic import BaseModel, ConfigDict
+
+from patchsight.eval.metrics import Interval, SetScores
+from patchsight.eval.parity import parity
+from patchsight.pipeline.benchmarks.replay import ReplayBundle, replay_report
+
+BEFORE = "extract-v1-qwen3.8-27b-q4km-cap-retry"  # the answers under configs/llm.toml
+AFTER = "extract-v1-qwen3.8-27b-q4km-existing-first"
+PLAN = "configs/experiments/llm-existing-first-topup.json"
+BOOTSTRAP = 5000
+SEED = 20261221
+MIN_CHANGED = 10  # fewer changed test prompts: inconclusive
+
+
+class PartScores(BaseModel):
+    model_config = ConfigDict(frozen=True)
+
+    part: str
+    reports: int
+    changed_prompts: int
+    before: SetScores
+    after: SetScores
+    f1_difference: float  # after minus before
+    f1_difference_ci95: Interval
+
+
+class Verdict(BaseModel):
+    model_config = ConfigDict(frozen=True)
+
+    outcome: str  # pass, fail or inconclusive
+    reason: str
+
+
+class Report(BaseModel):
+    model_config = ConfigDict(frozen=True)
+
+    parts: tuple[PartScores, ...]
+    verdict: Verdict
+
+
+def answers(run: ReplayBundle, ids: Set[str]) -> dict[str, set[str]]:
+    """Each report's vulnerable set. A report with no valid answer found nothing."""
+    found = {}
+    for report in run.reports:
+        if report.id in ids:
+            status, names = replay_report(report, run.prompt_version)
+            found[report.id] = set(names) if status in ("ok", "repaired") else set[str]()
+    return found
+
+
+def score_part(
+    part: str,
+    before: Mapping[str, Set[str]],
+    after: Mapping[str, Set[str]],
+    truth: Mapping[str, Set[str]],
+    changed: Set[str],
+) -> PartScores:
+    """Both runs over every report in ``truth``; refuses runs that do not cover them all."""
+    for name, run in (("before", before), ("after", after)):
+        if missing := sorted(set(truth) - set(run)):
+            raise ValueError(f"the {name} run lacks {len(missing)} reports, e.g. {missing[0]}")
+    paired = parity(after, before, truth, bootstrap=BOOTSTRAP, seed=SEED)
+    # An unchanged prompt keeps its cached answer, so its picks must be the same.
+    if moved := sorted(set(paired.differing) - changed):
+        raise ValueError(f"{moved[0]} differs, but the plan says its prompt does not change")
+    return PartScores(
+        part=part, reports=len(truth), changed_prompts=len(set(truth) & changed),
+        before=paired.candidate, after=paired.reference,
+        f1_difference=paired.f1_difference, f1_difference_ci95=paired.f1_difference_ci95,
+    )  # fmt: skip
+
+
+def verdict(test: PartScores) -> Verdict:
+    """The declared rule for criterion 1, on the test split."""
+    if test.changed_prompts < MIN_CHANGED:
+        return Verdict(
+            outcome="inconclusive",
+            reason=f"{test.changed_prompts} test prompts change; the declaration needs at "
+            f"least {MIN_CHANGED}",
+        )
+    before, after = test.before, test.after
+    problems = []
+    if after.true_positives < before.true_positives:
+        problems.append(
+            f"finds fewer true functions ({before.true_positives} to {after.true_positives})"
+        )
+    if after.miss_rate > before.miss_rate:
+        problems.append(f"misses more reports ({before.miss_rate:.1%} to {after.miss_rate:.1%})")
+    if after.f1 <= before.f1:
+        problems.append(f"F1 is not higher ({before.f1:.3f} to {after.f1:.3f})")
+    if problems:
+        return Verdict(outcome="fail", reason="; ".join(problems))
+    return Verdict(
+        outcome="pass",
+        reason=f"F1 {before.f1:.3f} to {after.f1:.3f}, true functions "
+        f"{before.true_positives} to {after.true_positives}, no more reports missed",
+    )
+
+
+def render_markdown(report: Report) -> str:
+    def row(p: PartScores) -> str:
+        b, a, ci = p.before, p.after, p.f1_difference_ci95
+        return (
+            f"| {p.part} | {p.reports} | {p.changed_prompts} "
+            f"| {b.true_positives} → {a.true_positives} "
+            f"| {b.precision:.3f} → {a.precision:.3f} | {b.recall:.3f} → {a.recall:.3f} "
+            f"| {b.f1:.3f} → {a.f1:.3f} "
+            f"| {p.f1_difference:+.3f} ({ci.low:+.3f} to {ci.high:+.3f}) "
+            f"| {b.miss_rate:.1%} → {a.miss_rate:.1%} |"
+        )
+
+    return "\n".join([
+        "# E20: existing definitions first, on the Dunlap benchmark",
+        "",
+        "Generated by `python -m patchsight.pipeline existing-first-report`; do not edit by "
+        "hand. Computed offline from two committed replay bundles with the live validator: "
+        f"`{BEFORE}` (the shipped order) and `{AFTER}`. No model call.",
+        "",
+        "This is criterion 1 of 3. The declaration is in [docs/experiments.md]"
+        "(../experiments.md#e20-definitions-that-existed-before-the-fix-first-declared-before-measuring). "  # noqa: E501
+        "The F1 difference is new order minus shipped order, paired by report "
+        f"({BOOTSTRAP:,} bootstrap draws, seed {SEED}). A report with no valid answer counts as "
+        "finding nothing.",
+        "",
+        "| Part | Reports | Prompts changed | True functions found | Precision | Recall | F1 "
+        "| F1 difference (95% CI) | Miss rate |",
+        "|---|---:|---:|---|---|---|---|---|---|",
+        *(row(p) for p in report.parts),
+        "",
+        f"**Verdict on the test split: {report.verdict.outcome}.** "
+        f"{report.verdict.reason[0].upper()}{report.verdict.reason[1:]}.",
+        "",
+        "Dev was used to design the order, so it decides nothing.",
+        "",
+    ])  # fmt: skip

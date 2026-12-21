@@ -1032,6 +1032,39 @@ def added_picks_report_command(root: Root = Path()) -> None:
     typer.echo(f"verdict: {report.verdict.outcome} ({report.verdict.reason})")
 
 
+@app.command("existing-first-report")
+def existing_first_report_command(root: Root = Path()) -> None:
+    """Score E20's first criterion on the Dunlap benchmark: the shipped candidate order
+    against existing definitions first. Offline from two replay bundles, no model call."""
+    from patchsight.pipeline import topup
+    from patchsight.pipeline.benchmarks import existing_first
+
+    runs = []
+    for tag in (existing_first.BEFORE, existing_first.AFTER):
+        path = root / DUNLAP_BUNDLE.parent / f"extraction-{tag}.json"
+        if not path.exists():
+            raise typer.BadParameter(f"{path.name} is missing: import the run, then export-replay")
+        runs.append(replay.load(path))
+    plan = topup.Plan.model_validate_json((root / existing_first.PLAN).read_text("utf-8"))
+    changed = set(plan.part("dunlap-v1").ids())
+    truth = {r.id: set(r.symbols) for r in bundle.load(root / DUNLAP_BUNDLE).reports}
+    split = splits.load_split(root / DUNLAP_SPLIT).split
+    parts = []
+    for part in ("dev", "test"):
+        ids = split.ids(part)
+        before, after = (existing_first.answers(run, ids) for run in runs)
+        parts.append(existing_first.score_part(
+            part, before, after, {i: truth[i] for i in sorted(ids)}, changed
+        ))  # fmt: skip
+    report = existing_first.Report(parts=tuple(parts), verdict=existing_first.verdict(parts[-1]))
+    target = root / "docs" / "reports" / "existing-first-dunlap-v1"
+    target.with_suffix(".json").write_text(report.model_dump_json(indent=2) + "\n", "utf-8")
+    target.with_suffix(".md").write_text(existing_first.render_markdown(report), "utf-8")
+    for p in parts:
+        typer.echo(f"{p.part}: F1 {p.before.f1:.3f} -> {p.after.f1:.3f}")
+    typer.echo(f"verdict: {report.verdict.outcome} ({report.verdict.reason})")
+
+
 @app.command("holdout-freeze")
 def holdout_freeze_command(
     root: Root = Path(),

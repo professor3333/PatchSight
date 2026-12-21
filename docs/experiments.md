@@ -586,8 +586,28 @@ symbols: 20 the fix never changed (the patch ceiling), 12 shown but judged not v
 8 dropped to fit the budget and 2 that differ only in name format. Next experiments are chosen
 from the dev breakdown.
 
+### PyPI answers that pick nothing
+
+In `db-2026.12.21`, 305 records hold a valid model answer that marks no definition vulnerable. On 2026-12-21 the 271 such answers from the Kaggle backfill were rebuilt from the cache, with no model calls. The 17 records answered after the backfill, and two answers that needed a repair, are left out. These are one-off measurements, so no generated report backs them.
+
+| What the model was shown | Answers | What it means |
+|---|---:|---|
+| A cut prompt that left out definitions which existed before the fix | 101 (37%) | The vulnerable code may never have been shown. In 49 of them, a definition left out is one the advisory names |
+| A cut prompt that left out only definitions the fix adds | 6 (2%) | Nothing that could be the answer is missing |
+| Every changed definition | 164 (61%) | The model decided with everything in view |
+
+**Where everything was in view, the model was mostly right.** A random 45 of the 164 were read against their fixes: 8 are clear mistakes, 4 are arguable and 33 are right. Weighted by group, that is about 17% clear mistakes, or 25% with the arguable ones. A language model did the reading, not a person, so take the rates as a guide.
+
+- **Right:** the vulnerable code is not in the Python the fix changes. It is in C or C++ (TensorFlow, GDAL, gRPC), a template, JavaScript or a setting, or the advisory links a commit about something else.
+- **Wrong:** often the fix only adds a check to an existing function, and the model calls that change "the fix rather than the vulnerable code". Django's `Query.add_annotation` (`GHSA-2gwj-7jmv-h26r`) is one.
+
+**New definitions crowd out old ones.** Of the 767 cut prompts among all 3,479 backfill answers rebuilt this way, 454 (59%) show a definition the fix adds while leaving out one that existed before. The prompt asks for code that was vulnerable *before* the fix, so that space is mostly wasted. [Not run yet](#not-run-yet) has the experiment this suggests.
+
+No verdict is less safe for it: these records are low confidence and list every changed definition.
+
 ## Not run yet
 
+- **Definitions that existed before the fix first, when a prompt is cut.** BM25 orders each group, and nothing is removed, unlike [E19](#e19-picks-of-definitions-the-fix-adds-declared-before-measuring). Design data, with no model calls: on dev's 7 cut reports it keeps 33 of 43 true functions instead of 26 (3 reports gain, none lose). On the 767 cut PyPI prompts it keeps 674 of the 1,236 existing definitions the advisory names instead of 567 (45.9% to 54.5%; difference 95% CI 6.6 to 10.9 points; 81 prompts gain, 4 lose). [E12](#e12-the-switch-on-batch-before-and-after) showed that keeping more true functions need not improve the picks, so this needs its own declaration, a model run and a review before any use.
 - Prompt style, and 0, 3 or 5 examples (the Dunlap study found examples raise recall and lower
   precision).
 - One call per advisory against one per function.

@@ -48,7 +48,7 @@ A reference is a fix candidate when it is a commit or pull-request URL on GitHub
 
 - **Fallback records** list every changed definition. They need no model. When a fix changes only module-level code, such as registration calls or a module-level pattern list, its record lists the definitions those lines name or use (ledger status `module_level_references`).
 - **LLM records** add the model's picks among those definitions, each with a one-sentence rationale and the hunks it cites, plus public entry points that resolve to a definition. They come from Qwen3.8-27B with prompt `extract-v1`: 3,615 records from its 4-bit build (`ggml-org/Qwen3.8-27B-GGUF@c1869413:Q4_K_M`), run on Kaggle, and 252 from the same model on Groq, which the nightly uses. The method, its validation and its measured accuracy are in the [model card](model_card.md).
-- **3,867 records hold a valid model answer.** In 3,562 of them the model picked at least one definition. In the other 305 it judged none of the changed definitions vulnerable.
+- **3,867 records hold a valid model answer.** In 3,562 of them the model picked at least one definition. In the other 305 it judged none of the changed definitions it was shown vulnerable ([why](experiments.md#pypi-answers-that-pick-nothing)).
 - **103 records are fallback only:** 71 built from module-level references, which leave the model nothing to judge, 29 waiting for the nightly, which extracts at most 25 a night, and 3 whose extraction failed, named on the record ([ADR 0013](adr/0013-llm-extraction-in-the-nightly.md)).
 
 ## Confidence tiers

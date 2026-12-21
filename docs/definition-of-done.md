@@ -41,7 +41,7 @@ The [proposal](proposal.md#15-implementation-roadmap-and-definition-of-done) (§
 
 All 3,970 records carry a confidence tier, their fix commits, the file of every symbol, an input hash and the advisory's date. The exceptions:
 
-- **408 records cite no changed lines.** They rest on the list of every definition the fix changed. In 305 of them the model judged none of those definitions vulnerable, and 103 have no model answer. The other 3,562 also hold the model's picks, each with a reason and the lines it cites.
+- **408 records cite no changed lines.** They rest on the list of every definition the fix changed. In 305 of them the model judged none of the definitions it was shown vulnerable ([why](experiments.md#pypi-answers-that-pick-nothing)), and 103 have no model answer. The other 3,562 also hold the model's picks, each with a reason and the lines it cites.
 - **2,307 vulnerabilities link no fix commit on GitHub.** An agent that looks for one was built and evaluated twice, and missed its targets both times, so it builds no records ([ADR 0020](adr/0020-locator-agent-v2-declared.md#result-2026-12-01)).
 
 A scan shows an alert without a record as UNKNOWN, with the reason.

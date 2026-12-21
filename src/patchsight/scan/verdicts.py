@@ -146,6 +146,8 @@ def targets(record: Record) -> tuple[list[str], list[str]]:
 
 
 def hit(reference: str, qualified: Sequence[str], bare: Sequence[str]) -> bool:
+    """The rule a direct reference is judged by. ``Hits`` gives the same answer for many
+    references at once."""
     return any(matches(reference, t) for t in qualified) or reference.split(".")[-1] in bare
 
 
@@ -190,6 +192,21 @@ class NameIndex:
         else:
             found = self._same_end.get((r[0], r[-1]))
         return (3, found[0]) if found else None
+
+
+class Hits:
+    """``hit`` for one record's targets, by lookup: a large project refers to one package
+    thousands of times, and every alert on that package asks about each reference."""
+
+    def __init__(self, qualified: Sequence[str], bare: Sequence[str]) -> None:
+        self._qualified = NameIndex(qualified)
+        self._bare = frozenset(bare)
+
+    def __contains__(self, reference: str) -> bool:
+        return (
+            self._qualified.match(reference) is not None
+            or reference.rsplit(".", 1)[-1] in self._bare
+        )
 
 
 @dataclass(frozen=True)
@@ -275,17 +292,23 @@ def decide(
     context = {"confidence": record.confidence, "vulnerable": tuple(sorted(set(qualified + bare)))}
 
     into_package = usage.references_into(roots)
+    # Code repeats the same few names, so each is judged once.
+    distinct = {r.name for r in into_package}
+    direct = Hits(qualified, bare)
     reach = reaching(record, callers)
     if reach is not None:
         # The package's names and definitions are stored (ADR 0018): a reference is
         # rewritten through the names, and the re-export rule is not applied to a name the
         # package defines as something else.
         index = NameIndex(qualified, reexports=False)
-        hits = [r for r in into_package
-                if any(index.match(c) or (c not in reach.collisions and hit(c, qualified, bare))
-                       for c in reach.canonical(r.name))]  # fmt: skip
+        named = {n: reach.canonical(n) for n in distinct}
+        called = {n for n, canonical in named.items()
+                  if any(index.match(c) or (c not in reach.collisions and c in direct)
+                         for c in canonical)}  # fmt: skip
     else:
-        hits = [r for r in into_package if hit(r.name, qualified, bare)]
+        named = {}
+        called = {n for n in distinct if n in direct}
+    hits = [r for r in into_package if r.name in called]
     if hits:
         return Alert(
             **base,
@@ -299,13 +322,13 @@ def decide(
         )
     if reach is not None:
         index = NameIndex(reach.targets, reexports=False)
-        through = []
-        for r in into_package:
-            if r.type_only:
-                continue
-            found = [f for name in reach.canonical(r.name) if (f := index.closest(name))]
-            if found:
-                through.append((r, *min(found)))
+        closest = {}
+        for name, canonical in named.items():
+            if found := [f for c in canonical if (f := index.closest(c))]:
+                closest[name] = min(found)
+        through = [
+            (r, *closest[r.name]) for r in into_package if not r.type_only and r.name in closest
+        ]
         if through:
             # The path shown starts at the closest match (the name itself, a member of it,
             # then a name inside it), then the shortest path, which rests on the fewest

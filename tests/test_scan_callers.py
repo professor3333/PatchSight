@@ -15,7 +15,7 @@ from patchsight.scan import ast_scanner, explain, run
 from patchsight.scan.ast_scanner import Location, Reference, Usage
 from patchsight.scan.report import render_markdown, render_text
 from patchsight.scan.sarif import render_sarif
-from patchsight.scan.verdicts import NameIndex, call_path, decide, matches
+from patchsight.scan.verdicts import Hits, NameIndex, call_path, decide, hit, matches
 
 NOW = datetime(2026, 11, 28, tzinfo=UTC)
 SYMBOL = "yaml.constructor.FullConstructor.construct_object"
@@ -260,6 +260,17 @@ def test_the_name_index_matches_exactly_as_matches_does(
     if found is not None:
         assert found in names
         assert matches(reference, found, reexports)
+
+
+@given(
+    qualified=st.lists(_NAME, max_size=8),
+    bare=st.lists(st.sampled_from(["load", "f", "__init__"]), max_size=2),
+    reference=_NAME,
+)
+def test_a_lookup_judges_a_reference_as_the_rule_does(
+    qualified: list[str], bare: list[str], reference: str
+) -> None:
+    assert (reference in Hits(qualified, bare)) == hit(reference, qualified, bare)
 
 
 def test_callers_for_reads_one_record(tmp_path: Path) -> None:

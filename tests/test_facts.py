@@ -1,6 +1,9 @@
 """Advisory facts (ADR 0025): titles, severities, affected versions and fixes."""
 
+import os
 import sqlite3
+import subprocess
+import sys
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -362,3 +365,22 @@ def test_every_release_an_advisory_lists_is_affected(
     spans, versions = collecting.affected(packages)
     facts = AdvisoryFacts(vulnerability="A", package="pkg", spans=spans, versions=versions)
     assert all(facts.affects(Version(v)) for p in packages for v in p.versions)
+
+
+def test_equal_versions_are_named_the_same_way_in_every_run() -> None:
+    """Two advisories can spell one version 26.2 and 26.2.0. Which one is shown must not
+    depend on Python's random hash seed."""
+    code = (
+        "from patchsight.facts import AdvisoryFacts, Span, fixed_in, upgrade\n"
+        "f = AdvisoryFacts(vulnerability='V', package='pip',\n"
+        "    spans=(Span(fixed='26.2.0'), Span(fixed='26.2'), Span(fixed='26.2.0.0')))\n"
+        "print(f.fixes(), fixed_in(f, '21.2.4'), upgrade('pip', '21.2.4', [f], [f]).to)\n"
+    )
+    seen = {
+        subprocess.run(
+            [sys.executable, "-c", code], capture_output=True, text=True, check=True,
+            env={**os.environ, "PYTHONHASHSEED": str(seed)},
+        ).stdout
+        for seed in range(6)
+    }  # fmt: skip
+    assert seen == {"('26.2',) 26.2 26.2\n"}

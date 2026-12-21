@@ -36,6 +36,13 @@ def parse_version(text: str) -> Version | None:
         return None
 
 
+def distinct_versions(texts: Iterable[str]) -> list[Version]:
+    """The versions, lowest first and each once. Advisories spell one version in several
+    ways, such as 26.2 and 26.2.0: the shortest is kept, so every run shows the same one."""
+    ordered = sorted(texts, key=lambda text: (len(text), text))
+    return sorted(dict.fromkeys(v for text in ordered if (v := parse_version(text))))
+
+
 class Span(BaseModel):
     """One run of affected versions: from ``introduced`` (None: from the first release) up
     to, not including, ``fixed``, or up to and including ``last_affected``. With neither,
@@ -104,8 +111,8 @@ class AdvisoryFacts(BaseModel):
 
     def fixes(self) -> tuple[str, ...]:
         """The versions named as fixed that no advisory lists as affected, lowest first."""
-        named = {v for text in self.fixed_versions() if (v := parse_version(text))}
-        return tuple(str(v) for v in sorted(named) if not self.affects(v))
+        named = distinct_versions(self.fixed_versions())
+        return tuple(str(v) for v in named if not self.affects(v))
 
     def ranges(self) -> tuple[str, ...]:
         """The affected ranges as PEP 440 specifiers, without any that another one covers."""
@@ -127,7 +134,7 @@ def fixed_in(facts: AdvisoryFacts, pinned: str) -> str | None:
     current = parse_version(pinned)
     if current is None:
         return None
-    named = {v for text in facts.fixed_versions() if (v := parse_version(text))}
+    named = distinct_versions(facts.fixed_versions())
     found = _lowest(v for v in named if v > current and not facts.affects(v))
     return str(found) if found else None
 
@@ -157,7 +164,7 @@ def upgrade(
     current = parse_version(pinned)
     if current is None:
         return None
-    named = {v for f in known for text in f.fixed_versions() if (v := parse_version(text))}
+    named = distinct_versions(text for f in known for text in f.fixed_versions())
     ranked = []
     for candidate in named:
         if candidate > current and not all(f.affects(candidate) for f in alerted):

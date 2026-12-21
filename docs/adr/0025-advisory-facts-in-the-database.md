@@ -47,6 +47,7 @@ There were two ways to get the facts to a scan:
 
 ### Elsewhere
 
+- **One version has one spelling.** Two advisories can write it as `26.2` and `26.2.0`. The shortest is shown, so every run shows the same one.
 - **`patchsight explain`** shows the title, the severity and each package's affected and fixed versions, for a vulnerability without a record too. Ranges are PEP 440 specifiers, such as `>=2.6.0,<2.6.3`, without any that another one covers.
 - **The explorer** shows the same. A package's page now lists every vulnerability of the package, worst first, where it used to list only those with a record.
 - **The Hugging Face dataset** gains a table, `advisories.jsonl`, with one line per vulnerability and package.

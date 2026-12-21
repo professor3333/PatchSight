@@ -35,6 +35,7 @@ Every controlled experiment on the extraction system, including the ones that lo
 | E17 | Stored callers and a reference that only names a type | counted; a type hint ignored; a hint or type test ignored for a method match, with or without the method's name used elsewhere; a hint or type test ignored | Panel alerts CALLED through callers 251, 249, 244, 245 and 243; the 8 lost are classes named in hints and `isinstance` tests, 7 of them on the name alone; fixtures: 1 noise CALLED to UNKNOWN | Decided: a hint or type test is ignored ([ADR 0017](adr/0017-stored-callers-mark-an-alert-called.md#amendment-2026-11-29-a-reference-that-only-names-a-type)) |
 | E18 | Entry points that exist before the fix (rule 5) | every definition on either side of the fix; only those before it; those before it plus methods the fix adds to an existing class | PyPI backfill, 1,989 outcomes with entry points: 36 change and 44 names go, or 26 and 30; the 14 the last variant keeps are methods added to existing classes, mostly overrides (GitPython `Git.ls_remote`, urllib3 `HTTPConnection.putrequest`); dev safety view unchanged (0 of 27 high-confidence misses) | Affected-release variant chosen after review (18 better, 1 same, 1 worse); promoted 2026-12-13 ([#193](https://github.com/professor3333/PatchSight/issues/193)) |
 | E19 | Picks of definitions the fix adds (rule 5), declared before measuring | kept (as now); dropped after validation | Dev, Qwen: F1 0.676 to 0.710. Test, run once: F1 0.681 to 0.699, but 1 true symbol lost (`GO-2021-0226`'s `response.writeCGIHeader`, a function the fix adds that GoVulnDB labels) | **Failed**; the picks are kept |
+| E20 | Candidate order at the prompt budget: definitions that existed before the fix first | BM25 (as now); existing definitions first, BM25 within each group | Declared 2026-12-21, before measuring | Waits for its model run |
 
 ## E1: 4-bit self-hosted against hosted serving
 
@@ -601,13 +602,12 @@ In `db-2026.12.21`, 305 records hold a valid model answer that marks no definiti
 - **Right:** the vulnerable code is not in the Python the fix changes. It is in C or C++ (TensorFlow, GDAL, gRPC), a template, JavaScript or a setting, or the advisory links a commit about something else.
 - **Wrong:** often the fix only adds a check to an existing function, and the model calls that change "the fix rather than the vulnerable code". Django's `Query.add_annotation` (`GHSA-2gwj-7jmv-h26r`) is one.
 
-**New definitions crowd out old ones.** Of the 767 cut prompts among all 3,479 backfill answers rebuilt this way, 454 (59%) show a definition the fix adds while leaving out one that existed before. The prompt asks for code that was vulnerable *before* the fix, so that space is mostly wasted. [Not run yet](#not-run-yet) has the experiment this suggests.
+**New definitions crowd out old ones.** Of the 767 cut prompts among all 3,479 backfill answers rebuilt this way, 454 (59%) show a definition the fix adds while leaving out one that existed before. The prompt asks for code that was vulnerable *before* the fix, so that space is mostly wasted. [E20](#e20-definitions-that-existed-before-the-fix-first-declared-before-measuring) tests an order that avoids it.
 
 No verdict is less safe for it: these records are low confidence and list every changed definition.
 
 ## Not run yet
 
-- **Definitions that existed before the fix first, when a prompt is cut.** BM25 orders each group, and nothing is removed, unlike [E19](#e19-picks-of-definitions-the-fix-adds-declared-before-measuring). Design data, with no model calls: on dev's 7 cut reports it keeps 33 of 43 true functions instead of 26 (3 reports gain, none lose). On the 767 cut PyPI prompts it keeps 674 of the 1,236 existing definitions the advisory names instead of 567 (45.9% to 54.5%; difference 95% CI 6.6 to 10.9 points; 81 prompts gain, 4 lose). [E12](#e12-the-switch-on-batch-before-and-after) showed that keeping more true functions need not improve the picks, so this needs its own declaration, a model run and a review before any use.
 - Prompt style, and 0, 3 or 5 examples (the Dunlap study found examples raise recall and lower
   precision).
 - One call per advisory against one per function.
@@ -807,3 +807,30 @@ gpt-oss-120b on test is reported for completeness and decides nothing. The confi
 **The lost symbol.** In `GO-2021-0226` (Go `net/http/cgi` and `net/http/fcgi`, CVE-2020-24553), GoVulnDB labels `response.writeCGIHeader`, a function the fix itself introduces, next to `response.Write` and `response.WriteHeader`, which existed before it. Both models picked it. The report is not missed either way, because both models also pick an existing labelled function. So GoVulnDB's labels do not follow rule 5's reading strictly: a label can name the fix's own new helper, which no vulnerable release contains.
 
 **Decision.** The picks are kept, as declared. The test split has now been read for this question, so a variant (for example, dropping an added pick only when the same answer also picks a definition that exists before the fix) would need a new declaration and data nobody has read. For high confidence ([#162](https://github.com/professor3333/PatchSight/issues/162)), the design data still shows that removing added picks before agreement costs no high-confidence miss on dev or holdout v1. That would be decided in the lifting rule's own declared evaluation, not here.
+
+## E20: Definitions that existed before the fix first (declared before measuring)
+
+**Declared on 2026-12-21, before the order was built and before it was computed on the Dunlap test split.** What was known by then: the design data below, how BM25 and file order do on test ([E9](#e9-ordering-candidates-to-fit-the-prompt-budget)), and which test candidates a fix adds ([E19](#e19-picks-of-definitions-the-fix-adds-declared-before-measuring)). The last two had not been combined.
+
+**Question.** When a prompt is cut to its budget, does showing the definitions that existed before the fix first give better picks?
+
+**Factor.** The order in which candidates are kept. BM25 as now, against two groups: the definitions some changed file defines at the fix commit's parent, then the ones the fix adds. BM25 orders each group. "Added" is E19's definition, so a function moved between changed files still counts as existing. Nothing is removed, and a prompt that is not cut stays the same, byte for byte.
+
+**Design data** (no model calls):
+
+- **Dunlap dev:** on its 7 cut reports, 33 of 43 true functions are kept instead of 26. 3 reports gain and none lose.
+- **PyPI:** on 767 cut prompts, 674 of the 1,236 existing definitions the advisory names are kept instead of 567.
+
+**Why a model run is needed.** Smallest-first ordering also kept more true functions ([E10](#e10-a-replacement-for-bm25-at-the-prompt-budget-declared-before-measuring)), and the model's picks did not improve ([E12](#e12-the-switch-on-batch-before-and-after)).
+
+**Method.** One top-up run on Kaggle answers every prompt the order changes, on Dunlap and on the PyPI backfill. The model, prompt text, budget and validation stay as they are. Everything else replays from the cache.
+
+**It passes only if all three hold:**
+
+1. **Dunlap test split, once** (220 reports, Kaggle Qwen, new order against `configs/llm.toml`). The model finds at least as many true functions, misses no more reports, and F1 is higher. The paired 95% interval is reported but decides nothing, because at most 25 test reports are cut. If fewer than 10 test prompts change, this part is inconclusive and the other two decide.
+2. **The owner's review of 20 changed PyPI records,** drawn at random from a shadow database. At least 10 are better and at most 5 are worse.
+3. **Scans stay as safe.** The reachability fixtures show 0 false suppressions. On the 20-project panel, no alert that is rightly CALLED stops being CALLED.
+
+**Otherwise it fails,** and BM25 stays. Dev is reported and decides nothing, because the order was designed on it.
+
+**What passing changes.** The order becomes the default in `configs/llm.toml` through shadow-then-promote, and the published benchmark numbers are reported again. Until then it is an option that is off.

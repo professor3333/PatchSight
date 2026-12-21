@@ -1,0 +1,3958 @@
+{
+ "role": "kaggle_extractor",
+ "prompt_version": "extract-v1",
+ "before": "configs/llm.toml",
+ "before_sha256": "e49bc7edc1d324755cc9354d27e6325c7f58d3493d4bf2d0476fb6a28e1d28a5",
+ "after": "configs/experiments/llm-existing-first.toml",
+ "after_sha256": "5d217fda69a28e2f9a07b0f2068b42c004208c0d29bbb0755ffdebe5792c4aec",
+ "parts": [
+  {
+   "benchmark": "pypi",
+   "considered": 3559,
+   "skipped": {
+    "module_level_only": 121,
+    "no_python_fix": 958,
+    "no_resolvable_commit": 94,
+    "other_repository": 52,
+    "too_broad": 15
+   },
+   "changed": [
+    {
+     "id": "GHSA-22fp-mf44-f2mq",
+     "candidates": 16,
+     "kept_before": 7,
+     "kept_after": 6,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-24cc-9352-h2pg",
+     "candidates": 9,
+     "kept_before": 4,
+     "kept_after": 4,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-258h-f687-4226",
+     "candidates": 36,
+     "kept_before": 8,
+     "kept_after": 9,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-26c4-7vv6-867j",
+     "candidates": 41,
+     "kept_before": 7,
+     "kept_after": 9,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-27q4-38qf-m25h",
+     "candidates": 13,
+     "kept_before": 8,
+     "kept_after": 8,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-2823-qmq8-rwvj",
+     "candidates": 11,
+     "kept_before": 1,
+     "kept_after": 1,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-2956-977x-2w3r",
+     "candidates": 27,
+     "kept_before": 5,
+     "kept_after": 11,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-2g87-pp6c-29x5",
+     "candidates": 94,
+     "kept_before": 9,
+     "kept_after": 10,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-2g95-wg33-c5x2",
+     "candidates": 40,
+     "kept_before": 1,
+     "kept_after": 1,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-2h4w-29cv-2cmv",
+     "candidates": 13,
+     "kept_before": 5,
+     "kept_after": 6,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-2hrw-hx67-34x6",
+     "candidates": 18,
+     "kept_before": 6,
+     "kept_after": 15,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-2jgc-f764-c5r2",
+     "candidates": 27,
+     "kept_before": 5,
+     "kept_after": 6,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-2jq4-q6vv-4cp3",
+     "candidates": 250,
+     "kept_before": 7,
+     "kept_after": 5,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-2jrp-274c-jhv3",
+     "candidates": 17,
+     "kept_before": 4,
+     "kept_after": 7,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-2mvc-557g-5638",
+     "candidates": 228,
+     "kept_before": 26,
+     "kept_after": 26,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-2q4h-27m7-rj67",
+     "candidates": 15,
+     "kept_before": 9,
+     "kept_after": 9,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-2q59-h24c-w6fg",
+     "candidates": 28,
+     "kept_before": 8,
+     "kept_after": 8,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-2qfp-q593-8484",
+     "candidates": 10,
+     "kept_before": 7,
+     "kept_after": 7,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-2r5m-76wx-56gx",
+     "candidates": 47,
+     "kept_before": 9,
+     "kept_after": 8,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-2vjq-hg5w-5gm7",
+     "candidates": 20,
+     "kept_before": 14,
+     "kept_after": 17,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-2w87-5qcj-j6gx",
+     "candidates": 26,
+     "kept_before": 9,
+     "kept_after": 9,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-2wqp-q3c6-ccj5",
+     "candidates": 7,
+     "kept_before": 4,
+     "kept_after": 5,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-2xpw-w6gg-jr37",
+     "candidates": 49,
+     "kept_before": 7,
+     "kept_after": 7,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-2xwp-m7mq-7q3r",
+     "candidates": 10,
+     "kept_before": 3,
+     "kept_after": 5,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-32gv-6cf3-wcmq",
+     "candidates": 14,
+     "kept_before": 9,
+     "kept_after": 12,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-3325-v43h-43rv",
+     "candidates": 24,
+     "kept_before": 14,
+     "kept_after": 15,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-33qv-c5qm-799v",
+     "candidates": 11,
+     "kept_before": 3,
+     "kept_after": 3,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-33wh-fxxf-88vv",
+     "candidates": 12,
+     "kept_before": 4,
+     "kept_after": 5,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-34r3-9m95-vq73",
+     "candidates": 20,
+     "kept_before": 6,
+     "kept_after": 6,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-3547-9m27-7rxg",
+     "candidates": 4,
+     "kept_before": 2,
+     "kept_after": 3,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-3cv6-jpf6-8222",
+     "candidates": 61,
+     "kept_before": 7,
+     "kept_after": 9,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-3gqm-fcw5-w839",
+     "candidates": 14,
+     "kept_before": 5,
+     "kept_after": 5,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-3hfw-x7gx-437c",
+     "candidates": 36,
+     "kept_before": 6,
+     "kept_after": 7,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-3hj6-r5c9-q8f3",
+     "candidates": 39,
+     "kept_before": 13,
+     "kept_after": 22,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-3hj7-6vmj-h8v4",
+     "candidates": 20,
+     "kept_before": 4,
+     "kept_after": 4,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-3qwc-47jf-5rf7",
+     "candidates": 24,
+     "kept_before": 10,
+     "kept_after": 11,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-3r68-hf9h-887v",
+     "candidates": 39,
+     "kept_before": 4,
+     "kept_after": 2,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-3vx7-xff6-h2vx",
+     "candidates": 21,
+     "kept_before": 6,
+     "kept_after": 11,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-3w55-933p-8pv5",
+     "candidates": 8,
+     "kept_before": 5,
+     "kept_after": 5,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-4427-7f3w-mqv6",
+     "candidates": 30,
+     "kept_before": 11,
+     "kept_after": 7,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-45cj-f97f-ggwv",
+     "candidates": 19,
+     "kept_before": 13,
+     "kept_after": 15,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-45gq-q4xh-cp53",
+     "candidates": 7,
+     "kept_before": 5,
+     "kept_after": 6,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-47pj-3jcm-6whg",
+     "candidates": 15,
+     "kept_before": 4,
+     "kept_after": 7,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-49mj-x8jp-qvfc",
+     "candidates": 23,
+     "kept_before": 5,
+     "kept_after": 5,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-49xv-9743-pw8w",
+     "candidates": 39,
+     "kept_before": 6,
+     "kept_after": 5,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-4c3j-3h7v-22q9",
+     "candidates": 12,
+     "kept_before": 10,
+     "kept_after": 11,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-4c42-4rxm-x6qf",
+     "candidates": 40,
+     "kept_before": 21,
+     "kept_after": 21,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-4f6c-2vvp-gw82",
+     "candidates": 177,
+     "kept_before": 5,
+     "kept_after": 6,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-4f74-84v3-j9q5",
+     "candidates": 16,
+     "kept_before": 7,
+     "kept_after": 7,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-4fvr-rgm6-gqmc",
+     "candidates": 15,
+     "kept_before": 13,
+     "kept_after": 13,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-4g37-7p2c-38r9",
+     "candidates": 3,
+     "kept_before": 1,
+     "kept_after": 1,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-4ghv-53cq-7wp3",
+     "candidates": 12,
+     "kept_before": 3,
+     "kept_after": 6,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-4j32-57v6-6g45",
+     "candidates": 104,
+     "kept_before": 4,
+     "kept_after": 4,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-4j59-vv55-q6h3",
+     "candidates": 46,
+     "kept_before": 8,
+     "kept_after": 8,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-4pcg-253r-rf9w",
+     "candidates": 18,
+     "kept_before": 4,
+     "kept_after": 9,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-4ph2-8337-hm62",
+     "candidates": 13,
+     "kept_before": 5,
+     "kept_after": 4,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-4q5v-7g7x-j79w",
+     "candidates": 10,
+     "kept_before": 7,
+     "kept_after": 9,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-4qjh-9fv9-r85r",
+     "candidates": 23,
+     "kept_before": 15,
+     "kept_after": 16,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-4v28-j6q3-5m4r",
+     "candidates": 12,
+     "kept_before": 4,
+     "kept_after": 5,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-4v6w-xpmh-gfgp",
+     "candidates": 8,
+     "kept_before": 7,
+     "kept_after": 7,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-4vqc-wpwg-vh7j",
+     "candidates": 12,
+     "kept_before": 8,
+     "kept_after": 8,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-4w59-c3gc-rrhp",
+     "candidates": 14,
+     "kept_before": 11,
+     "kept_after": 12,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-4xc4-762w-m6cg",
+     "candidates": 7,
+     "kept_before": 6,
+     "kept_after": 6,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-5293-mq8x-g3xj",
+     "candidates": 350,
+     "kept_before": 5,
+     "kept_after": 6,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-535g-62r7-cx6v",
+     "candidates": 62,
+     "kept_before": 8,
+     "kept_after": 8,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-538v-3wq9-4h3r",
+     "candidates": 81,
+     "kept_before": 6,
+     "kept_after": 6,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-556j-vv39-8rqv",
+     "candidates": 9,
+     "kept_before": 8,
+     "kept_after": 8,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-558c-9hv2-4prj",
+     "candidates": 9,
+     "kept_before": 6,
+     "kept_after": 7,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-5626-pw9c-hmjr",
+     "candidates": 40,
+     "kept_before": 14,
+     "kept_after": 17,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-5644-2v3h-5w4x",
+     "candidates": 18,
+     "kept_before": 11,
+     "kept_after": 13,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-58hv-7753-xmfq",
+     "candidates": 38,
+     "kept_before": 8,
+     "kept_after": 8,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-5cc2-282f-jjq2",
+     "candidates": 5,
+     "kept_before": 4,
+     "kept_after": 4,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-5chr-fjjv-38qv",
+     "candidates": 15,
+     "kept_before": 10,
+     "kept_after": 9,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-5chr-wjw5-3gq4",
+     "candidates": 14,
+     "kept_before": 9,
+     "kept_after": 10,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-5gh2-94qg-qppq",
+     "candidates": 6,
+     "kept_before": 4,
+     "kept_after": 4,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-5gwj-m78q-7pq3",
+     "candidates": 39,
+     "kept_before": 10,
+     "kept_after": 11,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-5h93-6whr-6q8j",
+     "candidates": 60,
+     "kept_before": 5,
+     "kept_after": 5,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-5jrj-52x8-m64h",
+     "candidates": 24,
+     "kept_before": 2,
+     "kept_after": 5,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-5p9j-w2wx-qx4c",
+     "candidates": 30,
+     "kept_before": 24,
+     "kept_after": 27,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-5qpg-rh4j-qp35",
+     "candidates": 22,
+     "kept_before": 6,
+     "kept_after": 9,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-5qwj-342r-h886",
+     "candidates": 14,
+     "kept_before": 4,
+     "kept_after": 4,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-5r34-2g38-6569",
+     "candidates": 27,
+     "kept_before": 7,
+     "kept_after": 9,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-5rmq-chc7-m22f",
+     "candidates": 68,
+     "kept_before": 2,
+     "kept_after": 2,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-5v9m-57mq-qc75",
+     "candidates": 13,
+     "kept_before": 8,
+     "kept_after": 9,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-5wf4-jqxh-8gm3",
+     "candidates": 39,
+     "kept_before": 4,
+     "kept_after": 5,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-5x6q-ffwj-8vcf",
+     "candidates": 17,
+     "kept_before": 10,
+     "kept_after": 12,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-5x7x-4c3c-qf5w",
+     "candidates": 20,
+     "kept_before": 5,
+     "kept_after": 5,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-5xvc-vgmp-jgc3",
+     "candidates": 10,
+     "kept_before": 6,
+     "kept_after": 9,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-62m9-f875-rqw6",
+     "candidates": 14,
+     "kept_before": 4,
+     "kept_after": 6,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-63fq-8fp9-vhwq",
+     "candidates": 19,
+     "kept_before": 9,
+     "kept_after": 10,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-64cw-m57j-65xj",
+     "candidates": 14,
+     "kept_before": 9,
+     "kept_after": 8,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-6529-c226-h328",
+     "candidates": 39,
+     "kept_before": 5,
+     "kept_after": 7,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-65v8-q222-64xx",
+     "candidates": 19,
+     "kept_before": 5,
+     "kept_after": 5,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-66gw-5xpf-gfp5",
+     "candidates": 29,
+     "kept_before": 21,
+     "kept_after": 25,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-6757-jp84-gxfx",
+     "candidates": 45,
+     "kept_before": 9,
+     "kept_after": 7,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-6c4r-fmh3-7rh8",
+     "candidates": 21,
+     "kept_before": 5,
+     "kept_after": 5,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-6cp7-3m3c-5x5c",
+     "candidates": 32,
+     "kept_before": 7,
+     "kept_after": 7,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-6cr4-ccf3-x7h4",
+     "candidates": 39,
+     "kept_before": 10,
+     "kept_after": 10,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-6fqq-452j-qhrp",
+     "candidates": 16,
+     "kept_before": 13,
+     "kept_after": 14,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-6g6r-q6gw-w8fg",
+     "candidates": 27,
+     "kept_before": 6,
+     "kept_after": 7,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-6g88-vr3v-76mf",
+     "candidates": 23,
+     "kept_before": 6,
+     "kept_after": 7,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-6h3f-43vq-53hj",
+     "candidates": 33,
+     "kept_before": 8,
+     "kept_after": 9,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-6hjj-gq77-j4qw",
+     "candidates": 4,
+     "kept_before": 1,
+     "kept_after": 1,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-6hmw-9432-67qq",
+     "candidates": 19,
+     "kept_before": 15,
+     "kept_after": 17,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-6jp4-8v48-cc5v",
+     "candidates": 19,
+     "kept_before": 9,
+     "kept_after": 8,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-6mq8-rvhq-8wgg",
+     "candidates": 31,
+     "kept_before": 11,
+     "kept_after": 11,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-6pc9-xqrg-wfqw",
+     "candidates": 29,
+     "kept_before": 7,
+     "kept_after": 8,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-6px8-mr29-cj4r",
+     "candidates": 42,
+     "kept_before": 8,
+     "kept_after": 5,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-6qv6-q77g-7qm6",
+     "candidates": 135,
+     "kept_before": 8,
+     "kept_after": 23,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-6r62-w2q3-48hf",
+     "candidates": 16,
+     "kept_before": 8,
+     "kept_after": 12,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-6xmv-cjr5-w3q8",
+     "candidates": 34,
+     "kept_before": 10,
+     "kept_after": 9,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-73cv-556c-w3g6",
+     "candidates": 14,
+     "kept_before": 6,
+     "kept_after": 7,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-7498-c9fm-g64p",
+     "candidates": 30,
+     "kept_before": 12,
+     "kept_after": 11,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-74m5-2c7w-9w3x",
+     "candidates": 14,
+     "kept_before": 5,
+     "kept_after": 5,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-75mg-c62r-v95g",
+     "candidates": 18,
+     "kept_before": 5,
+     "kept_after": 6,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-763v-5pjm-fx36",
+     "candidates": 8,
+     "kept_before": 7,
+     "kept_after": 7,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-76rv-2r9v-c5m6",
+     "candidates": 23,
+     "kept_before": 6,
+     "kept_after": 6,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-772j-xvf9-qpf5",
+     "candidates": 24,
+     "kept_before": 7,
+     "kept_after": 7,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-77g3-3j5w-64w4",
+     "candidates": 32,
+     "kept_before": 21,
+     "kept_after": 21,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-785h-76cm-cpmf",
+     "candidates": 13,
+     "kept_before": 8,
+     "kept_after": 11,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-79w7-vh3h-8g4j",
+     "candidates": 12,
+     "kept_before": 9,
+     "kept_after": 10,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-7c92-x8vg-4258",
+     "candidates": 33,
+     "kept_before": 1,
+     "kept_after": 1,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-7g3p-92qq-8wvh",
+     "candidates": 27,
+     "kept_before": 1,
+     "kept_after": 1,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-7g44-g9rc-x53w",
+     "candidates": 64,
+     "kept_before": 3,
+     "kept_after": 4,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-7g47-xxff-9p85",
+     "candidates": 45,
+     "kept_before": 6,
+     "kept_after": 6,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-7j69-qfc3-2fq9",
+     "candidates": 291,
+     "kept_before": 10,
+     "kept_after": 13,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-7p48-42j8-8846",
+     "candidates": 15,
+     "kept_before": 5,
+     "kept_after": 11,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-7prp-2623-8g45",
+     "candidates": 6,
+     "kept_before": 4,
+     "kept_after": 4,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-7q62-r88r-j5gw",
+     "candidates": 17,
+     "kept_before": 7,
+     "kept_after": 9,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-7r3h-4ph8-w38g",
+     "candidates": 57,
+     "kept_before": 8,
+     "kept_after": 6,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-7vr2-2fgp-9w7p",
+     "candidates": 22,
+     "kept_before": 5,
+     "kept_after": 5,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-7ww9-85pg-cv4x",
+     "candidates": 27,
+     "kept_before": 8,
+     "kept_after": 9,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-7x94-6g2m-3hp2",
+     "candidates": 73,
+     "kept_before": 8,
+     "kept_after": 9,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-823f-cwm9-4g74",
+     "candidates": 8,
+     "kept_before": 7,
+     "kept_after": 7,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-82fw-ch24-j34w",
+     "candidates": 12,
+     "kept_before": 6,
+     "kept_after": 10,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-83g7-8fch-p37m",
+     "candidates": 24,
+     "kept_before": 17,
+     "kept_after": 21,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-83jg-m2pm-4jxj",
+     "candidates": 17,
+     "kept_before": 6,
+     "kept_after": 3,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-85xf-c7hm-whqw",
+     "candidates": 4,
+     "kept_before": 1,
+     "kept_after": 1,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-887w-45rq-vxgf",
+     "candidates": 33,
+     "kept_before": 8,
+     "kept_after": 7,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-88f4-frh5-gmcr",
+     "candidates": 15,
+     "kept_before": 7,
+     "kept_after": 6,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-89gg-p5r5-q6r4",
+     "candidates": 31,
+     "kept_before": 4,
+     "kept_after": 8,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-89p3-fcch-88ph",
+     "candidates": 34,
+     "kept_before": 4,
+     "kept_after": 3,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-89vp-jrxv-24w8",
+     "candidates": 27,
+     "kept_before": 23,
+     "kept_after": 23,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-8c95-hpq2-w46f",
+     "candidates": 12,
+     "kept_before": 8,
+     "kept_after": 8,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-8fjr-hghr-4m99",
+     "candidates": 35,
+     "kept_before": 7,
+     "kept_after": 13,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-8fx7-8jr8-84rv",
+     "candidates": 37,
+     "kept_before": 2,
+     "kept_after": 4,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-8g6f-qw9x-4q6q",
+     "candidates": 46,
+     "kept_before": 5,
+     "kept_after": 5,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-8h22-6qwx-q4w9",
+     "candidates": 60,
+     "kept_before": 7,
+     "kept_after": 5,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-8hjw-25cg-g52h",
+     "candidates": 27,
+     "kept_before": 3,
+     "kept_after": 5,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-8m3f-g62j-3vx8",
+     "candidates": 9,
+     "kept_before": 4,
+     "kept_after": 5,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-8mgp-746c-j5xp",
+     "candidates": 75,
+     "kept_before": 6,
+     "kept_after": 6,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-8prr-286p-4w7j",
+     "candidates": 37,
+     "kept_before": 12,
+     "kept_after": 8,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-8qxj-f9rh-9fg2",
+     "candidates": 15,
+     "kept_before": 11,
+     "kept_after": 11,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-8v59-qmwv-4p6q",
+     "candidates": 32,
+     "kept_before": 5,
+     "kept_after": 7,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-8xx6-hgc6-gc2m",
+     "candidates": 34,
+     "kept_before": 9,
+     "kept_after": 9,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-926x-3r5x-gfhw",
+     "candidates": 17,
+     "kept_before": 8,
+     "kept_after": 12,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-92gf-p376-6r9r",
+     "candidates": 15,
+     "kept_before": 14,
+     "kept_after": 14,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-937f-qh3w-6g87",
+     "candidates": 25,
+     "kept_before": 14,
+     "kept_after": 17,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-93xw-j965-9mx3",
+     "candidates": 39,
+     "kept_before": 9,
+     "kept_after": 9,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-94qm-99qc-qwqj",
+     "candidates": 50,
+     "kept_before": 15,
+     "kept_after": 16,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-954p-556p-r752",
+     "candidates": 17,
+     "kept_before": 4,
+     "kept_after": 12,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-956x-8gvw-wg5v",
+     "candidates": 30,
+     "kept_before": 8,
+     "kept_after": 8,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-95pq-hr8p-f5g7",
+     "candidates": 24,
+     "kept_before": 7,
+     "kept_after": 11,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-969w-gqqr-g6j3",
+     "candidates": 19,
+     "kept_before": 14,
+     "kept_after": 17,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-96p9-rh4f-92cf",
+     "candidates": 25,
+     "kept_before": 6,
+     "kept_after": 12,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-97qj-x29f-37w7",
+     "candidates": 9,
+     "kept_before": 7,
+     "kept_after": 7,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-99w6-3xph-cx78",
+     "candidates": 48,
+     "kept_before": 11,
+     "kept_after": 10,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-9c54-gxh7-ppjc",
+     "candidates": 32,
+     "kept_before": 4,
+     "kept_after": 6,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-9f8f-2vmf-885j",
+     "candidates": 26,
+     "kept_before": 6,
+     "kept_after": 5,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-9fpm-3445-2vx4",
+     "candidates": 337,
+     "kept_before": 6,
+     "kept_after": 7,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-9hcr-9hcv-x6pv",
+     "candidates": 29,
+     "kept_before": 15,
+     "kept_after": 20,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-9hx2-hgq2-2g4f",
+     "candidates": 55,
+     "kept_before": 4,
+     "kept_after": 4,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-9hxf-ppjv-w6rq",
+     "candidates": 7,
+     "kept_before": 4,
+     "kept_after": 4,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-9j2c-x8qm-qmjq",
+     "candidates": 23,
+     "kept_before": 5,
+     "kept_after": 4,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-9j59-75qj-795w",
+     "candidates": 21,
+     "kept_before": 15,
+     "kept_after": 14,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-9jhm-8m8c-c3f4",
+     "candidates": 26,
+     "kept_before": 6,
+     "kept_after": 10,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-9jpj-cph8-w449",
+     "candidates": 344,
+     "kept_before": 5,
+     "kept_after": 4,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-9jpv-c7p4-997x",
+     "candidates": 21,
+     "kept_before": 10,
+     "kept_after": 10,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-9q47-3cm2-2rp8",
+     "candidates": 9,
+     "kept_before": 7,
+     "kept_after": 7,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-9r6g-266r-89x4",
+     "candidates": 10,
+     "kept_before": 7,
+     "kept_after": 8,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-9vf8-xgwm-97r8",
+     "candidates": 13,
+     "kept_before": 7,
+     "kept_after": 9,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-9vhv-g5hf-m7m7",
+     "candidates": 289,
+     "kept_before": 4,
+     "kept_after": 4,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-9w4w-cpc8-h2fq",
+     "candidates": 29,
+     "kept_before": 5,
+     "kept_after": 5,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-9x4c-63pf-525f",
+     "candidates": 98,
+     "kept_before": 16,
+     "kept_after": 14,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-9x88-4jg8-4vf7",
+     "candidates": 27,
+     "kept_before": 7,
+     "kept_after": 7,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-9xq3-3fqg-4vg7",
+     "candidates": 7,
+     "kept_before": 3,
+     "kept_after": 4,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-9xq9-36w5-q796",
+     "candidates": 144,
+     "kept_before": 3,
+     "kept_after": 1,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-c35q-vxrp-ph26",
+     "candidates": 38,
+     "kept_before": 3,
+     "kept_after": 5,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-c3wx-c55w-pxjq",
+     "candidates": 149,
+     "kept_before": 7,
+     "kept_after": 6,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-c56v-8w4g-3mfm",
+     "candidates": 22,
+     "kept_before": 5,
+     "kept_after": 11,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-c5cp-vx83-jhqx",
+     "candidates": 23,
+     "kept_before": 9,
+     "kept_after": 10,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-c647-pxm2-c52w",
+     "candidates": 9,
+     "kept_before": 7,
+     "kept_after": 7,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-c72h-82w6-rqfp",
+     "candidates": 18,
+     "kept_before": 17,
+     "kept_after": 17,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-c78w-2q4r-68r7",
+     "candidates": 5,
+     "kept_before": 1,
+     "kept_after": 1,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-c7pr-343r-5c46",
+     "candidates": 212,
+     "kept_before": 5,
+     "kept_after": 7,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-c87c-78rc-vmv2",
+     "candidates": 12,
+     "kept_before": 7,
+     "kept_after": 8,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-c8j7-8cv4-2xmq",
+     "candidates": 6,
+     "kept_before": 5,
+     "kept_after": 5,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-c92r-g8j5-vhcx",
+     "candidates": 24,
+     "kept_before": 6,
+     "kept_after": 14,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-c978-59m8-c77v",
+     "candidates": 7,
+     "kept_before": 3,
+     "kept_after": 5,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-c9hr-64h3-gxpc",
+     "candidates": 16,
+     "kept_before": 5,
+     "kept_after": 10,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-cfgp-2977-2fmm",
+     "candidates": 7,
+     "kept_before": 4,
+     "kept_after": 4,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-cfxv-8fw8-rwpv",
+     "candidates": 27,
+     "kept_before": 6,
+     "kept_after": 8,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-cg7w-rg45-pc59",
+     "candidates": 4,
+     "kept_before": 2,
+     "kept_after": 2,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-cgc7-9qp3-86m3",
+     "candidates": 12,
+     "kept_before": 9,
+     "kept_after": 9,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-cgf9-327m-v77c",
+     "candidates": 13,
+     "kept_before": 9,
+     "kept_after": 8,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-ch3g-4xvr-674q",
+     "candidates": 21,
+     "kept_before": 7,
+     "kept_after": 7,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-ch89-h4r2-c8f8",
+     "candidates": 27,
+     "kept_before": 7,
+     "kept_after": 8,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-chgw-36xv-47cw",
+     "candidates": 10,
+     "kept_before": 6,
+     "kept_after": 6,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-cjv4-7hp2-2x9h",
+     "candidates": 10,
+     "kept_before": 5,
+     "kept_after": 6,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-cm54-3vvf-f5p8",
+     "candidates": 12,
+     "kept_before": 7,
+     "kept_after": 7,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-cpqf-3c3r-c9g2",
+     "candidates": 19,
+     "kept_before": 8,
+     "kept_after": 7,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-cr3f-r24j-3chw",
+     "candidates": 19,
+     "kept_before": 6,
+     "kept_after": 5,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-cr45-98w9-gwqx",
+     "candidates": 43,
+     "kept_before": 5,
+     "kept_after": 6,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-crv4-6mhj-j5jh",
+     "candidates": 40,
+     "kept_before": 1,
+     "kept_after": 1,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-cv22-g7mw-8v73",
+     "candidates": 24,
+     "kept_before": 5,
+     "kept_after": 11,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-cv84-9p8j-fj68",
+     "candidates": 11,
+     "kept_before": 6,
+     "kept_after": 4,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-cw73-5f7h-m4gv",
+     "candidates": 103,
+     "kept_before": 8,
+     "kept_after": 6,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-cwcx-382v-8m9g",
+     "candidates": 84,
+     "kept_before": 11,
+     "kept_after": 10,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-cwm5-jh59-mwxr",
+     "candidates": 10,
+     "kept_before": 7,
+     "kept_after": 8,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-cwxj-rr6w-m6w7",
+     "candidates": 6,
+     "kept_before": 4,
+     "kept_after": 4,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-cxgv-hp74-jj7r",
+     "candidates": 13,
+     "kept_before": 5,
+     "kept_after": 5,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-f2fp-rgf2-35cp",
+     "candidates": 23,
+     "kept_before": 9,
+     "kept_after": 10,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-f3h9-8phc-6gvh",
+     "candidates": 44,
+     "kept_before": 10,
+     "kept_after": 9,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-f3wc-3vxv-xmvr",
+     "candidates": 11,
+     "kept_before": 6,
+     "kept_after": 8,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-f4p7-qx46-wc5j",
+     "candidates": 39,
+     "kept_before": 8,
+     "kept_after": 9,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-f54x-cmq8-qg57",
+     "candidates": 13,
+     "kept_before": 8,
+     "kept_after": 8,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-f794-5jv7-7672",
+     "candidates": 42,
+     "kept_before": 5,
+     "kept_after": 4,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-fc4h-467w-46rh",
+     "candidates": 20,
+     "kept_before": 13,
+     "kept_after": 17,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-fch4-3c6x-j4gc",
+     "candidates": 22,
+     "kept_before": 14,
+     "kept_after": 15,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-fff8-4w9p-7v76",
+     "candidates": 96,
+     "kept_before": 6,
+     "kept_after": 5,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-ffmh-r67w-m88f",
+     "candidates": 35,
+     "kept_before": 11,
+     "kept_after": 14,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-ffr9-mgrr-wcvr",
+     "candidates": 37,
+     "kept_before": 2,
+     "kept_after": 6,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-fgcw-684q-jj6r",
+     "candidates": 11,
+     "kept_before": 7,
+     "kept_after": 8,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-fj35-m94r-9h4c",
+     "candidates": 15,
+     "kept_before": 7,
+     "kept_after": 10,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-fp6p-5xvw-m74f",
+     "candidates": 33,
+     "kept_before": 18,
+     "kept_after": 19,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-fpf4-vwcp-v4hp",
+     "candidates": 26,
+     "kept_before": 7,
+     "kept_after": 7,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-fq34-xw6c-fphf",
+     "candidates": 17,
+     "kept_before": 6,
+     "kept_after": 9,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-fq56-3cx3-fjxp",
+     "candidates": 40,
+     "kept_before": 1,
+     "kept_after": 1,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-frch-4w6v-q5xx",
+     "candidates": 26,
+     "kept_before": 4,
+     "kept_after": 5,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-frvg-qw88-hww9",
+     "candidates": 15,
+     "kept_before": 4,
+     "kept_after": 5,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-g2r2-3j32-j27x",
+     "candidates": 39,
+     "kept_before": 4,
+     "kept_after": 5,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-g2xc-35jw-c63p",
+     "candidates": 12,
+     "kept_before": 5,
+     "kept_after": 6,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-g3p5-fjj9-h8gj",
+     "candidates": 21,
+     "kept_before": 10,
+     "kept_after": 13,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-g4mx-q9vg-27p4",
+     "candidates": 19,
+     "kept_before": 18,
+     "kept_after": 18,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-g5f9-3xfg-p9mf",
+     "candidates": 4,
+     "kept_before": 2,
+     "kept_after": 2,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-g5ff-637f-6q2m",
+     "candidates": 15,
+     "kept_before": 8,
+     "kept_after": 11,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-g5r6-gv6m-f5jv",
+     "candidates": 39,
+     "kept_before": 9,
+     "kept_after": 9,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-g5vv-9gxw-82hx",
+     "candidates": 7,
+     "kept_before": 3,
+     "kept_after": 3,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-g6x3-55qv-x6p2",
+     "candidates": 49,
+     "kept_before": 10,
+     "kept_after": 10,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-g8q7-xv52-hf9f",
+     "candidates": 15,
+     "kept_before": 8,
+     "kept_after": 6,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-g925-f788-4jh7",
+     "candidates": 22,
+     "kept_before": 18,
+     "kept_after": 18,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-gc24-px2r-5qmf",
+     "candidates": 288,
+     "kept_before": 1,
+     "kept_after": 1,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-gc57-xhh5-m94r",
+     "candidates": 72,
+     "kept_before": 5,
+     "kept_after": 6,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-gcjf-29m9-888q",
+     "candidates": 24,
+     "kept_before": 17,
+     "kept_after": 21,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-gfm2-xm6c-37qc",
+     "candidates": 9,
+     "kept_before": 5,
+     "kept_after": 8,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-gfp8-w835-v44j",
+     "candidates": 40,
+     "kept_before": 7,
+     "kept_after": 6,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-gfq8-hmph-9gjv",
+     "candidates": 27,
+     "kept_before": 9,
+     "kept_after": 9,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-gg2g-p7xc-qqmm",
+     "candidates": 10,
+     "kept_before": 6,
+     "kept_after": 8,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-ggwr-4vr8-g7wv",
+     "candidates": 22,
+     "kept_before": 13,
+     "kept_after": 12,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-gh98-4phw-6fmw",
+     "candidates": 214,
+     "kept_before": 4,
+     "kept_after": 4,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-gjcc-jvgw-wvwj",
+     "candidates": 18,
+     "kept_before": 11,
+     "kept_after": 10,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-gpwc-27cw-rh9r",
+     "candidates": 38,
+     "kept_before": 2,
+     "kept_after": 4,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-gx64-gj6p-pc4c",
+     "candidates": 27,
+     "kept_before": 25,
+     "kept_after": 26,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-gxmw-5f7x-6g22",
+     "candidates": 27,
+     "kept_before": 5,
+     "kept_after": 5,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-h336-2wxm-pr6q",
+     "candidates": 16,
+     "kept_before": 10,
+     "kept_after": 12,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-h45m-mgcp-q388",
+     "candidates": 30,
+     "kept_before": 6,
+     "kept_after": 7,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-h5gc-rm8j-5gpr",
+     "candidates": 14,
+     "kept_before": 8,
+     "kept_after": 9,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-h5v5-8746-g7mm",
+     "candidates": 27,
+     "kept_before": 25,
+     "kept_after": 25,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-h667-4jj2-cgv4",
+     "candidates": 34,
+     "kept_before": 9,
+     "kept_after": 10,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-h7pc-vwp9-298g",
+     "candidates": 15,
+     "kept_before": 14,
+     "kept_after": 14,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-h7wj-5v37-59r2",
+     "candidates": 39,
+     "kept_before": 8,
+     "kept_after": 8,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-h7x2-h6g9-p789",
+     "candidates": 20,
+     "kept_before": 8,
+     "kept_after": 13,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-h9f9-h6gm-wc85",
+     "candidates": 6,
+     "kept_before": 2,
+     "kept_after": 3,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-hc5x-x2vx-497g",
+     "candidates": 27,
+     "kept_before": 6,
+     "kept_after": 7,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-hg4c-rgvm-964g",
+     "candidates": 20,
+     "kept_before": 6,
+     "kept_after": 9,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-hgcf-4mq8-5266",
+     "candidates": 39,
+     "kept_before": 3,
+     "kept_after": 6,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-hhrp-gw25-jr43",
+     "candidates": 12,
+     "kept_before": 7,
+     "kept_after": 8,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-hjqc-jx6g-rwp9",
+     "candidates": 6,
+     "kept_before": 1,
+     "kept_after": 2,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-hmfx-4v44-9qw9",
+     "candidates": 27,
+     "kept_before": 11,
+     "kept_after": 12,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-hmq2-7hp6-7crh",
+     "candidates": 28,
+     "kept_before": 10,
+     "kept_after": 11,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-hq3f-9gf7-73r8",
+     "candidates": 35,
+     "kept_before": 17,
+     "kept_after": 22,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-hr3m-4qwq-3mgc",
+     "candidates": 17,
+     "kept_before": 7,
+     "kept_after": 7,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-hr4h-4c45-v4q4",
+     "candidates": 32,
+     "kept_before": 6,
+     "kept_after": 7,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-hr7p-wg7r-hg9m",
+     "candidates": 27,
+     "kept_before": 7,
+     "kept_after": 13,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-hrmj-7rvj-4hg8",
+     "candidates": 13,
+     "kept_before": 5,
+     "kept_after": 6,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-hvj5-mvw9-93j3",
+     "candidates": 12,
+     "kept_before": 11,
+     "kept_after": 11,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-hvrp-rf83-w775",
+     "candidates": 15,
+     "kept_before": 5,
+     "kept_after": 8,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-hxmp-pqch-c8mm",
+     "candidates": 54,
+     "kept_before": 10,
+     "kept_after": 10,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-hxpf-9xvq-wph8",
+     "candidates": 5,
+     "kept_before": 1,
+     "kept_after": 1,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-j4g3-3q8x-jxqp",
+     "candidates": 28,
+     "kept_before": 19,
+     "kept_after": 19,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-j527-v579-m98h",
+     "candidates": 12,
+     "kept_before": 5,
+     "kept_after": 8,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-j7qq-vr8c-xvw3",
+     "candidates": 12,
+     "kept_before": 4,
+     "kept_after": 4,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-jf3h-8jvx-vcrg",
+     "candidates": 18,
+     "kept_before": 4,
+     "kept_after": 6,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-jfxj-xf67-x723",
+     "candidates": 15,
+     "kept_before": 9,
+     "kept_after": 9,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-jhr6-gm9c-rqjv",
+     "candidates": 8,
+     "kept_before": 7,
+     "kept_after": 7,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-jj6c-8h6c-hppx",
+     "candidates": 5,
+     "kept_before": 4,
+     "kept_after": 4,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-jj7c-jrv4-c65x",
+     "candidates": 20,
+     "kept_before": 8,
+     "kept_after": 8,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-jp4c-xjxw-mgf9",
+     "candidates": 19,
+     "kept_before": 11,
+     "kept_after": 11,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-jpw9-pfvf-9f58",
+     "candidates": 14,
+     "kept_before": 10,
+     "kept_after": 12,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-jq7h-wrvp-3rgx",
+     "candidates": 13,
+     "kept_before": 11,
+     "kept_after": 11,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-jrcv-3c5h-rh3q",
+     "candidates": 24,
+     "kept_before": 13,
+     "kept_after": 10,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-jrw6-7x4q-w25j",
+     "candidates": 12,
+     "kept_before": 3,
+     "kept_after": 5,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-jv34-xvjq-ppch",
+     "candidates": 8,
+     "kept_before": 6,
+     "kept_after": 6,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-jv85-mqxj-3f9j",
+     "candidates": 20,
+     "kept_before": 10,
+     "kept_after": 10,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-jw36-mrvg-j5fx",
+     "candidates": 12,
+     "kept_before": 9,
+     "kept_after": 9,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-jx74-cqjv-2c67",
+     "candidates": 16,
+     "kept_before": 6,
+     "kept_after": 9,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-m2v9-w374-5hj9",
+     "candidates": 212,
+     "kept_before": 7,
+     "kept_after": 6,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-m3px-q5gj-j9x7",
+     "candidates": 24,
+     "kept_before": 15,
+     "kept_after": 15,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-m3rf-7m4w-r66q",
+     "candidates": 18,
+     "kept_before": 9,
+     "kept_after": 9,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-m42h-3232-vpv3",
+     "candidates": 34,
+     "kept_before": 5,
+     "kept_after": 11,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-m4f6-vcj4-w5mx",
+     "candidates": 20,
+     "kept_before": 5,
+     "kept_after": 12,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-m549-qq94-fvhg",
+     "candidates": 144,
+     "kept_before": 6,
+     "kept_after": 6,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-m6hv-x64c-27mm",
+     "candidates": 21,
+     "kept_before": 17,
+     "kept_after": 16,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-m732-wvh2-7cq4",
+     "candidates": 123,
+     "kept_before": 5,
+     "kept_after": 15,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-m748-hjqg-rpp8",
+     "candidates": 6,
+     "kept_before": 5,
+     "kept_after": 5,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-m7f4-hrc6-fwg3",
+     "candidates": 8,
+     "kept_before": 6,
+     "kept_after": 7,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-m8wh-29wm-52mv",
+     "candidates": 38,
+     "kept_before": 8,
+     "kept_after": 9,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-m8xw-9x5x-6vh3",
+     "candidates": 16,
+     "kept_before": 6,
+     "kept_after": 10,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-mf5v-w3w3-f6cg",
+     "candidates": 31,
+     "kept_before": 13,
+     "kept_after": 13,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-mfpj-3qhm-976m",
+     "candidates": 19,
+     "kept_before": 11,
+     "kept_after": 14,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-mgx6-5cf9-rr43",
+     "candidates": 18,
+     "kept_before": 6,
+     "kept_after": 6,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-mj4x-vf5c-5xg8",
+     "candidates": 32,
+     "kept_before": 3,
+     "kept_after": 3,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-mq73-g4qr-fgcq",
+     "candidates": 8,
+     "kept_before": 6,
+     "kept_after": 7,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-mr4r-hcgx-8p4h",
+     "candidates": 11,
+     "kept_before": 10,
+     "kept_after": 10,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-mrj3-f2h4-7w45",
+     "candidates": 46,
+     "kept_before": 13,
+     "kept_after": 14,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-mvq4-39wx-6h5g",
+     "candidates": 9,
+     "kept_before": 4,
+     "kept_after": 4,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-mw8m-398g-h89w",
+     "candidates": 16,
+     "kept_before": 9,
+     "kept_after": 9,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-mwj6-rfh8-7qf4",
+     "candidates": 113,
+     "kept_before": 4,
+     "kept_after": 9,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-p23g-mvhj-jh3j",
+     "candidates": 22,
+     "kept_before": 6,
+     "kept_after": 6,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-p24m-863f-fm6q",
+     "candidates": 10,
+     "kept_before": 9,
+     "kept_after": 9,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-p2mm-64f6-gmpp",
+     "candidates": 34,
+     "kept_before": 10,
+     "kept_after": 10,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-p2xp-xx3r-mffc",
+     "candidates": 23,
+     "kept_before": 9,
+     "kept_after": 9,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-p3f3-5ccg-83xq",
+     "candidates": 84,
+     "kept_before": 10,
+     "kept_after": 12,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-p3fw-7699-7926",
+     "candidates": 25,
+     "kept_before": 7,
+     "kept_after": 7,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-p3hx-pwf3-j8wr",
+     "candidates": 16,
+     "kept_before": 7,
+     "kept_after": 13,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-p3xv-97g8-4wmj",
+     "candidates": 19,
+     "kept_before": 5,
+     "kept_after": 6,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-p4rw-rvv2-7xwr",
+     "candidates": 24,
+     "kept_before": 3,
+     "kept_after": 6,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-p58c-q354-6c4f",
+     "candidates": 26,
+     "kept_before": 6,
+     "kept_after": 7,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-p5wr-vp8g-q5p4",
+     "candidates": 26,
+     "kept_before": 9,
+     "kept_after": 10,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-p77j-g7h5-r2vw",
+     "candidates": 25,
+     "kept_before": 9,
+     "kept_after": 8,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-p8cm-mm2v-gwjm",
+     "candidates": 24,
+     "kept_before": 14,
+     "kept_after": 11,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-pc36-qwjq-x68c",
+     "candidates": 25,
+     "kept_before": 5,
+     "kept_after": 6,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-pchr-8j38-3x4p",
+     "candidates": 2,
+     "kept_before": 1,
+     "kept_after": 1,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-pgp4-xr4j-h5cg",
+     "candidates": 11,
+     "kept_before": 3,
+     "kept_after": 3,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-pgwh-4jj4-qm8v",
+     "candidates": 16,
+     "kept_before": 4,
+     "kept_after": 9,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-ph3r-5jfg-f84f",
+     "candidates": 12,
+     "kept_before": 4,
+     "kept_after": 5,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-ph72-cqr5-qpp7",
+     "candidates": 4,
+     "kept_before": 1,
+     "kept_after": 1,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-phhr-52qp-3mj4",
+     "candidates": 48,
+     "kept_before": 7,
+     "kept_after": 11,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-pmqf-x6x8-p7qw",
+     "candidates": 53,
+     "kept_before": 13,
+     "kept_after": 14,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-pppj-hq3g-57pj",
+     "candidates": 27,
+     "kept_before": 24,
+     "kept_after": 24,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-ppx3-28rw-8fpf",
+     "candidates": 31,
+     "kept_before": 3,
+     "kept_after": 3,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-ppx5-q359-pvwj",
+     "candidates": 12,
+     "kept_before": 10,
+     "kept_after": 11,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-pqrj-4gwg-h5f7",
+     "candidates": 103,
+     "kept_before": 6,
+     "kept_after": 10,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-pr7f-p5mw-fc87",
+     "candidates": 6,
+     "kept_before": 5,
+     "kept_after": 5,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-prg7-hcfm-mfcr",
+     "candidates": 3,
+     "kept_before": 1,
+     "kept_after": 1,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-pvph-5j39-v8qc",
+     "candidates": 27,
+     "kept_before": 6,
+     "kept_after": 7,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-pvxx-r596-f5qj",
+     "candidates": 27,
+     "kept_before": 6,
+     "kept_after": 8,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-pw9p-v7r6-gx4p",
+     "candidates": 15,
+     "kept_before": 9,
+     "kept_after": 11,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-q27q-98j4-9pfv",
+     "candidates": 28,
+     "kept_before": 1,
+     "kept_after": 1,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-q2xc-rrxj-58x9",
+     "candidates": 26,
+     "kept_before": 4,
+     "kept_after": 8,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-q326-jhw3-699g",
+     "candidates": 29,
+     "kept_before": 21,
+     "kept_after": 25,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-q5vh-6whw-x745",
+     "candidates": 16,
+     "kept_before": 15,
+     "kept_after": 15,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-q84m-rmw3-4382",
+     "candidates": 11,
+     "kept_before": 5,
+     "kept_after": 6,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-q986-4x7x-gx39",
+     "candidates": 25,
+     "kept_before": 1,
+     "kept_after": 1,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-qcgg-j2x8-h9g8",
+     "candidates": 28,
+     "kept_before": 17,
+     "kept_after": 19,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-qfp8-hfqx-c79c",
+     "candidates": 76,
+     "kept_before": 12,
+     "kept_after": 12,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-qg35-44qx-7vrr",
+     "candidates": 27,
+     "kept_before": 3,
+     "kept_after": 4,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-qh2x-hpf9-cf2g",
+     "candidates": 27,
+     "kept_before": 6,
+     "kept_after": 7,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-qh6h-p6c9-ff54",
+     "candidates": 13,
+     "kept_before": 7,
+     "kept_after": 8,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-qpxx-2cwh-r5vh",
+     "candidates": 14,
+     "kept_before": 4,
+     "kept_after": 4,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-qq9q-xgm3-xv9g",
+     "candidates": 27,
+     "kept_before": 6,
+     "kept_after": 12,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-qrc4-49gv-mv9m",
+     "candidates": 21,
+     "kept_before": 15,
+     "kept_after": 15,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-qrpw-gjvh-x5gm",
+     "candidates": 30,
+     "kept_before": 4,
+     "kept_after": 4,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-qv6c-367r-3w6q",
+     "candidates": 14,
+     "kept_before": 11,
+     "kept_after": 12,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-qxm5-vx5j-pp6w",
+     "candidates": 14,
+     "kept_before": 13,
+     "kept_after": 13,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-r253-r9jw-qg44",
+     "candidates": 250,
+     "kept_before": 4,
+     "kept_after": 6,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-r2x6-cjg7-8r43",
+     "candidates": 20,
+     "kept_before": 5,
+     "kept_after": 12,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-r38r-qp28-2m63",
+     "candidates": 13,
+     "kept_before": 6,
+     "kept_after": 7,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-r4hm-p9f9-fj9v",
+     "candidates": 21,
+     "kept_before": 5,
+     "kept_after": 9,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-r4j5-9xpp-3985",
+     "candidates": 68,
+     "kept_before": 7,
+     "kept_after": 4,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-r4v4-w9pv-6fph",
+     "candidates": 182,
+     "kept_before": 8,
+     "kept_after": 11,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-r4vp-3vw6-r2x5",
+     "candidates": 121,
+     "kept_before": 1,
+     "kept_after": 1,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-r56x-j438-vw5m",
+     "candidates": 24,
+     "kept_before": 3,
+     "kept_after": 6,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-r6v9-p59m-gj2p",
+     "candidates": 9,
+     "kept_before": 7,
+     "kept_after": 7,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-r7j4-crjv-h467",
+     "candidates": 32,
+     "kept_before": 4,
+     "kept_after": 3,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-r7v3-x45f-g7hp",
+     "candidates": 27,
+     "kept_before": 7,
+     "kept_after": 7,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-r7v4-jwx9-wx43",
+     "candidates": 7,
+     "kept_before": 4,
+     "kept_after": 5,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-r82h-mqw3-fc56",
+     "candidates": 18,
+     "kept_before": 6,
+     "kept_after": 6,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-rfhw-fm4m-52j6",
+     "candidates": 44,
+     "kept_before": 14,
+     "kept_after": 26,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-rfpc-qcw5-3pc4",
+     "candidates": 4,
+     "kept_before": 1,
+     "kept_after": 1,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-rfr2-mq9m-x2qx",
+     "candidates": 17,
+     "kept_before": 5,
+     "kept_after": 12,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-rg5q-pp8p-f7jm",
+     "candidates": 27,
+     "kept_before": 5,
+     "kept_after": 6,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-rm43-82j9-r4mj",
+     "candidates": 5,
+     "kept_before": 4,
+     "kept_after": 4,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-rprw-h62v-c2w7",
+     "candidates": 46,
+     "kept_before": 9,
+     "kept_after": 10,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-rqx7-p7vv-w7hr",
+     "candidates": 36,
+     "kept_before": 5,
+     "kept_after": 4,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-rv4m-xm3f-3ccq",
+     "candidates": 57,
+     "kept_before": 5,
+     "kept_after": 7,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-rw7v-4hrq-x6r9",
+     "candidates": 40,
+     "kept_before": 9,
+     "kept_after": 8,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-rxjp-mfm9-w4wr",
+     "candidates": 21,
+     "kept_before": 20,
+     "kept_after": 20,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-v2w2-w228-c444",
+     "candidates": 39,
+     "kept_before": 11,
+     "kept_after": 11,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-v2xr-wvrv-p969",
+     "candidates": 52,
+     "kept_before": 5,
+     "kept_after": 6,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-v4xv-795h-rv4h",
+     "candidates": 18,
+     "kept_before": 16,
+     "kept_after": 16,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-v5mq-3xhg-98m9",
+     "candidates": 23,
+     "kept_before": 4,
+     "kept_after": 6,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-v856-2rf8-9f28",
+     "candidates": 14,
+     "kept_before": 7,
+     "kept_after": 9,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-v8mc-9377-rwjj",
+     "candidates": 20,
+     "kept_before": 5,
+     "kept_after": 8,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-v936-j8gp-9q3p",
+     "candidates": 25,
+     "kept_before": 11,
+     "kept_after": 12,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-v9m3-wfh8-5646",
+     "candidates": 39,
+     "kept_before": 5,
+     "kept_after": 6,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-vf5m-xrhm-v999",
+     "candidates": 12,
+     "kept_before": 4,
+     "kept_after": 5,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-vfgx-5q85-58q3",
+     "candidates": 17,
+     "kept_before": 6,
+     "kept_after": 12,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-vg46-2rrj-3647",
+     "candidates": 33,
+     "kept_before": 6,
+     "kept_after": 10,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-vg6p-v9vm-6fgj",
+     "candidates": 27,
+     "kept_before": 9,
+     "kept_after": 10,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-vhr6-pvjm-9qwf",
+     "candidates": 15,
+     "kept_before": 7,
+     "kept_after": 10,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-vj45-x3pj-f4w4",
+     "candidates": 17,
+     "kept_before": 13,
+     "kept_after": 14,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-vj8h-fx38-h3vc",
+     "candidates": 14,
+     "kept_before": 8,
+     "kept_after": 8,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-vp2x-qp44-57v7",
+     "candidates": 7,
+     "kept_before": 6,
+     "kept_after": 6,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-vp47-9734-prjw",
+     "candidates": 7,
+     "kept_before": 6,
+     "kept_after": 6,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-vpp8-g58w-m8mp",
+     "candidates": 10,
+     "kept_before": 9,
+     "kept_after": 9,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-vqg6-3fw6-j9jg",
+     "candidates": 18,
+     "kept_before": 8,
+     "kept_after": 9,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-vqrg-773h-4wxc",
+     "candidates": 72,
+     "kept_before": 5,
+     "kept_after": 7,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-vrcr-9hj9-jcg6",
+     "candidates": 16,
+     "kept_before": 15,
+     "kept_after": 15,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-vx5f-957p-qpvm",
+     "candidates": 5,
+     "kept_before": 2,
+     "kept_after": 2,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-vx7x-vcc2-c44g",
+     "candidates": 43,
+     "kept_before": 5,
+     "kept_after": 7,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-vxcv-4xvf-pc22",
+     "candidates": 11,
+     "kept_before": 8,
+     "kept_after": 9,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-w3fx-mc44-mf6j",
+     "candidates": 36,
+     "kept_before": 3,
+     "kept_after": 1,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-w3h3-4rj7-4ph4",
+     "candidates": 36,
+     "kept_before": 5,
+     "kept_after": 5,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-w3v8-gmh9-3wv7",
+     "candidates": 24,
+     "kept_before": 5,
+     "kept_after": 9,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-w4fh-qvv9-3v23",
+     "candidates": 20,
+     "kept_before": 12,
+     "kept_after": 15,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-w76h-q7c6-jpjp",
+     "candidates": 45,
+     "kept_before": 5,
+     "kept_after": 5,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-w794-rj3p-xv45",
+     "candidates": 44,
+     "kept_before": 4,
+     "kept_after": 4,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-w9h2-px87-74vx",
+     "candidates": 17,
+     "kept_before": 8,
+     "kept_after": 12,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-wcj4-jw5j-44wh",
+     "candidates": 15,
+     "kept_before": 9,
+     "kept_after": 12,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-wfhq-q4j2-c37m",
+     "candidates": 104,
+     "kept_before": 1,
+     "kept_after": 1,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-whvh-wf3x-g77j",
+     "candidates": 27,
+     "kept_before": 23,
+     "kept_after": 23,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-wj6g-v78p-6fx3",
+     "candidates": 27,
+     "kept_before": 5,
+     "kept_after": 5,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-wjmf-p669-5m5p",
+     "candidates": 6,
+     "kept_before": 5,
+     "kept_after": 5,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-wjw6-2cqr-j4qr",
+     "candidates": 11,
+     "kept_before": 6,
+     "kept_after": 7,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-wjw6-95h5-4jpx",
+     "candidates": 50,
+     "kept_before": 15,
+     "kept_after": 16,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-wm69-2pc3-rmmf",
+     "candidates": 250,
+     "kept_before": 5,
+     "kept_after": 4,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-wmg4-8cp2-hpg9",
+     "candidates": 21,
+     "kept_before": 11,
+     "kept_after": 11,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-wmj6-g64g-j7q5",
+     "candidates": 24,
+     "kept_before": 5,
+     "kept_after": 5,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-wpjr-j57x-wxfw",
+     "candidates": 24,
+     "kept_before": 15,
+     "kept_after": 13,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-wpxj-44w3-2j6x",
+     "candidates": 16,
+     "kept_before": 12,
+     "kept_after": 12,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-wqq5-c89p-3wc3",
+     "candidates": 14,
+     "kept_before": 9,
+     "kept_after": 9,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-wqw6-wpr3-45rh",
+     "candidates": 25,
+     "kept_before": 6,
+     "kept_after": 5,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-wv94-5qcp-6m36",
+     "candidates": 27,
+     "kept_before": 10,
+     "kept_after": 11,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-wvcv-832q-fjg7",
+     "candidates": 42,
+     "kept_before": 4,
+     "kept_after": 4,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-wvqv-fj8w-qmhm",
+     "candidates": 28,
+     "kept_before": 11,
+     "kept_after": 10,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-wwv5-g3v4-889x",
+     "candidates": 18,
+     "kept_before": 15,
+     "kept_after": 16,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-wwv8-cqpr-vx3m",
+     "candidates": 18,
+     "kept_before": 13,
+     "kept_after": 13,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-wwwh-47wp-m522",
+     "candidates": 23,
+     "kept_before": 6,
+     "kept_after": 6,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-x44h-65qv-cw74",
+     "candidates": 27,
+     "kept_before": 4,
+     "kept_after": 4,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-x4rv-c3wx-4cr8",
+     "candidates": 31,
+     "kept_before": 4,
+     "kept_after": 3,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-x5g3-w747-2h8q",
+     "candidates": 21,
+     "kept_before": 6,
+     "kept_after": 6,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-x8x2-wc2h-wc48",
+     "candidates": 15,
+     "kept_before": 14,
+     "kept_after": 14,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-x9vc-9ffq-p3gj",
+     "candidates": 13,
+     "kept_before": 1,
+     "kept_after": 1,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-xcw4-53cc-hv32",
+     "candidates": 8,
+     "kept_before": 5,
+     "kept_after": 5,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-xjv7-6w92-42r7",
+     "candidates": 15,
+     "kept_before": 6,
+     "kept_after": 9,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-xp97-6w7r-4cjc",
+     "candidates": 22,
+     "kept_before": 18,
+     "kept_after": 18,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-xpf3-p7gm-7756",
+     "candidates": 14,
+     "kept_before": 6,
+     "kept_after": 6,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-xpmj-wjcp-6pww",
+     "candidates": 9,
+     "kept_before": 8,
+     "kept_after": 8,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-xqxw-r767-67m7",
+     "candidates": 16,
+     "kept_before": 6,
+     "kept_after": 5,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-xrwr-fcw6-fmq8",
+     "candidates": 61,
+     "kept_before": 5,
+     "kept_after": 8,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-xv6x-43gq-4hfj",
+     "candidates": 30,
+     "kept_before": 5,
+     "kept_after": 5,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-xv8x-pr4h-73jv",
+     "candidates": 212,
+     "kept_before": 5,
+     "kept_after": 5,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-xw6w-gcfp-cf8m",
+     "candidates": 6,
+     "kept_before": 4,
+     "kept_after": 4,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GHSA-xxgv-vgvj-qvxh",
+     "candidates": 5,
+     "kept_before": 1,
+     "kept_after": 1,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "PYSEC-2026-135",
+     "candidates": 42,
+     "kept_before": 15,
+     "kept_after": 21,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "PYSEC-2026-3713",
+     "candidates": 14,
+     "kept_before": 10,
+     "kept_after": 12,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "PYSEC-2026-4003",
+     "candidates": 11,
+     "kept_before": 5,
+     "kept_after": 9,
+     "truncated_before": true,
+     "truncated_after": true
+    }
+   ]
+  },
+  {
+   "benchmark": "dunlap-v1",
+   "considered": 280,
+   "skipped": {},
+   "changed": [
+    {
+     "id": "GO-2020-0027",
+     "candidates": 9,
+     "kept_before": 5,
+     "kept_after": 5,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GO-2021-0052",
+     "candidates": 13,
+     "kept_before": 7,
+     "kept_after": 6,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GO-2021-0095",
+     "candidates": 30,
+     "kept_before": 2,
+     "kept_after": 9,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GO-2021-0105",
+     "candidates": 66,
+     "kept_before": 5,
+     "kept_after": 7,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GO-2021-0110",
+     "candidates": 316,
+     "kept_before": 7,
+     "kept_after": 7,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GO-2021-0356",
+     "candidates": 30,
+     "kept_before": 6,
+     "kept_after": 7,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GO-2022-0190",
+     "candidates": 6,
+     "kept_before": 5,
+     "kept_after": 5,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GO-2022-0391",
+     "candidates": 45,
+     "kept_before": 6,
+     "kept_after": 6,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GO-2022-0646",
+     "candidates": 168,
+     "kept_before": 6,
+     "kept_after": 6,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GO-2022-0945",
+     "candidates": 14,
+     "kept_before": 9,
+     "kept_after": 12,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GO-2022-0978",
+     "candidates": 18,
+     "kept_before": 13,
+     "kept_after": 13,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GO-2022-1002",
+     "candidates": 14,
+     "kept_before": 6,
+     "kept_after": 6,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GO-2022-1040",
+     "candidates": 19,
+     "kept_before": 13,
+     "kept_after": 12,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GO-2022-1052",
+     "candidates": 16,
+     "kept_before": 7,
+     "kept_after": 12,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GO-2022-1117",
+     "candidates": 302,
+     "kept_before": 5,
+     "kept_after": 14,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GO-2022-1129",
+     "candidates": 24,
+     "kept_before": 4,
+     "kept_after": 4,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GO-2022-1148",
+     "candidates": 44,
+     "kept_before": 3,
+     "kept_after": 5,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GO-2023-1578",
+     "candidates": 16,
+     "kept_before": 11,
+     "kept_after": 15,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GO-2023-1872",
+     "candidates": 13,
+     "kept_before": 9,
+     "kept_after": 11,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GO-2023-2098",
+     "candidates": 13,
+     "kept_before": 10,
+     "kept_after": 12,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GO-2023-2115",
+     "candidates": 33,
+     "kept_before": 5,
+     "kept_after": 7,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GO-2023-2116",
+     "candidates": 33,
+     "kept_before": 5,
+     "kept_after": 5,
+     "truncated_before": true,
+     "truncated_after": true
+    },
+    {
+     "id": "GO-2023-2137",
+     "candidates": 36,
+     "kept_before": 11,
+     "kept_after": 10,
+     "truncated_before": true,
+     "truncated_after": true
+    }
+   ]
+  }
+ ]
+}

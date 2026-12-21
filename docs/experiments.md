@@ -827,6 +827,8 @@ Corrected on 2026-12-21, after the declaration and before any model run: the PyP
 
 **Method.** One top-up run on Kaggle answers every prompt the order changes, on Dunlap and on the PyPI backfill. The model, prompt text, budget and validation stay as they are. Everything else replays from the cache.
 
+[The plan](../configs/experiments/llm-existing-first-topup.json), added on 2026-12-21 before the run, lists the prompts that change: 468 of 3,559 on PyPI and 23 of 280 on Dunlap (5 dev, 18 test). So part 1 below can decide. `existing-first-report` computes it, and its rule is fixed by tests written before the run.
+
 **It passes only if all three hold:**
 
 1. **Dunlap test split, once** (220 reports, Kaggle Qwen, new order against `configs/llm.toml`). The model finds at least as many true functions, misses no more reports, and F1 is higher. The paired 95% interval is reported but decides nothing, because at most 25 test reports are cut. If fewer than 10 test prompts change, this part is inconclusive and the other two decide.

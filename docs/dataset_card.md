@@ -7,7 +7,7 @@ patchsight db update   # follows the release pointer, verifies SHA-256 and schem
 patchsight db info
 ```
 
-Figures on this card describe release **`db-2026.11.17.1`** unless stated otherwise. Each release's notes give its own counts.
+Figures on this card describe release **`db-2026.12.21`** unless stated otherwise. Each release's notes give its own counts.
 
 ## Sources
 
@@ -17,24 +17,28 @@ Figures on this card describe release **`db-2026.11.17.1`** unless stated otherw
 | GitHub REST API | fix commits, their diffs and file contents | each repository's own licence; no code is kept |
 | PyPI JSON API | each package's declared source repository | public metadata |
 
-The dump is pinned by SHA-256 in every release (`snapshot_sha256` in `patchsight db info`). For `db-2026.11.17.1` it is `6b73630d52e79c45ddc993de802dd5cda2f9042cec006b81f987b81a0345f32a`, downloaded on 2026-11-17. The nightly pipeline takes a fresh snapshot each night.
+The dump is pinned by SHA-256 in every release (`snapshot_sha256` in `patchsight db info`). For `db-2026.12.21` it is `628f3872c1c31f33b80be531cdeb3ebf0f93a3ec853b186b06d5d14115219ae1`, downloaded on 2026-12-21. The nightly pipeline takes a fresh snapshot each night.
 
 ## Filters and counts
 
 - **Kept:** advisories in the PyPI ecosystem. **Dropped:** malicious-package reports and withdrawn records. On the 2026-11-14 snapshot that left 7,105 PyPI vulnerabilities, after excluding 12,021 malicious-package reports and 640 withdrawn records ([week 1 report](reports/week1-data-gate.md)).
-- **Aliases** (GHSA, PYSEC, CVE and others) are grouped, so one vulnerability is one entry however many IDs it has. The release holds 10,620 identifiers.
-- **Vulnerabilities with a fix candidate on GitHub:** 4,820, every one recorded in the `builds` ledger with its outcome:
+- **Aliases** (GHSA, PYSEC, CVE and others) are grouped, so one vulnerability is one entry however many IDs it has. The release holds 22,817 identifiers for 7,299 vulnerabilities.
+- **Every vulnerability is recorded** in the `builds` ledger with its outcome. 4,992 of them have a fix candidate on GitHub:
 
 | Outcome | Vulnerabilities | Meaning |
 |---|---|---|
-| `built` | 3,525 | a record exists |
-| `no_python_fix` | 1,084 | the fix changes no Python definition after the path filter |
-| `module_level_only` | 121 | the fix changes only module-level code, such as registration calls |
-| `no_resolvable_commit` | 64 | the referenced commit or pull request could not be resolved |
-| `too_broad` | 15 | the fix changes more than 500 definitions |
-| `error` | 11 | fetching or parsing failed |
+| `built` | 3,735 | a record exists |
+| `module_level_references` | 71 | a record exists: the fix changes only module-level code, and the record lists the definitions that code names |
+| `no_github_fix` | 2,307 | no advisory links a fix commit on GitHub |
+| `no_python_fix` | 969 | the fix changes no Python definition after the path filter |
+| `no_resolvable_commit` | 94 | GitHub shows none of the linked commits or pull requests |
+| `module_level_only` | 53 | the fix changes only module-level code that names no definition |
+| `other_repository` | 51 | the linked fix is in another repository, and changes no code the package ships |
+| `too_broad` | 19 | the fix changes more than 500 definitions |
 
-The 3,525 built vulnerabilities give 3,685 records (one per vulnerability and package) across 991 packages, with 33,675 symbols: 17,324 methods, 11,839 functions and 4,512 classes.
+A build that fails gets the status `error` and is tried again every night. This release has none.
+
+The 3,806 vulnerabilities with a record give 3,970 records (one per vulnerability and package) across 1,042 packages, with 36,663 symbols: 18,518 methods, 13,347 functions and 4,798 classes.
 
 ## How fix commits are found
 
@@ -43,8 +47,9 @@ A reference is a fix candidate when it is a commit or pull-request URL on GitHub
 ## Extraction
 
 - **Fallback records** list every changed definition. They need no model. When a fix changes only module-level code, such as registration calls or a module-level pattern list, its record lists the definitions those lines name or use (ledger status `module_level_references`).
-- **LLM records** add the model's picks among those definitions, each with a one-sentence rationale and the hunks it cites, plus public entry points that resolve to a definition. They come from Qwen3.8-27B (4-bit, `ggml-org/Qwen3.8-27B-GGUF@c1869413:Q4_K_M`) with prompt `extract-v1`, run on Kaggle in four shards. The method, its validation and its measured accuracy are in the [model card](model_card.md).
-- In `db-2026.11.21.1`, **3,605 records (3,447 vulnerabilities) carry model picks** from all four shards. The other 204 records (202 vulnerabilities) are fallback only: 25 whose extraction failed, named on the record; 32 whose advisory changed after the backfill's inputs were frozen; 74 new since then; and 71 built from module-level references, which leave the model nothing to judge. The nightly extracts new and changed vulnerabilities, and the first three groups from its backlog ([ADR 0013](adr/0013-llm-extraction-in-the-nightly.md)).
+- **LLM records** add the model's picks among those definitions, each with a one-sentence rationale and the hunks it cites, plus public entry points that resolve to a definition. They come from Qwen3.8-27B with prompt `extract-v1`: 3,615 records from its 4-bit build (`ggml-org/Qwen3.8-27B-GGUF@c1869413:Q4_K_M`), run on Kaggle, and 252 from the same model on Groq, which the nightly uses. The method, its validation and its measured accuracy are in the [model card](model_card.md).
+- **3,867 records hold a valid model answer.** In 3,562 of them the model picked at least one definition. In the other 305 it judged none of the changed definitions vulnerable.
+- **103 records are fallback only:** 71 built from module-level references, which leave the model nothing to judge, 29 waiting for the nightly, which extracts at most 25 a night, and 3 whose extraction failed, named on the record ([ADR 0013](adr/0013-llm-extraction-in-the-nightly.md)).
 
 ## Confidence tiers
 

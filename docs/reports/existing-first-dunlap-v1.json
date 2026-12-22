@@ -1,0 +1,84 @@
+{
+  "parts": [
+    {
+      "part": "dev",
+      "reports": 60,
+      "changed_prompts": 5,
+      "before": {
+        "reports": 60,
+        "true_positives": 76,
+        "false_positives": 31,
+        "false_negatives": 42,
+        "precision": 0.7102803738317757,
+        "recall": 0.6440677966101694,
+        "f1": 0.6755555555555555,
+        "miss_rate": 0.21666666666666667,
+        "exact_match": 0.4666666666666667,
+        "precision_ci95": null,
+        "recall_ci95": null,
+        "f1_ci95": null
+      },
+      "after": {
+        "reports": 60,
+        "true_positives": 78,
+        "false_positives": 26,
+        "false_negatives": 40,
+        "precision": 0.75,
+        "recall": 0.6610169491525424,
+        "f1": 0.7027027027027027,
+        "miss_rate": 0.18333333333333332,
+        "exact_match": 0.48333333333333334,
+        "precision_ci95": null,
+        "recall_ci95": null,
+        "f1_ci95": null
+      },
+      "f1_difference": 0.027147147147147277,
+      "f1_difference_ci95": {
+        "low": 0.0031548971001643055,
+        "high": 0.05954628901358289
+      }
+    },
+    {
+      "part": "test",
+      "reports": 220,
+      "changed_prompts": 18,
+      "before": {
+        "reports": 220,
+        "true_positives": 291,
+        "false_positives": 102,
+        "false_negatives": 179,
+        "precision": 0.7404580152671756,
+        "recall": 0.6191489361702127,
+        "f1": 0.6743916570104287,
+        "miss_rate": 0.15454545454545454,
+        "exact_match": 0.5590909090909091,
+        "precision_ci95": null,
+        "recall_ci95": null,
+        "f1_ci95": null
+      },
+      "after": {
+        "reports": 220,
+        "true_positives": 302,
+        "false_positives": 105,
+        "false_negatives": 168,
+        "precision": 0.742014742014742,
+        "recall": 0.6425531914893617,
+        "f1": 0.6887115165336374,
+        "miss_rate": 0.15,
+        "exact_match": 0.5636363636363636,
+        "precision_ci95": null,
+        "recall_ci95": null,
+        "f1_ci95": null
+      },
+      "f1_difference": 0.014319859523208689,
+      "f1_difference_ci95": {
+        "low": -0.007855804923884699,
+        "high": 0.04982702360074208
+      }
+    }
+  ],
+  "verdict": {
+    "outcome": "pass",
+    "reason": "F1 0.674 to 0.689, true functions 291 to 302, no more reports missed"
+  }
+}

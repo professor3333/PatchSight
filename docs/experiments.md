@@ -35,7 +35,7 @@ Every controlled experiment on the extraction system, including the ones that lo
 | E17 | Stored callers and a reference that only names a type | counted; a type hint ignored; a hint or type test ignored for a method match, with or without the method's name used elsewhere; a hint or type test ignored | Panel alerts CALLED through callers 251, 249, 244, 245 and 243; the 8 lost are classes named in hints and `isinstance` tests, 7 of them on the name alone; fixtures: 1 noise CALLED to UNKNOWN | Decided: a hint or type test is ignored ([ADR 0017](adr/0017-stored-callers-mark-an-alert-called.md#amendment-2026-11-29-a-reference-that-only-names-a-type)) |
 | E18 | Entry points that exist before the fix (rule 5) | every definition on either side of the fix; only those before it; those before it plus methods the fix adds to an existing class | PyPI backfill, 1,989 outcomes with entry points: 36 change and 44 names go, or 26 and 30; the 14 the last variant keeps are methods added to existing classes, mostly overrides (GitPython `Git.ls_remote`, urllib3 `HTTPConnection.putrequest`); dev safety view unchanged (0 of 27 high-confidence misses) | Affected-release variant chosen after review (18 better, 1 same, 1 worse); promoted 2026-12-13 ([#193](https://github.com/professor3333/PatchSight/issues/193)) |
 | E19 | Picks of definitions the fix adds (rule 5), declared before measuring | kept (as now); dropped after validation | Dev, Qwen: F1 0.676 to 0.710. Test, run once: F1 0.681 to 0.699, but 1 true symbol lost (`GO-2021-0226`'s `response.writeCGIHeader`, a function the fix adds that GoVulnDB labels) | **Failed**; the picks are kept |
-| E20 | Candidate order at the prompt budget: definitions that existed before the fix first | BM25 (as now); existing definitions first, BM25 within each group | Declared 2026-12-21, before measuring | Waits for its model run |
+| E20 | Candidate order at the prompt budget: definitions that existed before the fix first, declared before measuring | BM25 (as now); existing definitions first, BM25 within each group | Test, run once: F1 0.674 to 0.689, true functions 291 to 302, miss rate 15.5% to 15.0%. Dev: F1 0.676 to 0.703 | Criterion 1 of 3 passed; the PyPI review and the scan checks wait for 10 prompts the top-up run did not reach |
 
 ## E1: 4-bit self-hosted against hosted serving
 
@@ -838,3 +838,11 @@ Corrected on 2026-12-21, after the declaration and before any model run: the PyP
 **Otherwise it fails,** and BM25 stays. Dev is reported and decides nothing, because the order was designed on it.
 
 **What passing changes.** The order becomes the default in `configs/llm.toml` through shadow-then-promote, and the published benchmark numbers are reported again. Until then it is an option that is off.
+
+### Result
+
+**The top-up run** (Kaggle, code `b8e418b`, one session on 2026-12-22) answered all 23 Dunlap prompts and 456 of the 468 PyPI prompts: 502 calls in 10.5 hours, about 75 seconds each, 454 answers ok and 2 repaired. The session's time budget ran out before the last 12 PyPI prompts. An earlier top-up run had already answered 2 of them, so 10 remain. Replayed here from the cache, all 456 PyPI answers give the same outcomes as Kaggle's own output.
+
+**Criterion 1, the Dunlap test split, scored once on 2026-12-22: passed** ([report](reports/existing-first-dunlap-v1.md)). 18 test prompts change. The model finds 302 true functions instead of 291, misses 33 reports instead of 34 (15.5% to 15.0%), and F1 rises from 0.674 to 0.689 (+0.014; 95% CI −0.008 to +0.050, which decides nothing). Dev, which also decides nothing: F1 0.676 to 0.703. All 280 reports: F1 0.675 to 0.692 ([shipped order](reports/extraction-dunlap-all-extract-v1-qwen3.8-27b-q4km-cap-retry.md), [new order](reports/extraction-dunlap-all-extract-v1-qwen3.8-27b-q4km-existing-first.md)). The test split has now been read for this question.
+
+**Criteria 2 and 3** need a shadow database of the PyPI backfill, so they wait for the 10 remaining answers.

@@ -57,3 +57,25 @@ def test_every_write_permission_says_why(path: Path) -> None:
     for line in path.read_text(encoding="utf-8").splitlines():
         if match := WRITE.match(line):
             assert "#" in match["rest"], f"no reason given: {line.strip()}"
+
+
+def test_the_scorecard_workflow_keeps_the_publishing_rules() -> None:
+    # The Scorecard API refuses results from a workflow that breaks these, which would stop
+    # the badge from updating; see .github/workflows/scorecard.yml.
+    path = ROOT / ".github" / "workflows" / "scorecard.yml"
+    document = _document(path)
+    assert not {"env", "defaults"} & document.keys()
+    assert document["permissions"] == {}
+    (job,) = document["jobs"].values()
+    assert not {"env", "defaults", "container", "services"} & job.keys()
+    assert job["runs-on"] == "ubuntu-latest"
+    approved = {
+        "actions/checkout",
+        "actions/upload-artifact",
+        "github/codeql-action/upload-sarif",
+        "ossf/scorecard-action",
+        "step-security/harden-runner",
+    }
+    assert all("run" not in step for step in job["steps"])
+    assert {step["uses"].split("@")[0] for step in job["steps"]} <= approved
+    assert job["permissions"] == {"security-events": "write", "id-token": "write"}

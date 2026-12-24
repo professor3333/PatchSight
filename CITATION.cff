@@ -1,0 +1,57 @@
+cff-version: 1.2.0
+message: >-
+  If you use PatchSight, its symbol database or its benchmark results, please
+  cite it as below. Results quoted from the benchmark should also cite the
+  benchmark's authors (see references).
+type: software
+title: "PatchSight: symbol-level vulnerability triage for Python dependencies"
+abstract: >-
+  PatchSight maps each PyPI security advisory to the functions and classes that
+  carry the bug. An open-weight LLM reads the fix commit offline, and
+  deterministic checks validate every answer. The CLI and GitHub Action then
+  label each dependency alert in a repository as called, imported but not
+  called, not imported or unknown, with file-and-line evidence, using static
+  analysis only and no model at scan time.
+authors:
+  - alias: Niroj33
+version: 0.13.0
+date-released: "2026-12-21"
+license: Apache-2.0
+repository-code: "https://github.com/professor3333/PatchSight"
+url: "https://professor3333.github.io/PatchSight/"
+keywords:
+  - software composition analysis
+  - vulnerability reachability
+  - static analysis
+  - supply-chain security
+  - large language models
+  - PyPI
+  - OSV
+references:
+  - type: conference-paper
+    title: Pairing Security Advisories with Vulnerable Functions Using Open-Source LLMs
+    authors:
+      - family-names: Dunlap
+        given-names: Trevor
+      - family-names: Meyers
+        given-names: John Speed
+      - family-names: Reaves
+        given-names: Bradley
+      - family-names: Enck
+        given-names: William
+    collection-title: Lecture Notes in Computer Science
+    conference:
+      name: DIMVA 2024
+    publisher:
+      name: Springer Nature Switzerland
+    year: 2024
+    start: 350
+    end: 369
+    doi: 10.1007/978-3-031-64171-8_18
+  - type: data
+    title: PatchSight symbol database
+    authors:
+      - alias: Niroj33
+    license: CC-BY-4.0
+    url: "https://huggingface.co/datasets/professor3333/patchsight"
+    repository: "https://github.com/professor3333/PatchSight/releases"

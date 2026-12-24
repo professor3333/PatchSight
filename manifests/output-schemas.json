@@ -1,5 +1,5 @@
 {
-  "what": "Published JSON schemas the scanner's machine-readable output is checked against in CI. Not vendored: scripts/fetch_schemas.py downloads each into .cache/schemas/ and checks its SHA-256.",
+  "what": "Published JSON schemas that machine-readable files are checked against in CI: the scanner's output and the repository's citation file. Not vendored: scripts/fetch_schemas.py downloads each into .cache/schemas/ and checks its SHA-256.",
   "schemas": [
     {
       "name": "sarif-2.1.0",
@@ -16,6 +16,14 @@
       "sha256": "9373597734ed1d3ea5161a8b46d3866c4a8cfe76fd632fdd16aef01fb34b3238",
       "pinned": "2026-12-06",
       "source": "openvex/spec at commit 93139bd (CC0-1.0); its $id is openvex_json_schema_0.2.0.json: the schema `patchsight vex` targets"
+    },
+    {
+      "name": "citation-file-format-1.2.0",
+      "file": "citation-file-format-1.2.0.json",
+      "url": "https://raw.githubusercontent.com/citation-file-format/citation-file-format/396f738fb025b1d8acdb02a56ffc923f95dc8999/schema.json",
+      "sha256": "0b8d22140da702d766df318dcff3a91af2f39521298dcf36d76315fd99cc169b",
+      "pinned": "2026-12-24",
+      "source": "citation-file-format at tag 1.2.0 (commit 396f738, CC-BY-4.0); its $id is the 1.2.0 schema: the format CITATION.cff uses"
     }
   ]
 }

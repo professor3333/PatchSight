@@ -3,20 +3,17 @@
 
 The schemas are pinned in manifests/output-schemas.json and fetched, not committed:
 ``uv run python -I scripts/fetch_schemas.py``. Without them these tests skip, except where
-PATCHSIGHT_REQUIRE_SCHEMAS is set, as in CI, where a missing schema fails the run.
+PATCHSIGHT_REQUIRE_SCHEMAS is set, as in CI, where a missing schema fails the run
+(``pinned_schema`` in conftest.py).
 """
 
-import hashlib
 import json
-import os
 from datetime import UTC, date, datetime, timedelta
-from pathlib import Path
 from typing import Any
 
 import pytest
 from hypothesis import given
 from hypothesis import strategies as st
-from jsonschema.validators import validator_for
 
 from patchsight import vex
 from patchsight.scan.ast_scanner import Location
@@ -24,38 +21,17 @@ from patchsight.scan.lockfiles import Dependency
 from patchsight.scan.sarif import render_sarif
 from patchsight.scan.verdicts import Alert
 
-ROOT = Path(__file__).resolve().parent.parent
-PINS = {
-    pin["name"]: pin
-    for pin in json.loads((ROOT / "manifests" / "output-schemas.json").read_text())["schemas"]
-}
 NOW = datetime(2026, 12, 6, 12, 0, tzinfo=UTC)
 
 
-def _validator(name: str) -> Any:
-    pin = PINS[name]
-    path = ROOT / ".cache" / "schemas" / pin["file"]
-    if not path.exists():
-        message = f"{name} schema not fetched: run uv run python -I scripts/fetch_schemas.py"
-        if os.environ.get("PATCHSIGHT_REQUIRE_SCHEMAS"):
-            pytest.fail(message)
-        pytest.skip(message)
-    data = path.read_bytes()
-    assert hashlib.sha256(data).hexdigest() == pin["sha256"], f"{path} is not the pinned file"
-    schema = json.loads(data)
-    cls = validator_for(schema)
-    cls.check_schema(schema)
-    return cls(schema, format_checker=cls.FORMAT_CHECKER)
+@pytest.fixture(scope="module")
+def sarif_schema(pinned_schema: Any) -> Any:
+    return pinned_schema("sarif-2.1.0")
 
 
 @pytest.fixture(scope="module")
-def sarif_schema() -> Any:
-    return _validator("sarif-2.1.0")
-
-
-@pytest.fixture(scope="module")
-def openvex_schema() -> Any:
-    return _validator("openvex-0.2.0")
+def openvex_schema(pinned_schema: Any) -> Any:
+    return pinned_schema("openvex-0.2.0")
 
 
 def _assert_valid(validator: Any, document: object) -> None:

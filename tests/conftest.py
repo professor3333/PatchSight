@@ -1,11 +1,16 @@
 """Shared test factories. All OSV records here are synthetic, not copied advisory text."""
 
 import copy
+import hashlib
+import json
+import os
 from collections.abc import Callable
+from pathlib import Path
 from typing import Any
 
 import pytest
 from hypothesis import settings
+from jsonschema.validators import validator_for
 
 from patchsight.pipeline.ingest.osv import Advisory, normalise
 
@@ -14,6 +19,8 @@ from patchsight.pipeline.ingest.osv import Advisory, normalise
 # (test_normalise_never_raises did, once, beside a four-process job).
 settings.register_profile("patchsight", deadline=None)
 settings.load_profile("patchsight")
+
+ROOT = Path(__file__).resolve().parent.parent
 
 SHA_A = "a" * 40
 SHA_B = "b" * 40
@@ -61,3 +68,30 @@ def make_advisory(make_record: RecordFactory) -> AdvisoryFactory:
         return result
 
     return factory
+
+
+def _pinned_validator(name: str) -> Any:
+    """A validator for one schema pinned in manifests/output-schemas.json, from .cache/schemas/.
+
+    Skips the test when the schema has not been fetched, unless PATCHSIGHT_REQUIRE_SCHEMAS is
+    set (CI), where it fails instead.
+    """
+    pins = json.loads((ROOT / "manifests" / "output-schemas.json").read_text())["schemas"]
+    pin = {p["name"]: p for p in pins}[name]
+    path = ROOT / ".cache" / "schemas" / pin["file"]
+    if not path.exists():
+        message = f"{name} schema not fetched: run uv run python -I scripts/fetch_schemas.py"
+        if os.environ.get("PATCHSIGHT_REQUIRE_SCHEMAS"):
+            pytest.fail(message)
+        pytest.skip(message)
+    data = path.read_bytes()
+    assert hashlib.sha256(data).hexdigest() == pin["sha256"], f"{path} is not the pinned file"
+    schema = json.loads(data)
+    cls = validator_for(schema)
+    cls.check_schema(schema)
+    return cls(schema, format_checker=cls.FORMAT_CHECKER)
+
+
+@pytest.fixture(scope="session")
+def pinned_schema() -> Callable[[str], Any]:
+    return _pinned_validator

@@ -1,5 +1,6 @@
-"""The README's headline chart is drawn from the committed reports and is never stale."""
+"""The headline chart comes from the committed reports; neither it nor its alt text goes stale."""
 
+import re
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
@@ -50,7 +51,13 @@ def test_the_svg_is_well_formed_and_describes_every_value(theme: results_chart.T
     assert "href" not in svg  # and nothing to fetch
 
 
-def test_both_variants_are_in_the_readme() -> None:
-    readme = (ROOT / "README.md").read_text("utf-8")
+@pytest.mark.parametrize("page", ["README.md", "docs/evaluation.md"])
+def test_both_variants_and_every_value_are_on_the_page(page: str) -> None:
+    text = (ROOT / page).read_text("utf-8")
     for theme in results_chart.THEMES:
-        assert str(results_chart.path(theme)) in readme
+        image = ROOT / results_chart.path(theme)
+        assert image.relative_to((ROOT / page).parent).as_posix() in text
+    alt = re.search(r'<img src="[^"]*results-light\.svg"[^>]* alt="([^"]+)"', text)
+    assert alt is not None
+    for b in results_chart.bars(ROOT):  # the alt text never goes stale either
+        assert f"{b.name} {b.f1:.3f}".lower() in alt.group(1).lower(), b.name

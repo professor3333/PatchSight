@@ -11,6 +11,13 @@ Four things are measured separately, as the proposal asks (§10):
 
 Every evaluation set is pinned by SHA-256 in [`manifests/eval-sets.json`](../manifests/eval-sets.json), and CI fails if one changes without a deliberate re-pin ([ADR 0014](adr/0014-evaluation-sets-pinned-in-git.md)). Nothing is tuned on a test split.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/results-dark.svg">
+  <img src="assets/results-light.svg" width="100%" alt="Bar chart of F1 on the Dunlap Go benchmark: PatchSight 0.680 (95% interval 0.62 to 0.74), Mixtral 8x7B 0.660 as published, ChangedFuncs 0.360 (0.25 to 0.55), keyword match 0.152 (0.11 to 0.20). The extraction table below gives precision, recall and F1 on every split.">
+</picture>
+
+The headline: F1 on all 280 Dunlap reports, with 95% intervals where the report has one (the paper gave none). It is redrawn from the committed reports by `python -m patchsight.pipeline results-chart`.
+
 ## Targets and results
 
 <!-- scorecard:start -->

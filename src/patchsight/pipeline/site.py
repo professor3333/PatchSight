@@ -1,7 +1,8 @@
 """The explorer: a static site for browsing one symbol database release.
 
-``site-build --db <sqlite>`` copies the page in ``site/`` (HTML, one script, one style sheet)
-to an output directory and writes the release beside it as JSON:
+``site-build --db <sqlite>`` copies the page in ``site/`` (HTML, one script, one style sheet),
+the logo and the link-preview image to an output directory, and writes the release beside it
+as JSON:
 
 * ``data/meta.json``: the release and its counts, with what the home page draws: how many
   vulnerabilities each severity has, and the packages with the most vulnerabilities.
@@ -36,6 +37,7 @@ from patchsight.scan.verdicts import no_data_reason
 
 PAGE = Path("site")
 LOGO = Path("docs/assets/patchsight-logo.svg")
+PREVIEW = Path("docs/assets/social-preview.png")  # the link preview (og:image)
 CALLERS_SHOWN = 50  # per record; the count is always given
 TOP_PACKAGES = 10  # the home page's ranking
 
@@ -215,6 +217,7 @@ def build(root: Path, database: Path, out: Path) -> Mapping[str, int]:
     if out.exists():
         shutil.rmtree(out)
     shutil.copytree(root / PAGE, out, ignore=shutil.ignore_patterns("dist", ".*"))
-    shutil.copyfile(root / LOGO, out / "assets" / LOGO.name)
+    for asset in (LOGO, PREVIEW):
+        shutil.copyfile(root / asset, out / "assets" / asset.name)
     sizes = {path: _write_json(out / path, value) for path, value in files.items()}
     return sizes

@@ -23,7 +23,7 @@ from patchsight.db import (
     symbols_digest,
 )
 from patchsight.facts import AdvisoryFacts, Span
-from patchsight.pipeline import site
+from patchsight.pipeline import hf_dataset, site
 from patchsight.pipeline.__main__ import app
 from patchsight.scan.verdicts import no_data_reason
 
@@ -286,3 +286,16 @@ def test_the_script_inserts_no_data_as_html() -> None:
     for sink in ("innerHTML", "outerHTML", "insertAdjacentHTML", "document.write", "eval(",
                  "new Function", "javascript:"):  # fmt: skip
         assert sink not in script, sink
+
+
+def test_a_shared_link_shows_the_social_preview(database: Path, tmp_path: Path) -> None:
+    """Link previews need absolute URLs: the explorer's own address and the card it serves."""
+    page = (ROOT / site.PAGE / "index.html").read_text("utf-8")
+    tags = dict(re.findall(r'<meta (?:property|name)="([^"]+)" content="([^"]+)">', page))
+    assert tags["og:url"] == hf_dataset.EXPLORER
+    assert tags["og:image"] == f"{hf_dataset.EXPLORER}assets/{site.PREVIEW.name}"
+    assert (tags["og:image:width"], tags["og:image:height"]) == ("1280", "640")
+    assert tags["twitter:card"] == "summary_large_image"
+    out = tmp_path / "out"
+    site.build(ROOT, database, out)
+    assert (out / "assets" / site.PREVIEW.name).read_bytes() == (ROOT / site.PREVIEW).read_bytes()

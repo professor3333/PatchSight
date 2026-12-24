@@ -48,6 +48,9 @@ The full list is in [docs/proposal.md](docs/proposal.md); the ones changes most 
 - **Only measured numbers.** A change to a prompt, model, validator or ranker comes with
   evaluation numbers before and after (see [docs/experiments.md](docs/experiments.md)).
   Choices people will question get a short record in [docs/adr/](docs/adr/).
+- **Workflows pin every action to a full commit SHA**, with its release in a comment, and
+  start read-only; a job that needs to write says why on the permission's line.
+  `tests/test_workflows.py` checks the workflows and `action.yml`.
 
 ## Pull requests
 

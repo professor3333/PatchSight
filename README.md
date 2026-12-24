@@ -382,7 +382,7 @@ The offline pipeline is `python -m patchsight.pipeline <command>`.
 - [x] Every success target from the proposal, set against what was measured, with each miss explained ([evaluation page](docs/evaluation.md))
 - [x] The proposal's definition of done, checked item by item: 13 of 15 conditions met, 1 met with exceptions and 1 not met, because the injection suite finds attacks that work ([page](docs/definition-of-done.md))
 - [x] Tracing of every model run, and an operations dashboard: Kaggle sessions, quota against each daily cap, and what the database holds ([report](docs/reports/operations.md))
-- [x] **On PyPI:** [`pip install patchsight`](https://pypi.org/project/patchsight/), published from CI with Trusted Publishing and a required approval
+- [x] **On PyPI:** [`pip install patchsight`](https://pypi.org/project/patchsight/), published from CI with Trusted Publishing and a required approval, and every file has signed provenance ([how to check](SECURITY.md#verifying-what-you-download))
 - [x] **SARIF output and a GitHub Action, with a pull-request comment** (`professor3333/PatchSight@v0.13.0`), with a [smoke test](.github/workflows/action-smoke.yml) on every change
 - [x] Python gold set: 60 entries, frozen before labelling and scored once, as declared beforehand. The target is **missed** ([result](docs/evaluation.md#python-gold-set-f1)). It is not a human gold standard: a language model helped with the second round and decided the 35 disagreements ([how it was labelled](docs/labelling-guideline.md#how-python-gold-v1-was-labelled))
 - [ ] Fix-commit locator agent: built, bounded and evaluated ([ADR 0011](docs/adr/0011-fix-commit-locator-agent.md#result-2026-11-30)): 40.0% exact and 11.5% wrong against targets of 70% and 5%. A second evaluation on a fresh sample ([ADR 0020](docs/adr/0020-locator-agent-v2-declared.md#result-2026-12-01)) found 54.0% and was wrong on 9.0%, counting a commit that makes the linked fix's change. Both missed, so it builds no records
@@ -444,6 +444,7 @@ docs/                   proposal, ADRs, generated reports
 
 - **Wrong symbols for an advisory?** Open a [wrong symbol data](https://github.com/professor3333/PatchSight/issues/new?template=wrong_symbols.yml) report with the output of `patchsight explain`.
 - **Found a bug?** Use the [bug report](https://github.com/professor3333/PatchSight/issues/new?template=bug_report.yml) form. To contribute code, see [CONTRIBUTING.md](CONTRIBUTING.md). What changed in each release is in the [changelog](CHANGELOG.md).
+- **Checking a download?** Each PatchSight file on PyPI has Sigstore-signed provenance naming this repository's release workflow. The release and nightly workflows also sign the files they attach to GitHub releases, from the first releases after 24 December 2026. [SECURITY.md](SECURITY.md#verifying-what-you-download) gives the commands.
 - **Security problem?** Report it privately, as described in [SECURITY.md](SECURITY.md). The [threat model](docs/threat-model.md) lists the attacks PatchSight is built to withstand, and which ones aren't covered yet.
 - **Citing PatchSight?** [CITATION.cff](CITATION.cff) has the details, and GitHub's *Cite this repository* button turns it into APA or BibTeX. Results on the Go benchmark should also cite its authors, [Dunlap et al. (DIMVA 2024)](https://doi.org/10.1007/978-3-031-64171-8_18).
 

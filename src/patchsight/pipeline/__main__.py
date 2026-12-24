@@ -2067,6 +2067,15 @@ def results_chart_command(root: Root = Path()) -> None:
         typer.echo(f"wrote {written}")
 
 
+@app.command("social-card")
+def social_card_command(root: Root = Path()) -> None:
+    """Draw the repository's social preview (docs/assets/social-preview.svg) from the
+    committed reports; render the PNG with scripts/render_social_preview.py."""
+    from patchsight.eval import social_card
+
+    typer.echo(f"wrote {social_card.write(root)}")
+
+
 @app.command("site-build")
 def site_build_command(
     database: Annotated[Path, typer.Option("--db", help="The symbol database to show.")],

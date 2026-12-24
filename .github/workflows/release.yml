@@ -91,6 +91,8 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: write # create the GitHub Release for this tag
+      id-token: write # sign the files' build provenance with a short-lived Sigstore certificate
+      attestations: write # store that provenance with the repository, for gh attestation verify
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -102,11 +104,22 @@ jobs:
           name: notes
           path: notes/
 
+      - name: Sign the build provenance of the published files
+        # SLSA provenance naming this workflow, the tag's commit and the files' SHA-256. The same
+        # bytes are on PyPI, so it verifies a wheel downloaded from either place.
+        id: attest
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: dist/*
+
       - name: Create the GitHub Release with the built files
-        # The changelog section comes first; GitHub appends the list of pull requests.
+        # The changelog section comes first; GitHub appends the list of pull requests. The
+        # provenance bundle goes with the files, for verifying without GitHub's API.
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.ref_name }}
+          BUNDLE: ${{ steps.attest.outputs.bundle-path }}
         run: |
+          cp "$BUNDLE" "dist/patchsight-${TAG#v}.sigstore.json"
           gh release create "$TAG" dist/* --repo "$GITHUB_REPOSITORY" --verify-tag \
             --title "PatchSight CLI $TAG" --generate-notes --notes-file notes/notes.md

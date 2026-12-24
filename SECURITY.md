@@ -47,6 +47,30 @@ Include what you found, how to reproduce it, and which version you used
 issue form. By design, low-confidence data can raise an alert but never hide one, and every
 alert is always shown.
 
+## Verifying what you download
+
+- **The CLI on PyPI.** Every release since 0.1.0 was uploaded by
+  [`release.yml`](.github/workflows/release.yml) through Trusted Publishing, and PyPI keeps
+  a Sigstore-signed provenance statement for each file, naming this repository and that
+  workflow. To check a file:
+
+  ```bash
+  uvx pypi-attestations verify pypi --repository https://github.com/professor3333/PatchSight \
+    pypi:patchsight-0.13.0-py3-none-any.whl
+  ```
+
+- **The files on a CLI release on GitHub**, from the first release after 0.13.0, come with a
+  build provenance attestation: the workflow, the tagged commit and each file's SHA-256,
+  signed through Sigstore. The wheel and sdist are the same bytes as on PyPI, so this checks a
+  file from either place:
+
+  ```bash
+  gh attestation verify patchsight-<version>-py3-none-any.whl --repo professor3333/PatchSight
+  ```
+
+  The release's `.sigstore.json` file is the same attestation, for checking with `--bundle`
+  without GitHub's API.
+
 ## Design safeguards
 
 - The scan runs locally and sends only package names and versions to OSV. No user code leaves

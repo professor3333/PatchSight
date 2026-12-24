@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+
+- The files on each GitHub release come with signed build provenance: `gh attestation verify <file> --repo professor3333/PatchSight` checks that this repository's release workflow built them from the tagged commit ([how to verify](SECURITY.md#verifying-what-you-download)).
+
 ### Changed
 
 - The verdict step judges each distinct name once instead of once per alert, so projects with many alerts are scanned sooner. The panel's 3,815 alerts get the same verdicts as before.

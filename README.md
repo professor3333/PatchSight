@@ -390,6 +390,7 @@ The offline pipeline is `python -m patchsight.pipeline <command>`.
 ```bash
 uv sync --all-extras    # the offline pipeline needs the 'pipeline' extra
 make check              # ruff, mypy (strict) and the offline tests: no network, no keys
+make ci                 # everything the ci check runs, but the Docker build
 make reproduce          # rebuild the benchmark tables from committed files
 ```
 

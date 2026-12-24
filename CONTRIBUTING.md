@@ -19,6 +19,7 @@ Thanks for helping. Bug reports, wrong symbol data and pull requests are all wel
 ```bash
 uv sync --all-extras    # the offline pipeline needs the 'pipeline' extra
 make check              # ruff, mypy (strict) and the offline tests: no network, no keys
+make ci                 # everything the ci check runs, but the Docker build
 make reproduce          # rebuild the benchmark tables from committed files
 ```
 
@@ -27,7 +28,11 @@ Tests never call a model or a live API. Mark a test that needs the network or a 
 
 SARIF and OpenVEX output is checked against the published schemas, which are pinned in
 `manifests/output-schemas.json` but not committed. Those tests skip until you fetch the
-schemas once with `uv run python -I scripts/fetch_schemas.py`; CI always fetches them.
+schemas once with `uv run python -I scripts/fetch_schemas.py`; CI and `make ci` always fetch
+them, and fail rather than skip.
+
+`make figures` redraws the README's results chart, the social preview and the evaluation
+page's scorecard from the committed reports; tests fail when one of them is stale.
 
 ## Design rules a change must keep
 
@@ -47,7 +52,7 @@ The full list is in [docs/proposal.md](docs/proposal.md); the ones changes most 
 ## Pull requests
 
 - Keep one change per pull request, with tests.
-- `make check` must pass; the `ci` check is required before merging.
+- `make check` must pass, and `make ci` runs the rest of what the required `ci` check runs.
 - Describe what changed and how you verified it.
 
 ## Releases

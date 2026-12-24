@@ -17,7 +17,7 @@ your scan is a database lookup and static analysis, with no model and no server.
 [![Benchmark: reproducible](https://img.shields.io/badge/benchmark-reproducible-8957e5)](#results-at-a-glance)
 [![Symbol database](https://img.shields.io/github/v/release/professor3333/PatchSight?filter=db-*&label=symbol%20database&color=4338CA)](https://github.com/professor3333/PatchSight/releases)
 
-[Explorer](https://professor3333.github.io/PatchSight/) · [Quick start](#quick-start) · [Results](#results-at-a-glance) · [How it works](#how-it-works) · [Status](#project-status) · [Design](docs/proposal.md)
+[Explorer](https://professor3333.github.io/PatchSight/) · [Quick start](#quick-start) · [Results](#results-at-a-glance) · [How it works](#how-it-works) · [Status](#project-status) · [Docs](docs/README.md)
 
 </div>
 

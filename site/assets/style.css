@@ -118,7 +118,7 @@ p { margin: 0 0 12px; }
 .sev-moderate { background: var(--sev-moderate); }
 .sev-low { background: var(--sev-low); }
 .sev-none, .dot.rest, .bar .rest { background: var(--context); }
-.dot.record, .bar .record { background: var(--bar); }
+.dot.record, .bar .record, .bar .count { background: var(--bar); }
 
 /* Figures: thin bars, a 2px gap between parts, the end away from zero rounded. */
 .figure { margin: 12px 0 28px; max-width: 760px; }
@@ -128,11 +128,14 @@ p { margin: 0 0 12px; }
 .legend { list-style: none; padding: 0; margin: 0 0 8px; display: flex; flex-wrap: wrap; gap: 4px 20px; font-size: 0.92rem; }
 .legend b { font-weight: 600; font-variant-numeric: tabular-nums; }
 ol.ranking { list-style: none; padding: 0; margin: 8px 0 0; }
-ol.ranking a {
+ol.ranking a, ol.ranking .row {
   display: grid; grid-template-columns: 12em 1fr 13em; align-items: center; gap: 4px 14px;
   padding: 6px 0; color: var(--text); text-decoration: none; border-top: 1px solid var(--border);
 }
-ol.ranking li:first-child a { border-top: 0; }
+ol.ranking li:first-child a, ol.ranking li:first-child .row { border-top: 0; }
+/* A breakdown's labels are sentences: label and number on one line, the bar under them. */
+ol.breakdown .row { grid-template-columns: 1fr max-content; }
+ol.breakdown .track { grid-column: 1 / -1; grid-row: 2; }
 ol.ranking .name { color: var(--accent); font-family: var(--mono); font-size: 0.92rem; overflow-wrap: anywhere; }
 ol.ranking a:hover .name { text-decoration: underline; text-decoration-thickness: 2px; }
 ol.ranking .value { color: var(--muted); font-size: 0.9rem; font-variant-numeric: tabular-nums; }

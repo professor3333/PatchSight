@@ -210,6 +210,19 @@ function packageRanking(rows) {
     })));
 }
 
+// Counts as bars against the largest, each with its label and number in text.
+function breakdown(rows) {
+  const most = Math.max(...rows.map(([, n]) => n), 1);
+  return h("figure", { class: "figure" }, h("ol", { class: "ranking breakdown" }, rows.map(([label, n]) => {
+    const bar = h("span", { class: "bar" }, h("span", { class: "count" }));
+    bar.style.width = `${(100 * n) / most}%`;
+    return h("li", {}, h("div", { class: "row" },
+      h("span", { class: "label" }, label),
+      h("span", { class: "track", "aria-hidden": "true" }, bar),
+      h("span", { class: "value" }, number(n))));
+  })));
+}
+
 function packageMatches(packages, query) {
   const q = normalisePackage(query);
   if (!q) return [];
@@ -409,6 +422,10 @@ async function vulnerabilityPage(vulnerability, typed) {
 async function about() {
   const meta = await load("data/meta.json");
   const statuses = Object.entries(meta.statuses).sort((a, b) => b[1] - a[1]);
+  const recorded = new Set(meta.recorded || ["built"]);
+  const built = statuses.filter(([s]) => recorded.has(s));
+  const missing = statuses.filter(([s]) => !recorded.has(s));
+  const total = (rows) => rows.reduce((sum, [, n]) => sum + n, 0);
   show("About the data",
     h("h1", {}, "About the data"),
     h("p", {}, `Database ${meta.db_version}, built ${String(meta.built_at || "").slice(0, 10)} ` +
@@ -420,10 +437,13 @@ async function about() {
           "version either lists, so a fixed version is one that neither lists as affected.")
       : null,
     h("h2", {}, "Why some vulnerabilities have no record"),
-    h("div", { class: "table-wrap" }, h("table", {},
-      h("thead", {}, h("tr", {}, h("th", {}, "Build status"), h("th", { class: "num" }, "Vulnerabilities"))),
-      h("tbody", {}, statuses.map(([s, n]) =>
-        h("tr", {}, h("td", {}, statusText(meta, s)), h("td", { class: "num" }, number(n))))))),
+    h("p", {},
+      `Records exist for ${number(total(built))} of the ${number(total(statuses))} ` +
+      "vulnerabilities the builder considered: " +
+      built.map(([s, n]) => `${number(n)} ${statusText(meta, s)}`).join(", ") + ". " +
+      `The other ${number(total(missing))} have none, and a scan reports their alerts as ` +
+      "UNKNOWN:"),
+    breakdown(missing.map(([s, n]) => [statusText(meta, s), n])),
     h("h2", {}, "How it is made"),
     h("p", {}, "The offline pipeline resolves each advisory's fix commit on GitHub, maps the " +
       "changed lines to definitions with tree-sitter, and asks an open-weight model which of " +

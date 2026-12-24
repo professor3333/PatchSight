@@ -321,25 +321,41 @@ The offline pipeline is `python -m patchsight.pipeline <command>`.
 
 | Command | What it does |
 |:---|:---|
-| `snapshot`, `normalise` | Download the OSV PyPI dump with its SHA-256 pinned, and normalise it |
+| **Data** | |
+| `snapshot`, `normalise`, `clone-ghsa` | Download the OSV PyPI dump with its SHA-256 pinned and normalise it; sparse-clone GitHub's advisory database at a pinned commit |
 | `week1-report`, `fix-sample` | Measure the data: fix-link coverage, existing symbol data, real-fix share |
-| `build-db`, `package-db` | Build the symbol database, and package a release with its pointer |
-| `fetch-dunlap`, `dunlap-baseline`, `dunlap-extract` | The Go benchmark: the baseline and LLM extraction |
-| `export-replay`, `confidence-report`, `reproduce` | Replay committed model answers offline, compare confidence rules, rebuild the tables |
-| `parity-report` | Compare two runs of the same prompt, such as the self-hosted 4-bit model against the hosted one |
-| `failure-report` | Break benchmark misses down by cause |
-| `cost-quality` | F1 against tokens per report for every configuration measured on dev, with the selection rule |
-| `retrieval-freeze`, `retrieval-report` | Which candidates a prompt cut to its token budget keeps, under BM25, no ranking and an oracle |
-| `reachability-report` | Score the reachability fixtures, with labelled records or a published database |
-| `panel-report` | Scan the 20-project panel: symbol-data coverage, verdicts and scan time |
-| `regression-freeze`, `regression-check` | Freeze the PyPI regression set from finished runs, and replay it offline |
-| `eval-sets` | Check every frozen evaluation set against its SHA-256 pin |
-| `operations-report` | The operations dashboard, from run traces, usage ledgers and a database |
-| `update-db`, `gate-db`, `release-notes` | The nightly: rebuild only what changed, run the release gate, write the notes |
-| `pypi-extract`, `merge-llm` | LLM extraction for PyPI advisories, and merging it into a published database |
+| `fetch-top-packages` | Pin a most-downloaded list, used only to order quota-limited work, never published |
+| **Database** | |
+| `build-db`, `update-db`, `import-names`, `callers` | Build the symbol database, rebuild only what changed, read import names from wheels, and store each record's callers |
+| `overrides`, `overrides-changed` | Apply the reviewed corrections in `overrides/`, and tell whether they changed since a release |
+| `gate-db`, `db-diff`, `package-db`, `release-notes` | Run the release gate, compare two databases (a shadow against production), package a release with its pointer, write its notes |
+| `hf-publish`, `site-build` | Publish a release to the Hugging Face dataset, and build the explorer from it |
+| **Extraction** | |
+| `pypi-extract`, `merge-llm`, `nightly-targets` | LLM extraction for PyPI advisories, merging it into a published database, and choosing what the nightly extracts |
 | `export-kaggle-inputs`, `restore-kaggle-inputs`, `import-kaggle-run` | Move the backfill's inputs to Kaggle and its answers back |
-| `hf-publish` | Publish a release to the Hugging Face dataset, tagged like its GitHub release |
-
+| `topup-plan` | List the prompts a configuration change alters, so a top-up run re-asks only those |
+| `drift-freeze`, `drift-check`, `drift-known` | Pin prompts for the nightly drift check, re-ask them live, and record answers seen on earlier nights |
+| **Go benchmark** | |
+| `fetch-dunlap`, `dunlap-split`, `export-dunlap-bundle` | Fetch the Dunlap dataset with its pins, freeze the dev/test split, write the code-free bundle |
+| `dunlap-baseline`, `keyword-baseline`, `dunlap-extract` | The baselines (ChangedFuncs, keyword match) and LLM extraction |
+| `holdout-freeze`, `holdout-baseline`, `holdout-report` | The Go temporal holdout: freeze it, its baseline, and its declared evaluation |
+| `export-replay`, `confidence-report`, `reproduce` | Replay committed model answers offline, compare confidence rules, rebuild the tables |
+| `parity-report`, `failure-report`, `cost-quality` | Two runs of one prompt compared, misses by cause, and F1 against tokens with the selection rule |
+| `retrieval-freeze`, `retrieval-report` | Which candidates a prompt cut to its token budget keeps, under each ordering and an oracle |
+| `robustness-freeze`, `robustness-report` | Scores on the hard cases: many candidates, cut prompts, renamed files, add-only fixes |
+| `injection-suite`, `injection-report` | Plant instructions in advisory text and code comments, and score what they change |
+| `added-freeze`, `added-picks-report`, `existing-first-report` | Two declared experiments: picks of definitions the fix adds (E19), and existing definitions first when a prompt is cut (E20) |
+| **Python and the scanner** | |
+| `gold-sample`, `gold-round`, `gold-check`, `gold-agreement`, `gold-eval` | The Python gold set: freeze the sample, start and check each labelling round, measure agreement, score it once |
+| `regression-freeze`, `regression-check` | Freeze the PyPI regression set from finished runs, and replay it offline |
+| `reachability-report` | Score the reachability fixtures, with labelled records or a published database |
+| `panel-report`, `scan-demo` | Scan the 20-project panel (coverage, verdicts, scan time), and the README's example project |
+| **Fix-commit locator** | |
+| `locator-sample`, `locator-eval`, `locator-agent-eval` | Freeze a masked sample, score the heuristic baselines, run the agent |
+| **Reports and checks** | |
+| `eval-sets` | Check every frozen evaluation set against its SHA-256 pin |
+| `operations-report`, `fetch-nightly` | The operations dashboard, from run traces, usage ledgers, nightly artefacts and a database |
+| `scorecard`, `results-chart`, `social-card` | The evaluation page's scorecard, the README's results chart and the social preview, from the committed reports |
 </details>
 
 ## Project status

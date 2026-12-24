@@ -33,13 +33,20 @@ from typing import Any
 from patchsight.db import Callers, HunkLocation, Record, SymbolDatabase, symbols_digest
 from patchsight.facts import SEVERITIES, AdvisoryFacts, severity_rank
 from patchsight.scan.explain import caller_order, facts_json
-from patchsight.scan.verdicts import no_data_reason
+from patchsight.scan.verdicts import NO_DATA, no_data_reason
 
 PAGE = Path("site")
 LOGO = Path("docs/assets/patchsight-logo.svg")
 PREVIEW = Path("docs/assets/social-preview.png")  # the link preview (og:image)
 CALLERS_SHOWN = 50  # per record; the count is always given
 TOP_PACKAGES = 10  # the home page's ranking
+# How the pages name each build status. The statuses that leave a vulnerability without a
+# record use the scanner's own reasons, so the explorer and a scan never disagree.
+RECORDED = {
+    "built": "built from the definitions the fix changes",
+    "module_level_references": "built from the definitions a module-level change references",
+}
+STATUS_TEXT = {**{s: text for s, text in NO_DATA.items() if s not in RECORDED}, **RECORDED}
 
 
 def shard(vulnerability: str) -> str:
@@ -191,6 +198,11 @@ def data(database: SymbolDatabase) -> dict[str, Any]:
         "with_callers": with_callers,
         "confidence": dict(sorted(Counter(r.confidence for r in records).items())),
         "statuses": dict(sorted(Counter(e.status for e in ledger.values()).items())),
+        "status_text": {
+            s: STATUS_TEXT.get(s, s.replace("_", " "))
+            for s in sorted({e.status for e in ledger.values()})
+        },
+        "recorded": sorted(RECORDED),  # the statuses that build records
         # Worst first, then those no advisory rates; only severities some vulnerability has.
         "severities": [[s, rated[s]] for s in (*SEVERITIES, None) if rated[s]],
         # [package, vulnerabilities, how many of them have a record]

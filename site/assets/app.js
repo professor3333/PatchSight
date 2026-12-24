@@ -14,16 +14,6 @@ const EXAMPLES = [
   ["CVE-2018-18074", "#/id/CVE-2018-18074"],
   ["pillow", "#/package/pillow"],
 ];
-const STATUS_TEXT = {
-  built: "records built",
-  no_github_fix: "no fix commit on GitHub",
-  no_python_fix: "the fix changes no Python code",
-  module_level_only: "the fix changes only module-level code",
-  module_level_references: "built from definitions the module-level change references",
-  no_resolvable_commit: "the fix commit could not be resolved",
-  too_broad: "the fix changes too many definitions to name",
-  error: "the build failed",
-};
 const SEVERITY_CLASS = { CRITICAL: "critical", HIGH: "high", MODERATE: "moderate", LOW: "low" };
 
 const cache = new Map();
@@ -70,6 +60,8 @@ const percent = (n, total) => {
   return share > 0 && share < 0.5 ? "<1%" : `${Math.round(share)}%`;
 };
 const severityName = (severity) => (severity ? severity.toLowerCase() : "not rated");
+// A build status in words, as site-build writes them from the scanner's reasons.
+const statusText = (meta, status) => (meta.status_text || {})[status] || status.replace(/_/g, " ");
 
 // A severity as a word with a swatch beside it: the word carries the meaning, not the colour.
 function severityTag(severity) {
@@ -399,7 +391,7 @@ async function vulnerabilityPage(vulnerability, typed) {
     h("p", { class: "muted" },
       entry.advisories ? ["Severity: ", severityTag(entry.severity), " · "] : "",
       "Advisory on ", osvLink(key),
-      entry.status ? ` · build status: ${STATUS_TEXT[entry.status] || entry.status}` : ""),
+      entry.status ? ` · build status: ${statusText(meta, entry.status)}` : ""),
     entry.advisories ? versionsTable(entry.advisories) : null,
   ];
   if (typed && typed !== key) nodes.splice(1, 0, h("p", { class: "muted" }, `You searched for ${typed}.`));
@@ -431,7 +423,7 @@ async function about() {
     h("div", { class: "table-wrap" }, h("table", {},
       h("thead", {}, h("tr", {}, h("th", {}, "Build status"), h("th", { class: "num" }, "Vulnerabilities"))),
       h("tbody", {}, statuses.map(([s, n]) =>
-        h("tr", {}, h("td", {}, STATUS_TEXT[s] || s), h("td", { class: "num" }, number(n))))))),
+        h("tr", {}, h("td", {}, statusText(meta, s)), h("td", { class: "num" }, number(n))))))),
     h("h2", {}, "How it is made"),
     h("p", {}, "The offline pipeline resolves each advisory's fix commit on GitHub, maps the " +
       "changed lines to definitions with tree-sitter, and asks an open-weight model which of " +

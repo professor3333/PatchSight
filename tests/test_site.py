@@ -23,8 +23,9 @@ from patchsight.db import (
     symbols_digest,
 )
 from patchsight.facts import AdvisoryFacts, Span
-from patchsight.pipeline import hf_dataset, site
+from patchsight.pipeline import build_db, hf_dataset, site
 from patchsight.pipeline.__main__ import app
+from patchsight.scan import verdicts
 from patchsight.scan.verdicts import no_data_reason
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -109,7 +110,22 @@ def test_every_id_leads_to_its_vulnerability_and_back(database: Path, tmp_path: 
         "with_facts": 0, "with_picks": 1, "with_callers": 1, "confidence": {"low": 1},
         "statuses": {"built": 1, "no_github_fix": 1},
         "severities": [], "top_packages": [["pyyaml", 1, 1]],  # no facts: records only
+        "status_text": {"built": site.RECORDED["built"],
+                        "no_github_fix": verdicts.NO_DATA["no_github_fix"]},
+        "recorded": ["built", "module_level_references"],
     }  # fmt: skip
+
+
+def test_every_build_status_has_the_words_a_scan_uses() -> None:
+    """The explorer names a status without a record as the scanner does, and has words for
+    every status the builder writes, so none is shown as its raw key."""
+    written = {"built", build_db.MODULE_LEVEL_REFERENCES, build_db.NO_GITHUB_FIX,
+               build_db.OTHER_REPOSITORY, "no_python_fix", "module_level_only",
+               "no_resolvable_commit", "too_broad", "error"}  # fmt: skip
+    assert written <= set(site.STATUS_TEXT)
+    assert set(site.RECORDED) == {"built", build_db.MODULE_LEVEL_REFERENCES}
+    for status in written - set(site.RECORDED):
+        assert site.STATUS_TEXT[status] == verdicts.NO_DATA[status]
 
 
 def test_a_record_shows_what_explain_shows(database: Path, tmp_path: Path) -> None:

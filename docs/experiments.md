@@ -558,7 +558,7 @@ Its retries are the cut prompts the cap-dotted top-up already answered, so every
   - No prompt is cut, so none of the 61 cut-prompt changes the review marked mostly worse.
   - A scan sees no change: 0 names lost or gained, and the fixtures are unchanged at 22 of 58 as expected, 0 false suppressions ([report](reports/reachability-fixtures-db-2026.11.28-shadow-cap-retry.md)). So the panel was not run again.
 
-**Review.** The owner marked the 20 sampled records against their advisories and fix commits ([verdicts](reports/shadow-cap-retry.md#review-sample-20-of-25-seed-20261121)): 7 better, 8 same, 5 worse.
+**Review.** The owner marked the 20 sampled records against their advisories and fix commits ([verdicts](reports/shadow-cap-retry.md#review-sample-20-of-21-seed-20261121)): 7 better, 8 same, 5 worse.
 
 - **Better (7):** the answered retry names more of the affected paths than every changed definition did. Examples are jupyter-server's `check_origin`, Django's PBKDF2 and account-creation paths, pymongo's `find_one` ID paths, two of cobbler's CSRF-hardened handlers, dbt's `GitPinnedPackage.to_dict` and glance's `ImageRepo.save`.
 - **Same (8):**

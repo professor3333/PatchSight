@@ -79,3 +79,9 @@ def test_the_scorecard_workflow_keeps_the_publishing_rules() -> None:
     assert all("run" not in step for step in job["steps"])
     assert {step["uses"].split("@")[0] for step in job["steps"]} <= approved
     assert job["permissions"] == {"security-events": "write", "id-token": "write"}
+
+
+def test_the_architecture_doc_lists_every_workflow() -> None:
+    text = (ROOT / "docs" / "architecture.md").read_text(encoding="utf-8")
+    rows = set(re.findall(r"^\| \[`([\w-]+\.yml)`\]\(\.\./\.github/workflows/\1\)", text, re.M))
+    assert rows == {path.name for path in FILES[:-1]}

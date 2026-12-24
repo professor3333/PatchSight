@@ -3,3 +3,9 @@ contact_links:
   - name: Report a security vulnerability
     url: https://github.com/professor3333/PatchSight/security/advisories/new
     about: Please report security problems privately, not in a public issue.
+  - name: Look up an advisory's symbols
+    url: https://professor3333.github.io/PatchSight/
+    about: The explorer shows each advisory's record, its evidence and why some have none. Check it before reporting wrong symbol data.
+  - name: Read the documentation
+    url: https://github.com/professor3333/PatchSight/blob/main/docs/README.md
+    about: How PatchSight is built and measured, the decision records, and the reports behind every number.

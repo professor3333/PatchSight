@@ -12,6 +12,12 @@
   --high-bg: #dafbe1;
   --high-text: #116329;
   --code-bg: #eff2f5;
+  /* Severity, an ordinal ramp of one hue: the worst has the most contrast with the page. */
+  --sev-critical: #861d18;
+  --sev-high: #c0392f;
+  --sev-moderate: #e0645a;
+  --sev-low: #f19c93;
+  --context: #8c959f;  /* not rated */
   --radius: 8px;
   --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
   --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -31,6 +37,11 @@
     --high-bg: #0f3d1f;
     --high-text: #7ee2a0;
     --code-bg: #212830;
+    --sev-critical: #ffb4aa;
+    --sev-high: #f07d71;
+    --sev-moderate: #d4544a;
+    --sev-low: #a3362e;
+    --context: #6e7681;
   }
 }
 
@@ -97,6 +108,14 @@ p { margin: 0 0 12px; }
 .stat { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; }
 .stat b { display: block; font-size: 1.5rem; font-variant-numeric: tabular-nums; }
 .stat span { color: var(--muted); font-size: 0.9rem; }
+
+.sev { white-space: nowrap; }
+.dot { display: inline-block; width: 0.7em; height: 0.7em; border-radius: 2px; margin-right: 0.45em; vertical-align: 0; }
+.sev-critical { background: var(--sev-critical); }
+.sev-high { background: var(--sev-high); }
+.sev-moderate { background: var(--sev-moderate); }
+.sev-low { background: var(--sev-low); }
+.sev-none { background: var(--context); }
 
 .ids { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 4px 0 20px; font-family: var(--mono); font-size: 0.9rem; }
 

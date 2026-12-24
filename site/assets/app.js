@@ -24,6 +24,7 @@ const STATUS_TEXT = {
   too_broad: "the fix changes too many definitions to name",
   error: "the build failed",
 };
+const SEVERITY_CLASS = { CRITICAL: "critical", HIGH: "high", MODERATE: "moderate", LOW: "low" };
 
 const cache = new Map();
 const view = document.getElementById("view");
@@ -64,6 +65,14 @@ function withCode(text) {
 
 const number = (n) => Number(n).toLocaleString("en-GB");
 const plural = (n, one, many) => `${number(n)} ${n === 1 ? one : many || one + "s"}`;
+const severityName = (severity) => (severity ? severity.toLowerCase() : "not rated");
+
+// A severity as a word with a swatch beside it: the word carries the meaning, not the colour.
+function severityTag(severity) {
+  return h("span", { class: "sev" },
+    h("span", { class: `dot sev-${SEVERITY_CLASS[severity] || "none"}`, "aria-hidden": "true" }),
+    severityName(severity));
+}
 
 function normaliseId(text) {
   const t = text.trim();
@@ -207,7 +216,7 @@ async function packagePage(name) {
           h("tr", {},
             h("td", {}, h("a", { href: `#/vuln/${encodeURIComponent(vulnerability)}`, class: "mono" }, vulnerability),
               title ? h("div", { class: "title" }, withCode(title)) : null),
-            described ? h("td", {}, severity ? severity.toLowerCase() : "not rated") : null,
+            described ? h("td", {}, severityTag(severity)) : null,
             h("td", {}, confidence ? h("span", { class: `badge ${confidence}` }, confidence) : "no record"),
             h("td", { class: "num" }, symbols ? number(symbols) : "—"),
             h("td", { class: "num" }, picks ? number(picks) : "—"),
@@ -326,7 +335,7 @@ async function vulnerabilityPage(vulnerability, typed) {
     others.length ? h("div", { class: "ids" }, h("span", { class: "muted" }, "also"), others.map(osvLink)) : null,
     entry.title ? h("p", { class: "lead" }, withCode(entry.title)) : null,
     h("p", { class: "muted" },
-      entry.advisories ? `Severity: ${entry.severity ? entry.severity.toLowerCase() : "not rated"} · ` : "",
+      entry.advisories ? ["Severity: ", severityTag(entry.severity), " · "] : "",
       "Advisory on ", osvLink(key),
       entry.status ? ` · build status: ${STATUS_TEXT[entry.status] || entry.status}` : ""),
     entry.advisories ? versionsTable(entry.advisories) : null,

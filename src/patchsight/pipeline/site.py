@@ -3,7 +3,8 @@
 ``site-build --db <sqlite>`` copies the page in ``site/`` (HTML, one script, one style sheet)
 to an output directory and writes the release beside it as JSON:
 
-* ``data/meta.json``: the release and its counts.
+* ``data/meta.json``: the release and its counts, with what the home page draws: how many
+  vulnerabilities each severity has, and the packages with the most vulnerabilities.
 * ``data/ids.json``: every advisory ID (GHSA, PYSEC, CVE, ...) -> its vulnerability and the
   shard that holds it.
 * ``data/packages.json``: each package -> its vulnerabilities, in brief, worst first; those
@@ -29,13 +30,14 @@ from pathlib import Path
 from typing import Any
 
 from patchsight.db import Callers, HunkLocation, Record, SymbolDatabase, symbols_digest
-from patchsight.facts import AdvisoryFacts, severity_rank
+from patchsight.facts import SEVERITIES, AdvisoryFacts, severity_rank
 from patchsight.scan.explain import caller_order, facts_json
 from patchsight.scan.verdicts import no_data_reason
 
 PAGE = Path("site")
 LOGO = Path("docs/assets/patchsight-logo.svg")
 CALLERS_SHOWN = 50  # per record; the count is always given
+TOP_PACKAGES = 10  # the home page's ranking
 
 
 def shard(vulnerability: str) -> str:
@@ -173,6 +175,8 @@ def data(database: SymbolDatabase) -> dict[str, Any]:
     with_callers = sum(
         1 for r in records if (c := callers.get((r.vulnerability, r.package))) and c.status == "ok"
     )
+    rated = Counter(about[0].severity for about in described.values())
+    ranked = sorted(packages.items(), key=lambda item: (-len(item[1]), item[0]))[:TOP_PACKAGES]
     meta = {
         **{k: database.meta.get(k) for k in ("db_version", "builder", "built_at")},
         "vulnerabilities": len(vulnerabilities),
@@ -185,6 +189,12 @@ def data(database: SymbolDatabase) -> dict[str, Any]:
         "with_callers": with_callers,
         "confidence": dict(sorted(Counter(r.confidence for r in records).items())),
         "statuses": dict(sorted(Counter(e.status for e in ledger.values()).items())),
+        # Worst first, then those no advisory rates; only severities some vulnerability has.
+        "severities": [[s, rated[s]] for s in (*SEVERITIES, None) if rated[s]],
+        # [package, vulnerabilities, how many of them have a record]
+        "top_packages": [
+            [name, len(rows), sum(1 for row in rows if row[2])] for name, rows in ranked
+        ],
     }
     files: dict[str, Any] = {
         "data/meta.json": meta,

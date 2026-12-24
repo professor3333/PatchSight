@@ -108,6 +108,7 @@ def test_every_id_leads_to_its_vulnerability_and_back(database: Path, tmp_path: 
         "vulnerabilities": 2, "records": 1, "packages": 1, "identifiers": 5, "symbols": 2,
         "with_facts": 0, "with_picks": 1, "with_callers": 1, "confidence": {"low": 1},
         "statuses": {"built": 1, "no_github_fix": 1},
+        "severities": [], "top_packages": [["pyyaml", 1, 1]],  # no facts: records only
     }  # fmt: skip
 
 
@@ -223,6 +224,33 @@ def test_a_release_with_facts_lists_every_vulnerability_of_a_package(tmp_path: P
     meta = files["data/meta.json"]
     assert isinstance(meta, dict)
     assert (meta["packages"], meta["records"], meta["with_facts"]) == (1, 1, 2)
+    # What the home page draws: worst severity first, and each package's vulnerabilities
+    # with how many have a record.
+    assert meta["severities"] == [["CRITICAL", 1], ["HIGH", 1]]
+    assert meta["top_packages"] == [["pyyaml", 2, 1]]
+
+
+def test_the_home_page_figures_count_every_vulnerability_once(tmp_path: Path) -> None:
+    """Severities sum to the vulnerabilities with facts, unrated ones last; the ranking is
+    the longest package lists, ties by name, cut to TOP_PACKAGES."""
+    path = tmp_path / "many.sqlite"
+    facts = [
+        AdvisoryFacts(vulnerability=f"PYSEC-2026-{i}", package=f"pkg{i % 12:02d}",
+                      title="t", severity=(None, "LOW", "HIGH")[i % 3], spans=())
+        for i in range(40)
+    ]  # fmt: skip
+    db.write(path, [], {f.vulnerability: f.vulnerability for f in facts},
+             {"db_version": "2026.12.24", "builder": "llm-v1", "built_at": NOW.isoformat()},
+             advisories=facts)  # fmt: skip
+    meta = _build(path, tmp_path / "out")["data/meta.json"]
+    assert isinstance(meta, dict)
+    assert [s for s, _ in meta["severities"]] == ["HIGH", "LOW", None]
+    assert sum(n for _, n in meta["severities"]) == meta["with_facts"] == 40
+    ranking = meta["top_packages"]
+    assert len(ranking) == site.TOP_PACKAGES
+    assert [row[1] for row in ranking] == [4, 4, 4, 4, 3, 3, 3, 3, 3, 3]
+    assert [row[0] for row in ranking[:4]] == ["pkg00", "pkg01", "pkg02", "pkg03"]
+    assert all(row[2] == 0 for row in ranking)  # no records in this release
 
 
 def test_the_command_reports_what_it_built(database: Path, tmp_path: Path) -> None:

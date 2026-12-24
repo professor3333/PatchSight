@@ -52,6 +52,13 @@ The full list is in [docs/proposal.md](docs/proposal.md); the ones changes most 
 
 ## Releases
 
+Every change a user of the CLI or the Action would notice gets a line under `[Unreleased]`
+in `CHANGELOG.md`, in the pull request that makes it.
+
 A CLI release bumps `version` in `pyproject.toml` and in `CITATION.cff`, whose
-`date-released` becomes the tag's date; `tests/test_citation.py` fails when the two versions
-differ. The owner pushes the `v*` tag and approves the PyPI deployment.
+`date-released` becomes the tag's date, and renames `[Unreleased]` in `CHANGELOG.md` to the
+new version with the same date, adding a fresh `[Unreleased]` above it and the compare links
+below. `tests/test_citation.py` and `tests/test_changelog.py` fail when these disagree. The
+release workflow turns that changelog section into the release notes, and stops before
+publishing when it is missing. The owner pushes the `v*` tag and approves the PyPI
+deployment.

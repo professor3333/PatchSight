@@ -10,6 +10,7 @@ Symbol-level vulnerability triage for Python. An LLM reads each security fix off
 your scan is a database lookup and static analysis, with no model and no server.
 
 [![ci](https://github.com/professor3333/PatchSight/actions/workflows/ci.yml/badge.svg)](https://github.com/professor3333/PatchSight/actions/workflows/ci.yml)
+[![nightly](https://github.com/professor3333/PatchSight/actions/workflows/nightly.yml/badge.svg)](https://github.com/professor3333/PatchSight/actions/workflows/nightly.yml)
 [![PyPI](https://img.shields.io/pypi/v/patchsight?color=4338CA&label=pypi)](https://pypi.org/project/patchsight/)
 [![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-3776AB?logo=python&logoColor=white)](pyproject.toml)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)

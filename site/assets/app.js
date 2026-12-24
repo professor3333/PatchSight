@@ -65,6 +65,10 @@ function withCode(text) {
 
 const number = (n) => Number(n).toLocaleString("en-GB");
 const plural = (n, one, many) => `${number(n)} ${n === 1 ? one : many || one + "s"}`;
+const percent = (n, total) => {
+  const share = (100 * n) / total;
+  return share > 0 && share < 0.5 ? "<1%" : `${Math.round(share)}%`;
+};
 const severityName = (severity) => (severity ? severity.toLowerCase() : "not rated");
 
 // A severity as a word with a swatch beside it: the word carries the meaning, not the colour.
@@ -142,6 +146,20 @@ async function home() {
       stat(meta.symbols, "symbols"),
       stat(meta.with_picks, "records with the model's picks"),
       stat(meta.with_callers, "records with stored callers")),
+    meta.severities && meta.severities.length
+      ? [h("h2", {}, "How severe they are"),
+         h("p", { class: "muted" },
+           "Each vulnerability once, at the severity its advisories give: GitHub's rating, " +
+           "the worst where they differ, or else the band of the CVSS v3 score."),
+         severityFigure(meta.severities)]
+      : null,
+    meta.top_packages && meta.top_packages.length
+      ? [h("h2", {}, "Packages with the most vulnerabilities"),
+         h("p", { class: "muted" },
+           "A record names the functions that carry a vulnerability. Without one, a scan " +
+           "reports the alert as UNKNOWN: the fix is not on GitHub, or changes no Python code."),
+         packageRanking(meta.top_packages)]
+      : null,
     h("h2", {}, "Reading a record"),
     h("p", {},
       "Every published record is low confidence for now: it lists every definition the fix " +
@@ -154,6 +172,50 @@ async function home() {
       "Callers are the package's own functions that reach the vulnerable code, read from the " +
       "source of an affected release: a reference to one marks an alert CALLED too. " +
       "Entry points are public names the model says lead to it."));
+}
+
+// One bar of the whole, a segment per severity, worst first; the legend gives every number.
+function severityFigure(severities) {
+  const total = severities.reduce((sum, [, n]) => sum + n, 0);
+  const bar = h("div", { class: "sevbar", "aria-hidden": "true" }, severities.map(([severity, n]) => {
+    const segment = h("span", {
+      class: `sev-${SEVERITY_CLASS[severity] || "none"}`,
+      title: `${severityName(severity)}: ${number(n)} (${percent(n, total)})`,
+    });
+    segment.style.flexGrow = String(n);
+    return segment;
+  }));
+  return h("figure", { class: "figure" }, bar,
+    h("ul", { class: "legend" }, severities.map(([severity, n]) =>
+      h("li", {}, severityTag(severity), " ", h("b", {}, number(n)), " ",
+        h("span", { class: "muted" }, percent(n, total))))));
+}
+
+// Each package's vulnerabilities as a bar against the longest, split into those with a
+// record and those without. The whole row links to the package.
+function packageRanking(rows) {
+  const most = Math.max(...rows.map(([, n]) => n));
+  const part = (kind, n) => {
+    const segment = h("span", { class: kind });
+    segment.style.flexGrow = String(n);
+    return segment;
+  };
+  return h("figure", { class: "figure" },
+    h("ul", { class: "legend" },
+      h("li", {}, h("span", { class: "dot record", "aria-hidden": "true" }), "with a record"),
+      h("li", {}, h("span", { class: "dot rest", "aria-hidden": "true" }), "without a record")),
+    h("ol", { class: "ranking" }, rows.map(([name, n, recorded]) => {
+      const bar = h("span", { class: "bar" },
+        recorded ? part("record", recorded) : null, n > recorded ? part("rest", n - recorded) : null);
+      bar.style.width = `${(100 * n) / most}%`;
+      return h("li", {}, h("a", {
+        href: `#/package/${encodeURIComponent(name)}`,
+        title: `${name}: ${plural(n, "vulnerability", "vulnerabilities")}, ${number(recorded)} with a record`,
+      },
+        h("span", { class: "name" }, name),
+        h("span", { class: "track", "aria-hidden": "true" }, bar),
+        h("span", { class: "value" }, `${number(n)} · ${number(recorded)} with a record`)));
+    })));
 }
 
 function packageMatches(packages, query) {

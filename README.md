@@ -290,7 +290,7 @@ flowchart LR
   subgraph OFFLINE["Offline pipeline: the only place an LLM runs"]
     A["OSV PyPI advisories"] --> B["Fix commits from GitHub"]
     B --> C["tree-sitter: diff hunks to functions"]
-    C --> D["LLM extractor + second opinion<br/>schema-checked, validated"]
+    C --> D["LLM extractor<br/>schema-checked, validated"]
     C --> E["Fallback: every changed function<br/>low confidence"]
     C --> K["Callers: the package's functions that reach them,<br/>from the source of an affected release"]
     D --> F[("Symbol database")]
@@ -308,7 +308,7 @@ flowchart LR
 1. **Find the fix.** Each PyPI advisory's fix commit is resolved on GitHub and kept only if it sits on the package's own repository, or changes code that an affected release ships ([ADR 0026](docs/adr/0026-a-fix-outside-the-declared-repository.md)). In a random sample, 92 of 100 candidate links were real fixes ([sample check](docs/reports/fix-candidate-sample.md)).
 2. **Map the change.** tree-sitter maps every diff hunk to the function it changes, on both sides of the fix.
 3. **Ask the model, then check it.** The model sees the advisory and the numbered candidate functions, and answers in a strict JSON schema with candidate IDs only. Code then rejects invented IDs, requires one verdict per candidate, and requires every "vulnerable" verdict to cite a change shown under that function.
-4. **Decide confidence.** A second model from another family must agree, and the agreed answer must include a public symbol. Anything else falls back to every changed function ([ADR 0004](docs/adr/0004-fall-back-to-the-baseline.md)).
+4. **Decide confidence.** High confidence would need a second model from another family to agree, on an answer that includes a public symbol; anything else keeps every changed function ([ADR 0004](docs/adr/0004-fall-back-to-the-baseline.md)). That rule missed its safety target on held-out data, so every published record is low confidence for now: it keeps every changed function, with the model's picks marked ([ADR 0008](docs/adr/0008-withhold-high-confidence.md)).
 5. **Find the callers.** A static call graph of a release the advisory affects finds the package's own functions that reach each vulnerable one, so a call to `yaml.full_load` counts for a bug in `FullConstructor` ([ADR 0017](docs/adr/0017-stored-callers-mark-an-alert-called.md)). No model is involved.
 6. **Scan locally.** Your lockfile is matched against OSV, joined with the database, and checked against your code's syntax tree.
 

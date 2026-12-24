@@ -2057,6 +2057,16 @@ def scorecard_command(
     typer.echo(", ".join(f"{n} {s}" for s, n in sorted(counts.items())) + f" -> {scorecard.PAGE}")
 
 
+@app.command("results-chart")
+def results_chart_command(root: Root = Path()) -> None:
+    """Draw the README's headline chart (F1 on the Dunlap benchmark) in a light and a dark
+    variant, from the committed reports only."""
+    from patchsight.eval import results_chart
+
+    for written in results_chart.write(root):
+        typer.echo(f"wrote {written}")
+
+
 @app.command("site-build")
 def site_build_command(
     database: Annotated[Path, typer.Option("--db", help="The symbol database to show.")],

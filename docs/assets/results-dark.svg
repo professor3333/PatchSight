@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="400" viewBox="0 0 820 400" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">
+<title id="t">F1 on the Dunlap et al. Go benchmark, 280 reports</title>
+<desc id="d">PatchSight (Qwen3.8-27B, 4-bit, prompt not tuned) F1 0.680, 95% interval 0.62 to 0.74; Mixtral 8x7B (best open model in the paper) F1 0.660; ChangedFuncs (every changed function, reproduced) F1 0.360, 95% interval 0.25 to 0.55; Keyword match (changed functions the advisory names) F1 0.152, 95% interval 0.11 to 0.20.</desc>
+<rect x="0.5" y="0.5" width="819" height="399" rx="12" fill="#0d1117" stroke="#3d444d"/>
+<text x="24" y="38" font-size="17" font-weight="600" fill="#e6edf3">Finding the vulnerable functions in a security fix</text>
+<text x="24" y="61" font-size="13" fill="#9198a1">F1 on 280 Go vulnerability reports (Dunlap et al., DIMVA 2024). Higher is better.</text>
+<line x1="284.0" y1="84" x2="284.0" y2="316" stroke="#3d444d" stroke-width="1"/>
+<text x="284.0" y="336" font-size="12" text-anchor="middle" fill="#9198a1" style="font-variant-numeric:tabular-nums">0.0</text>
+<line x1="397.0" y1="84" x2="397.0" y2="316" stroke="#21262d" stroke-width="1"/>
+<text x="397.0" y="336" font-size="12" text-anchor="middle" fill="#9198a1" style="font-variant-numeric:tabular-nums">0.2</text>
+<line x1="510.0" y1="84" x2="510.0" y2="316" stroke="#21262d" stroke-width="1"/>
+<text x="510.0" y="336" font-size="12" text-anchor="middle" fill="#9198a1" style="font-variant-numeric:tabular-nums">0.4</text>
+<line x1="623.0" y1="84" x2="623.0" y2="316" stroke="#21262d" stroke-width="1"/>
+<text x="623.0" y="336" font-size="12" text-anchor="middle" fill="#9198a1" style="font-variant-numeric:tabular-nums">0.6</text>
+<line x1="736.0" y1="84" x2="736.0" y2="316" stroke="#21262d" stroke-width="1"/>
+<text x="736.0" y="336" font-size="12" text-anchor="middle" fill="#9198a1" style="font-variant-numeric:tabular-nums">0.8</text>
+<text x="24" y="113.0" font-size="14" font-weight="600" fill="#e6edf3">PatchSight</text>
+<text x="24" y="130.0" font-size="12" fill="#9198a1">Qwen3.8-27B, 4-bit, prompt not tuned</text>
+<path d="M284.0 106.0H664.0Q668.0 106.0 668.0 110.0V122.0Q668.0 126.0 664.0 126.0H284.0Z" fill="#818cf8"/>
+<path d="M636.4 116.0H700.0M636.4 110.0V122.0M700.0 110.0V122.0" fill="none" stroke="#0d1117" stroke-width="4.5" stroke-linecap="round"/>
+<path d="M636.4 116.0H700.0M636.4 110.0V122.0M700.0 110.0V122.0" fill="none" stroke="#e6edf3" stroke-width="1.5" stroke-linecap="round"/>
+<text x="710.0" y="120.5" font-size="14" font-weight="600" fill="#e6edf3" style="font-variant-numeric:tabular-nums">0.680</text>
+<text x="24" y="169.0" font-size="14" font-weight="500" fill="#e6edf3">Mixtral 8x7B</text>
+<text x="24" y="186.0" font-size="12" fill="#9198a1">best open model in the paper</text>
+<path d="M284.0 162.0H652.9Q656.9 162.0 656.9 166.0V178.0Q656.9 182.0 652.9 182.0H284.0Z" fill="#6e7681"/>
+<text x="666.9" y="176.5" font-size="14" font-weight="500" fill="#e6edf3" style="font-variant-numeric:tabular-nums">0.660</text>
+<text x="24" y="225.0" font-size="14" font-weight="500" fill="#e6edf3">ChangedFuncs</text>
+<text x="24" y="242.0" font-size="12" fill="#9198a1">every changed function, reproduced</text>
+<path d="M284.0 218.0H483.3Q487.3 218.0 487.3 222.0V234.0Q487.3 238.0 483.3 238.0H284.0Z" fill="#6e7681"/>
+<path d="M426.8 228.0H595.9M426.8 222.0V234.0M595.9 222.0V234.0" fill="none" stroke="#0d1117" stroke-width="4.5" stroke-linecap="round"/>
+<path d="M426.8 228.0H595.9M426.8 222.0V234.0M595.9 222.0V234.0" fill="none" stroke="#e6edf3" stroke-width="1.5" stroke-linecap="round"/>
+<text x="605.9" y="232.5" font-size="14" font-weight="500" fill="#e6edf3" style="font-variant-numeric:tabular-nums">0.360</text>
+<text x="24" y="281.0" font-size="14" font-weight="500" fill="#e6edf3">Keyword match</text>
+<text x="24" y="298.0" font-size="12" fill="#9198a1">changed functions the advisory names</text>
+<path d="M284.0 274.0H365.7Q369.7 274.0 369.7 278.0V290.0Q369.7 294.0 365.7 294.0H284.0Z" fill="#6e7681"/>
+<path d="M344.2 284.0H398.0M344.2 278.0V290.0M398.0 278.0V290.0" fill="none" stroke="#0d1117" stroke-width="4.5" stroke-linecap="round"/>
+<path d="M344.2 284.0H398.0M344.2 278.0V290.0M398.0 278.0V290.0" fill="none" stroke="#e6edf3" stroke-width="1.5" stroke-linecap="round"/>
+<text x="408.0" y="288.5" font-size="14" font-weight="500" fill="#e6edf3" style="font-variant-numeric:tabular-nums">0.152</text>
+<text x="24" y="366" font-size="12" fill="#9198a1">Lines: 95% bootstrap intervals, resampling whole reports. Mixtral 8x7B as published, without an interval.</text>
+<text x="24" y="383" font-size="12" fill="#9198a1">The other three were measured in this repository; make reproduce rebuilds them offline.</text>
+</svg>

@@ -7,6 +7,8 @@ patchsight db update   # follows the release pointer, verifies SHA-256 and schem
 patchsight db info
 ```
 
+The CLI checks every download against the SHA-256 the pointer names. Releases the nightly builds also carry signed build provenance, which ties the file to the workflow and the commit that made it ([how to check](../SECURITY.md#verifying-what-you-download)).
+
 Figures on this card describe release **`db-2026.12.21`** unless stated otherwise. Each release's notes give its own counts.
 
 ## Sources

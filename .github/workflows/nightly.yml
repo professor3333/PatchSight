@@ -28,6 +28,8 @@ jobs:
     permissions:
       contents: write # create the dated release and commit the pointer to db-pointer
       issues: write # open an issue when the run fails
+      id-token: write # sign the release file's build provenance with a Sigstore certificate
+      attestations: write # store that provenance with the repository, for gh attestation verify
     env:
       GH_TOKEN: ${{ github.token }}
       GITHUB_TOKEN: ${{ github.token }} # update-db reads public commits with it
@@ -144,8 +146,8 @@ jobs:
           uv run python -m patchsight.pipeline gate-db data/build/nightly.sqlite
           --previous "$RUNNER_TEMP/previous/patchsight.sqlite" --out data/build/gate
 
-      - name: Package and publish the release
-        id: publish
+      - name: Package the release
+        id: package
         if: steps.changes.outputs.changed == 'true' || steps.merge.outputs.picks == 'true'
         run: |
           uv run python -m patchsight.pipeline package-db data/build/nightly.sqlite
@@ -153,9 +155,32 @@ jobs:
           tag="db-$version"
           if gh release view "$tag" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
             echo "release $tag already exists: it is not created again, and the pointer stays"
-            echo "published=false" >> "$GITHUB_OUTPUT"
+            echo "new=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
+          echo "new=true" >> "$GITHUB_OUTPUT"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
+      - name: Sign the release file's build provenance
+        # SLSA provenance naming this workflow, the commit and the file's SHA-256, signed through
+        # Sigstore. If signing fails the release goes out unsigned, with a warning, rather than
+        # not at all: the CLI checks the file against the pointer's SHA-256 either way.
+        id: attest
+        if: steps.package.outputs.new == 'true'
+        continue-on-error: true
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: data/build/release/patchsight-db-${{ steps.package.outputs.version }}.sqlite.gz
+
+      - name: Publish the release
+        id: publish
+        if: steps.package.outputs.new == 'true'
+        env:
+          VERSION: ${{ steps.package.outputs.version }}
+          TAG: ${{ steps.package.outputs.tag }}
+          BUNDLE: ${{ steps.attest.outputs.bundle-path }}
+        run: |
           merge=()
           if [ -f data/build/nightly-merged-merge.json ]; then
             merge=(--merge data/build/nightly-merged-merge.json)
@@ -163,11 +188,19 @@ jobs:
           uv run python -m patchsight.pipeline release-notes data/build/nightly.sqlite \
             --update data/build/nightly-update.json --gate data/build/gate.json "${merge[@]}" \
             --out data/build/release-notes.md
-          gh release create "$tag" "data/build/release/patchsight-db-$version.sqlite.gz" \
+          asset="data/build/release/patchsight-db-$VERSION.sqlite.gz"
+          files=("$asset")
+          if [ -n "$BUNDLE" ] && [ -f "$BUNDLE" ]; then
+            cp "$BUNDLE" "$asset.sigstore.json"  # the attestation, for checking with --bundle
+            files+=("$asset.sigstore.json")
+          else
+            echo "::warning::no provenance was signed, so $TAG is published without it"
+          fi
+          gh release create "$TAG" "${files[@]}" \
             --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest=false \
-            --title "Symbol database $version" --notes-file data/build/release-notes.md
+            --title "Symbol database $VERSION" --notes-file data/build/release-notes.md
           echo "published=true" >> "$GITHUB_OUTPUT"
-          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
 
       - name: Point the CLI at the new release
         if: steps.publish.outputs.published == 'true'

@@ -71,6 +71,17 @@ alert is always shown.
   The release's `.sigstore.json` file is the same attestation, for checking with `--bundle`
   without GitHub's API.
 
+- **A database release built by the nightly** comes with the same kind of attestation, naming
+  [`nightly.yml`](.github/workflows/nightly.yml) and the commit it ran:
+
+  ```bash
+  gh attestation verify patchsight-db-<version>.sqlite.gz --repo professor3333/PatchSight
+  ```
+
+  A release published by hand (the merge of a backfill or a promotion, which runs on the
+  maintainer's machine) has none. The CLI doesn't need one: it checks every download against
+  the SHA-256 in the pointer.
+
 ## Design safeguards
 
 - The scan runs locally and sends only package names and versions to OSV. No user code leaves

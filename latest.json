@@ -1,9 +1,9 @@
 {
-  "db_version": "2026.12.23",
+  "db_version": "2026.12.24",
   "schema_version": 1,
-  "url": "https://github.com/professor3333/PatchSight/releases/download/db-2026.12.23/patchsight-db-2026.12.23.sqlite.gz",
-  "sha256": "6380c26fd972af2abda1f2bacbc52bfd4d41e71f557a65d718a77d523ef141d4",
-  "size": 9967602,
-  "built_at": "2026-12-23T10:20:30.355624+00:00",
-  "records": 3995
+  "url": "https://github.com/professor3333/PatchSight/releases/download/db-2026.12.24/patchsight-db-2026.12.24.sqlite.gz",
+  "sha256": "a3a6e81fb3ea666395f771d90021d0df8401734187beee0ed70c11a64eff3478",
+  "size": 9969696,
+  "built_at": "2026-12-24T10:21:11.839165+00:00",
+  "records": 3998
 }

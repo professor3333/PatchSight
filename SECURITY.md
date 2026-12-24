@@ -14,12 +14,25 @@ Include what you found, how to reproduce it, and which version you used
 | Component | Supported |
 |---|---|
 | CLI | the latest release on [PyPI](https://pypi.org/project/patchsight/) |
+| GitHub Action | the latest `v*` tag |
 | Symbol database | the release the pointer currently names (`patchsight db info`) |
+| Explorer | the site as deployed from `main` |
 
 ## What is in scope
 
-- **The CLI:** `patchsight scan`, `explain` and `db update`, including how a downloaded
-  database is verified (HTTPS only, SHA-256 checked, schema checked, then swapped in).
+- **The CLI:** `patchsight scan`, `explain`, `report` and `db update`, including how a
+  downloaded database is verified (HTTPS only, SHA-256 checked, schema checked, then swapped
+  in), and anything that makes a scan send more than package names and versions, or makes
+  `report`'s draft issue carry anything but database content.
+- **`patchsight vex`:** an OpenVEX statement is a claim others rely on, so a way to make
+  `vex` write a statement nobody approved, or a `not_affected` statement for an alert the
+  scan says is CALLED, is a security problem.
+- **The GitHub Action:** its use of the token it is given, and its pull-request comment and
+  job summary. Advisory titles in them are written by whoever wrote the advisory; a way to
+  make one act as markup or a link is in scope.
+- **The explorer:** the site inserts every value from the database as text, under a policy
+  that loads nothing from other hosts. A way to run script in it, or to make it load
+  anything from elsewhere, is in scope.
 - **Untrusted text in the offline pipeline:** advisory text, commit messages, code comments and
   diffs can contain instructions aimed at the model. A way to make the pipeline mark a used,
   vulnerable symbol as safe is a security problem. The [threat model](docs/threat-model.md)

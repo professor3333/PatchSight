@@ -422,6 +422,7 @@ docs/                   proposal, ADRs, generated reports
 - **Wrong symbols for an advisory?** Open a [wrong symbol data](https://github.com/professor3333/PatchSight/issues/new?template=wrong_symbols.yml) report with the output of `patchsight explain`.
 - **Found a bug?** Use the [bug report](https://github.com/professor3333/PatchSight/issues/new?template=bug_report.yml) form. To contribute code, see [CONTRIBUTING.md](CONTRIBUTING.md).
 - **Security problem?** Report it privately, as described in [SECURITY.md](SECURITY.md). The [threat model](docs/threat-model.md) lists the attacks PatchSight is built to withstand, and which ones aren't covered yet.
+- **Citing PatchSight?** [CITATION.cff](CITATION.cff) has the details, and GitHub's *Cite this repository* button turns it into APA or BibTeX. Results on the Go benchmark should also cite its authors, [Dunlap et al. (DIMVA 2024)](https://doi.org/10.1007/978-3-031-64171-8_18).
 
 ## Data and licences
 

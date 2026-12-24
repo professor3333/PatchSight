@@ -49,3 +49,9 @@ The full list is in [docs/proposal.md](docs/proposal.md); the ones changes most 
 - Keep one change per pull request, with tests.
 - `make check` must pass; the `ci` check is required before merging.
 - Describe what changed and how you verified it.
+
+## Releases
+
+A CLI release bumps `version` in `pyproject.toml` and in `CITATION.cff`, whose
+`date-released` becomes the tag's date; `tests/test_citation.py` fails when the two versions
+differ. The owner pushes the `v*` tag and approves the PyPI deployment.

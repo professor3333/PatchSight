@@ -48,3 +48,9 @@ def test_the_svg_is_well_formed_and_describes_every_value(theme: results_chart.T
         assert f"F1 {b.f1:.3f}" in description.text
     assert "<script" not in svg  # an image: nothing to run
     assert "href" not in svg  # and nothing to fetch
+
+
+def test_both_variants_are_in_the_readme() -> None:
+    readme = (ROOT / "README.md").read_text("utf-8")
+    for theme in results_chart.THEMES:
+        assert str(results_chart.path(theme)) in readme

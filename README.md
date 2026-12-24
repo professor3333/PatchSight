@@ -60,6 +60,11 @@ Every number below links to a generated report, and `make reproduce` rebuilds th
 
 On the Go benchmark of [Dunlap et al. (DIMVA 2024)](https://www.enck.org/pubs/dunlap-dimva24.pdf): 280 vulnerability reports, scored on finding the vulnerable functions.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/results-dark.svg">
+  <img src="docs/assets/results-light.svg" width="100%" alt="Bar chart of F1 on the Dunlap Go benchmark: PatchSight 0.680 (95% interval 0.62 to 0.74), Mixtral 8x7B 0.660 as published, ChangedFuncs 0.360 (0.25 to 0.55), keyword match 0.152 (0.11 to 0.20). The table below gives precision, recall and F1.">
+</picture>
+
 | System | Precision | Recall | F1 |
 |:---|:---:|:---:|:---:|
 | Mark every changed function vulnerable (*ChangedFuncs*, reproduced) | 0.225 | 0.893 | 0.360 |

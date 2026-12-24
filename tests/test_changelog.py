@@ -83,3 +83,9 @@ def test_a_version_without_a_dated_section_is_refused() -> None:
         notes.section("## [1.0.0]\n\n- something\n", "1.0.0")
     with pytest.raises(SystemExit, match="empty"):
         notes.section("## [1.0.0] - 2027-01-01\n\n## [0.9.0] - 2026-12-01\n", "1.0.0")
+
+
+def test_the_package_metadata_links_the_changelog() -> None:
+    urls = tomllib.loads((ROOT / "pyproject.toml").read_text("utf-8"))["project"]["urls"]
+    assert urls["Changelog"] == f"{urls['Source']}/blob/main/CHANGELOG.md"
+    assert urls["Documentation"] == f"{urls['Source']}/blob/main/docs/README.md"

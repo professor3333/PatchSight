@@ -40,6 +40,8 @@ Homepage = "https://github.com/professor3333/PatchSight"
 Source = "https://github.com/professor3333/PatchSight"
 Issues = "https://github.com/professor3333/PatchSight/issues"
 Releases = "https://github.com/professor3333/PatchSight/releases"
+Changelog = "https://github.com/professor3333/PatchSight/blob/main/CHANGELOG.md"
+Documentation = "https://github.com/professor3333/PatchSight/blob/main/docs/README.md"
 Benchmark = "https://github.com/professor3333/PatchSight#results-at-a-glance"
 
 [project.optional-dependencies]

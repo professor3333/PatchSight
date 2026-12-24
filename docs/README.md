@@ -9,6 +9,7 @@ PatchSight has two halves: an offline pipeline, the only place a language model 
 | [README](../README.md) | Install, scan, the GitHub Action, reading the verdicts, writing VEX for reviewed alerts |
 | [Example project](demo/) | The small project the README's example scan runs on |
 | [Explorer](https://professor3333.github.io/PatchSight/) | Every vulnerability in the current database, searchable by any advisory ID or package |
+| [Changelog](../CHANGELOG.md) | What changed for users in each CLI release |
 | [Manual overrides](../overrides/README.md) | How a reviewed correction to a record reaches every later release |
 | [Security policy](../SECURITY.md) | How to report a vulnerability in PatchSight privately |
 

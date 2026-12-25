@@ -1,15 +1,16 @@
 name: action-smoke
 
-# Runs the composite action from this checkout on a small project pinned to old releases.
-# It needs the network (OSV and the published database), so it is kept out of ci.yml and runs
-# only when the action or the scanner changes. No secrets; nothing is uploaded.
+# Runs the composite action, and the pre-commit hook, from this checkout on a small project
+# pinned to old releases. It needs the network (OSV and the published database), so it is kept
+# out of ci.yml and runs only when the action, the hook or the scanner changes. No secrets;
+# nothing is uploaded.
 
 on:
   push:
     branches: [main]
-    paths: [action.yml, scripts/pr-comment.sh, .github/workflows/action-smoke.yml, src/patchsight/cli.py, "src/patchsight/scan/**"]
+    paths: [action.yml, .pre-commit-hooks.yaml, scripts/pr-comment.sh, .github/workflows/action-smoke.yml, src/patchsight/cli.py, "src/patchsight/scan/**"]
   pull_request:
-    paths: [action.yml, scripts/pr-comment.sh, .github/workflows/action-smoke.yml, src/patchsight/cli.py, "src/patchsight/scan/**"]
+    paths: [action.yml, .pre-commit-hooks.yaml, scripts/pr-comment.sh, .github/workflows/action-smoke.yml, src/patchsight/cli.py, "src/patchsight/scan/**"]
   workflow_dispatch:
 
 permissions:
@@ -64,3 +65,19 @@ jobs:
           assert all(u.startswith("smoke/") for u in uris), uris
           print(f"{len(results)} results; locations: {sorted(uris)}")
           PY
+
+      - name: Run the pre-commit hook from this checkout
+        env:
+          PRE_COMMIT: pre-commit@4.7.0
+        run: |
+          cd smoke
+          git init -q && git add -A
+          # The project calls yaml.full_load, so the hook must stop the commit on a CALLED alert.
+          if uvx --python 3.12 "$PRE_COMMIT" try-repo "$GITHUB_WORKSPACE" patchsight --all-files > ../hook.log 2>&1; then
+            cat ../hook.log
+            echo "::error::the hook passed a project that calls vulnerable code"
+            exit 1
+          fi
+          cat ../hook.log
+          grep -q 'Downloaded database' ../hook.log
+          grep -q 'CALLED (fix first)' ../hook.log

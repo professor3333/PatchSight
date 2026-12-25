@@ -8,6 +8,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
+- A [pre-commit](https://pre-commit.com) hook, `id: patchsight`: it scans when a commit changes a lockfile or a Python file and stops the commit on a CALLED alert ([how](README.md#before-each-commit-the-pre-commit-hook)).
+- `scan --update-db` downloads a newer database first, as `db update` does, so a CI job or a hook needs one command. If the update fails, the scan goes on with the database already downloaded and says so.
 - The Action runs on macOS and Windows runners as well as Linux, and is tested on all three.
 - The files on each GitHub release come with signed build provenance: `gh attestation verify <file> --repo professor3333/PatchSight` checks that this repository's release workflow built them from the tagged commit ([how to verify](SECURITY.md#verifying-what-you-download)).
 

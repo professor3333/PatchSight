@@ -89,3 +89,14 @@ def test_the_package_metadata_links_the_changelog() -> None:
     urls = tomllib.loads((ROOT / "pyproject.toml").read_text("utf-8"))["project"]["urls"]
     assert urls["Changelog"] == f"{urls['Source']}/blob/main/CHANGELOG.md"
     assert urls["Documentation"] == f"{urls['Source']}/blob/main/docs/README.md"
+
+
+def test_the_docs_pin_the_package_version() -> None:
+    """The README, the PyPI page and the hook manifest show the release being prepared, so
+    what a reader copies is what the tag runs."""
+    version = tomllib.loads((ROOT / "pyproject.toml").read_text("utf-8"))["project"]["version"]
+    pin = re.compile(r"PatchSight@v([0-9][^\s`]*)|^\s*#?\s*rev: v(\S+)$", re.M)
+    for name in ("README.md", "docs/pypi.md", ".pre-commit-hooks.yaml"):
+        text = (ROOT / name).read_text("utf-8")
+        found = {action or hook for action, hook in pin.findall(text)}
+        assert found == {version}, f"{name} pins {sorted(found)}, not {version}"

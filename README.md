@@ -113,6 +113,7 @@ patchsight scan . --format json                           # machine-readable out
 patchsight scan . --format sarif > patchsight.sarif       # SARIF 2.1.0, for code scanning
 patchsight scan . --format markdown > patchsight.md       # every alert, for a PR comment or job summary
 patchsight scan . --fail-on called                        # exit 1 if any alert is CALLED (CI gate)
+patchsight scan . --update-db                             # update the database first, if there is a newer one
 patchsight explain GHSA-87cj-px37-rc3x                    # why these symbols, with evidence
 patchsight report GHSA-87cj-px37-rc3x                     # draft an issue if the symbols look wrong
 patchsight vex . --approvals patchsight-vex.toml          # OpenVEX for the statements you approved

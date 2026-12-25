@@ -29,6 +29,7 @@ PatchSight needs Python 3.12 or newer, and is tested on Python 3.12, 3.13 and 3.
 | `--format sarif` | SARIF 2.1.0 for GitHub code scanning and other SARIF readers |
 | `--format markdown` | Every alert, for a pull-request comment or a CI job summary |
 | `--fail-on called` | Exit 1 if any alert is CALLED: a CI gate (`unknown` also fails on UNKNOWN) |
+| `--update-db` | Download the latest database first if there is a newer one, as `db update` does; if that fails, scan with the one already downloaded |
 | `--db PATH` | Use a specific database file (or set `PATCHSIGHT_DB`) |
 | `patchsight explain ID` | Why the database lists an advisory's symbols: confidence, models, rationale and the changed lines; or why it has none |
 | `patchsight report ID` | Draft a GitHub issue saying an advisory's symbols look wrong, filled with the `explain` output. Nothing is sent: you review and submit it |

@@ -48,6 +48,10 @@ The full list is in [docs/proposal.md](docs/proposal.md); the ones changes most 
 - **Only measured numbers.** A change to a prompt, model, validator or ranker comes with
   evaluation numbers before and after (see [docs/experiments.md](docs/experiments.md)).
   Choices people will question get a short record in [docs/adr/](docs/adr/).
+- **Text files are UTF-8 on every system:** pass `encoding="utf-8"` to every `read_text`,
+  `write_text` and text-mode `open`, as Windows would otherwise use its own encoding.
+  `tests/test_text_encoding.py` checks `src/` and `scripts/`, and the `compat` job in CI runs
+  the tests on Linux, macOS and Windows.
 - **Workflows pin every action to a full commit SHA**, with its release in a comment, and
   start read-only; a job that needs to write says why on the permission's line.
   `tests/test_workflows.py` checks the workflows and `action.yml`.

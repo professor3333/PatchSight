@@ -20,6 +20,8 @@ patchsight db update      # download the latest symbol database (SHA-256 verifie
 patchsight scan .         # scan the lockfile and the code under .
 ```
 
+PatchSight needs Python 3.12 or newer, and is tested on Python 3.12, 3.13 and 3.14 on Linux, macOS and Windows.
+
 | Option | What it does |
 |:---|:---|
 | `--lockfile PATH` | Scan a specific lockfile: `requirements.txt`, `uv.lock` or `poetry.lock` (default: the first found, in that order) |

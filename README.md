@@ -102,6 +102,8 @@ patchsight db update                  # download the latest symbol database (SHA
 patchsight scan .                     # scan the lockfile and the code under .
 ```
 
+PatchSight needs Python 3.12 or newer. Every push runs its tests on Python 3.12, 3.13 and 3.14, on Linux, macOS and Windows.
+
 <details>
 <summary><b>More options</b></summary>
 
@@ -226,6 +228,8 @@ jobs:
 | `github-token` | the job's token | Token for the comment |
 
 Outputs: `sarif-file`, `report-file` (the markdown report), `alerts`, `called` and `unknown`.
+
+The Action runs on Linux runners, where it is tested; on Windows, install the CLI with `pip install patchsight` in a step and run it there instead.
 
 The Action keeps the symbol database between runs with `actions/cache`, under a key that changes once a day (UTC), so a repository's workflows download it at most once a day.
 

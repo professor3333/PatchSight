@@ -126,7 +126,7 @@ def test_severity_never_moves_an_alert_to_another_verdict_group(
 
 
 def _scan(tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
-          facts: list[AdvisoryFacts], *options: str) -> str:  # fmt: skip
+          facts: list[AdvisoryFacts], *options: str, charset: str = "utf-8") -> str:  # fmt: skip
     project = tmp_path / "project"
     project.mkdir(exist_ok=True)
     (project / "requirements.txt").write_text("PyYAML==5.3.1\n")
@@ -137,9 +137,24 @@ def _scan(tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
     ids = [RECORD.vulnerability]
     monkeypatch.setattr(run.osv_client, "query",
                         lambda packages, client=None: dict.fromkeys(packages, ids))  # fmt: skip
-    result = CliRunner().invoke(app, ["scan", str(project), "--db", str(database), *options])
+    runner = CliRunner(charset=charset)
+    result = runner.invoke(app, ["scan", str(project), "--db", str(database), *options])
     assert result.exit_code == 0, result.output
-    return result.output
+    return result.output if charset == "utf-8" else result.stdout_bytes.decode("utf-8")
+
+
+def test_reports_are_utf8_whatever_the_locale(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """On Windows, output redirected to a file is cp1252 with CRLF line ends unless the CLI
+    says otherwise, and cp1252 has no "→": the Markdown report used to fail part-way."""
+    facts = _described()
+    expected = _scan(tmp_path, monkeypatch, facts, "--format", "markdown")
+    assert "\u2192" in expected
+    for fmt in ("markdown", "text"):
+        assert _scan(tmp_path, monkeypatch, facts, "--format", fmt, charset="cp1252") == _scan(
+            tmp_path, monkeypatch, facts, "--format", fmt
+        )
 
 
 def _described() -> list[AdvisoryFacts]:

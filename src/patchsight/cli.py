@@ -4,6 +4,8 @@ This module is on the hot path: it must never import ``patchsight.pipeline``,
 ``patchsight.eval`` or any LLM client. ``tests/test_import_boundary.py`` enforces this.
 """
 
+import io
+import sys
 from pathlib import Path
 from typing import Annotated
 
@@ -25,6 +27,19 @@ def _print_version(value: bool) -> None:
         raise typer.Exit
 
 
+def _portable_stdout() -> None:
+    """Write redirected output as UTF-8 with ``\\n`` line ends: the same bytes on every system.
+
+    On Windows, output to a file or a pipe is otherwise encoded as cp1252, which has no "→",
+    so a Markdown report failed part-way, with the exit status that ``--fail-on`` gives a
+    CALLED alert; and its lines ended in CRLF, so the Action did not recognise its own report.
+    A terminal is left as it is.
+    """
+    stream = sys.stdout
+    if isinstance(stream, io.TextIOWrapper) and not stream.isatty():
+        stream.reconfigure(encoding="utf-8", errors="surrogateescape", newline="\n")
+
+
 @app.callback()
 def main(
     version: Annotated[
@@ -38,6 +53,7 @@ def main(
     ] = False,
 ) -> None:
     """Symbol-level vulnerability triage for Python dependencies."""
+    _portable_stdout()
 
 
 db_app = typer.Typer(help="Download and inspect the symbol database.", no_args_is_help=True)

@@ -1,0 +1,19 @@
+# PatchSight as a pre-commit hook (https://pre-commit.com). In .pre-commit-config.yaml:
+#
+#   - repo: https://github.com/professor3333/PatchSight
+#     rev: v0.14.0
+#     hooks:
+#       - id: patchsight
+#
+# The hook runs when a lockfile or Python file changes, updates the database if there is a
+# newer one, and fails the commit if an alert is CALLED. Its output appears only then.
+# It asks OSV and the database server, like any scan; it sends no code. Needs Python 3.12+.
+- id: patchsight
+  name: patchsight
+  description: Rank dependency alerts by whether your code calls the vulnerable functions.
+  entry: patchsight scan --update-db
+  args: [--fail-on, called]
+  language: python
+  pass_filenames: false
+  require_serial: true
+  files: (^|/)(requirements[^/]*\.txt|requirements/[^/]+\.txt|uv\.lock|poetry\.lock)$|\.py$

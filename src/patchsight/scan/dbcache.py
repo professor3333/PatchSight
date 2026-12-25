@@ -7,7 +7,9 @@ back (ADR 0006). The nightly pipeline keeps it on the ``db-pointer`` branch; the
 
 ``update`` downloads over HTTPS only, verifies the SHA-256, checks the schema version by
 opening the file, and only then replaces the cached copy, so a failed or tampered download
-never takes the place of a working database.
+never takes the place of a working database. A failure that may pass (no connection, a
+timeout, a server error or 429) is tried again, up to four times in all; whatever still
+fails is a ``DatabaseError`` that names the URL.
 """
 
 import gzip
@@ -21,6 +23,7 @@ from typing import Literal
 
 import httpx
 from pydantic import BaseModel, ConfigDict
+from tenacity import retry, retry_if_exception_type, stop_after_attempt, wait_exponential
 
 from patchsight.db import SCHEMA_VERSION, DatabaseError, SymbolDatabase
 
@@ -28,6 +31,7 @@ _RAW = "https://raw.githubusercontent.com/professor3333/PatchSight"
 POINTER_URLS = (f"{_RAW}/db-pointer/latest.json", f"{_RAW}/main/releases/latest.json")
 POINTER_URL = POINTER_URLS[-1]
 _CHUNK = 1 << 20
+TRIES = 4
 
 
 class Pointer(BaseModel):
@@ -58,15 +62,65 @@ def _https(url: str) -> str:
     return url
 
 
+class _Retryable(Exception):
+    """A failure that may pass: no connection, a timeout, a server error or 429."""
+
+
+_retrying = retry(
+    retry=retry_if_exception_type(_Retryable),
+    stop=stop_after_attempt(TRIES),
+    wait=wait_exponential(multiplier=1, max=10),
+    reraise=True,
+)
+
+
+def _check(response: httpx.Response, url: str) -> None:
+    if response.status_code >= 500 or response.status_code == 429:
+        raise _Retryable(f"{url} answered HTTP {response.status_code}")
+    if response.is_error:
+        raise DatabaseError(f"{url} answered HTTP {response.status_code}")
+
+
+@_retrying
+def _get_pointer(client: httpx.Client, url: str) -> httpx.Response | None:
+    """The pointer at ``url``, or None if there is none."""
+    try:
+        response = client.get(url)
+    except httpx.TransportError as error:
+        raise _Retryable(f"{url}: {error}") from error
+    if response.status_code == 404:
+        return None
+    _check(response, url)
+    return response
+
+
+@_retrying
+def _download(client: httpx.Client, url: str, path: Path) -> str:
+    """Write ``url`` to ``path`` from the start, and return the SHA-256 of what was written."""
+    digest = hashlib.sha256()
+    try:
+        with client.stream("GET", url) as response:
+            _check(response, url)
+            with path.open("wb") as handle:
+                for chunk in response.iter_bytes(_CHUNK):
+                    handle.write(chunk)
+                    digest.update(chunk)
+    except httpx.TransportError as error:
+        raise _Retryable(f"{url}: {error}") from error
+    return digest.hexdigest()
+
+
 def fetch_pointer(client: httpx.Client, urls: str | Sequence[str] = POINTER_URLS) -> Pointer:
     """The first published pointer among ``urls``. Only "not found" moves on to the next;
-    any other failure is an error, never a silent fallback."""
+    any other failure is an error, never a silent fallback: the copy on ``main`` can be
+    older than the one on ``db-pointer``."""
     for url in (urls,) if isinstance(urls, str) else urls:
-        response = client.get(_https(url))
-        if response.status_code == 404:
-            continue
-        response.raise_for_status()
-        break
+        try:
+            response = _get_pointer(client, _https(url))
+        except _Retryable as error:
+            raise DatabaseError(f"{error}, {TRIES} times") from None
+        if response is not None:
+            break
     else:
         raise DatabaseError("no database has been published yet")
     pointer = Pointer.model_validate_json(response.content)
@@ -98,14 +152,15 @@ def update(
 
         target.parent.mkdir(parents=True, exist_ok=True)
         download = target.with_name(target.name + ".download")
-        digest = hashlib.sha256()
-        with client.stream("GET", _https(pointer.url)) as response:
-            response.raise_for_status()
-            with download.open("wb") as handle:
-                for chunk in response.iter_bytes(_CHUNK):
-                    handle.write(chunk)
-                    digest.update(chunk)
-        if digest.hexdigest() != pointer.sha256:
+        try:
+            sha256 = _download(client, _https(pointer.url), download)
+        except _Retryable as error:
+            download.unlink(missing_ok=True)
+            raise DatabaseError(f"{error}, {TRIES} times") from None
+        except DatabaseError:
+            download.unlink(missing_ok=True)
+            raise
+        if sha256 != pointer.sha256:
             download.unlink(missing_ok=True)
             raise DatabaseError("the downloaded database does not match the published SHA-256")
 

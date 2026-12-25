@@ -19,6 +19,13 @@ POINTER = "https://example.org/latest.json"
 ASSET = "https://example.org/patchsight-db-2026.11.15.sqlite.gz"
 
 
+@pytest.fixture(autouse=True)
+def _no_waiting(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Retries happen at once here; the real waits back off for up to 10 s."""
+    for function in (dbcache._get_pointer, dbcache._download):
+        monkeypatch.setattr(function.retry, "sleep", lambda seconds: None)  # type: ignore[attr-defined]
+
+
 def _database(path: Path) -> Path:
     db.write(path, [], {}, {"db_version": "2026.11.15", "built_at": datetime.now(UTC).isoformat()})
     return path
@@ -135,12 +142,16 @@ def test_pointer_falls_back_only_when_the_first_is_not_found(tmp_path: Path) -> 
     assert dbcache.update(client, (missing, POINTER), target)[0] == "updated"
     assert hits["pointer"] == 1
 
+    asked: list[str] = []
+
     def broken(request: httpx.Request) -> httpx.Response:
+        asked.append(str(request.url))
         return httpx.Response(500)
 
     failing = httpx.Client(transport=httpx.MockTransport(broken))
-    with pytest.raises(httpx.HTTPStatusError):  # an error is never a silent fallback
+    with pytest.raises(db.DatabaseError, match="HTTP 500, 4 times"):
         dbcache.fetch_pointer(failing, (POINTER, missing))
+    assert asked == [POINTER] * dbcache.TRIES  # an error is never a silent fallback
     with pytest.raises(db.DatabaseError, match="no database has been published"):
         dbcache.fetch_pointer(client, (missing, missing))
 
@@ -148,3 +159,64 @@ def test_pointer_falls_back_only_when_the_first_is_not_found(tmp_path: Path) -> 
 def test_the_cli_reads_the_pointer_branch_first() -> None:
     assert dbcache.POINTER_URLS[0].endswith("/db-pointer/latest.json")
     assert dbcache.POINTER_URLS[-1].endswith("/main/releases/latest.json")
+
+
+def test_a_busy_server_is_tried_again(tmp_path: Path) -> None:
+    """GitHub's raw host sometimes answers 503 under load, and a download can drop."""
+    payload = gzip.compress(_database(tmp_path / "source.sqlite").read_bytes(), mtime=0)
+    pointer = {
+        "db_version": "2026.11.15", "schema_version": db.SCHEMA_VERSION, "url": ASSET,
+        "sha256": hashlib.sha256(payload).hexdigest(), "size": len(payload),
+        "built_at": datetime.now(UTC).isoformat(), "records": 0,
+    }  # fmt: skip
+    hits = {"pointer": 0, "asset": 0}
+
+    def flaky(request: httpx.Request) -> httpx.Response:
+        if str(request.url) == POINTER:
+            hits["pointer"] += 1
+            if hits["pointer"] <= 2:
+                return httpx.Response(503, text="Backend.max_conn reached")
+            return httpx.Response(200, json=pointer)
+        hits["asset"] += 1
+        if hits["asset"] == 1:
+            raise httpx.ReadError("connection reset", request=request)
+        return httpx.Response(200, content=payload)
+
+    client = httpx.Client(transport=httpx.MockTransport(flaky))
+    target = tmp_path / "cache" / "patchsight.sqlite"
+    assert dbcache.update(client, POINTER, target)[0] == "updated"
+    assert hits == {"pointer": 3, "asset": 2}
+    assert db.SymbolDatabase(target).meta["db_version"] == "2026.11.15"
+
+
+@pytest.mark.parametrize(("status", "tries"), [(503, dbcache.TRIES), (403, 1)])
+def test_a_failed_download_is_one_clean_error(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, status: int, tries: int
+) -> None:
+    """A server error is tried again and a refusal is not; either way db update prints one
+    line and exits 2, and leaves no partial file."""
+    client, _ = _server(tmp_path)
+    pointer = client.get(POINTER).json()
+    asked = {"asset": 0}
+
+    def refusing(request: httpx.Request) -> httpx.Response:
+        if str(request.url) == dbcache.POINTER_URLS[0]:  # where the CLI looks first
+            return httpx.Response(200, json=pointer)
+        if str(request.url) == ASSET:
+            asked["asset"] += 1
+            return httpx.Response(status)
+        return httpx.Response(404)
+
+    real_client = httpx.Client
+    monkeypatch.setattr(
+        dbcache.httpx, "Client",
+        lambda **kwargs: real_client(transport=httpx.MockTransport(refusing)),
+    )  # fmt: skip
+    monkeypatch.setenv("PATCHSIGHT_CACHE", str(tmp_path / "cache"))
+    result = CliRunner().invoke(app, ["db", "update"])
+    assert result.exit_code == 2, result.output
+    assert result.output == f"error: {ASSET} answered HTTP {status}" + (
+        f", {dbcache.TRIES} times\n" if tries > 1 else "\n"
+    )
+    assert asked["asset"] == tries
+    assert list((tmp_path / "cache").iterdir()) == []

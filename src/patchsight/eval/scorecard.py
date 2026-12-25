@@ -108,14 +108,16 @@ def _share(share: Share) -> str:
 
 
 def _holdout(reports: Path, dotted: bool) -> RuleResult:
-    holdout = HoldoutEvaluation.model_validate_json((reports / f"{HOLDOUT}.json").read_text())
+    holdout = HoldoutEvaluation.model_validate_json(
+        (reports / f"{HOLDOUT}.json").read_text(encoding="utf-8")
+    )
     variant = "dotted" if dotted else "exact"
     return next(r for r in holdout.results if r.variant == variant)
 
 
 def extraction_f1(reports: Path) -> Row:
     path = reports / f"extraction-dunlap-all-{EXTRACTOR}.json"
-    s = ExtractionRun.model_validate_json(path.read_text()).extraction
+    s = ExtractionRun.model_validate_json(path.read_text(encoding="utf-8")).extraction
     ci = s.f1_ci95
     measured = f"F1 {s.f1:.3f}" + (f" (95% CI {ci.low:.2f} to {ci.high:.2f})" if ci else "")
     status: Status = "missed"
@@ -128,7 +130,7 @@ def extraction_f1(reports: Path) -> Row:
 
 def holdout_recall(reports: Path, dotted: bool) -> Row:
     path = reports / f"{HOLDOUT}.json"
-    holdout = HoldoutEvaluation.model_validate_json(path.read_text())
+    holdout = HoldoutEvaluation.model_validate_json(path.read_text(encoding="utf-8"))
     s = _holdout(reports, dotted).safety_overall
     measured = (f"{s.recall:.3f} ({s.truth_found:,} of {s.truth_symbols:,} labelled symbols); "
                 f"ChangedFuncs {holdout.changedfuncs_safety.recall:.3f}")  # fmt: skip
@@ -139,7 +141,9 @@ def holdout_recall(reports: Path, dotted: bool) -> Row:
 
 def high_confidence_misses(reports: Path, dotted: bool) -> Row:
     tiers_path = reports / f"{DUNLAP_TEST_TIERS}.json"
-    tiers = [TierScores.model_validate(t) for t in json.loads(tiers_path.read_text())]
+    tiers = [
+        TierScores.model_validate(t) for t in json.loads(tiers_path.read_text(encoding="utf-8"))
+    ]
     chosen = next(t for t in tiers if t.rule == CHOSEN_RULE and t.require_public and t.fallback)
     high = chosen.safety_high
     test = wilson(round(high.miss_rate * high.reports), high.reports)
@@ -168,10 +172,10 @@ def python_gold(reports: Path) -> Row:
     if not path.exists():
         return Row(target=target, threshold=threshold, measured="—",
                    status="not measured yet", sources=("labelling-guideline.md",))  # fmt: skip
-    scores = [GoldScores.model_validate(s) for s in json.loads(path.read_text())]
+    scores = [GoldScores.model_validate(s) for s in json.loads(path.read_text(encoding="utf-8"))]
     f1 = {s.labels: s.strict.f1 for s in scores if s.system == "Extractor alone"}
     go_path = reports / f"extraction-dunlap-all-{EXTRACTOR}.json"
-    go = ExtractionRun.model_validate_json(go_path.read_text()).extraction.f1
+    go = ExtractionRun.model_validate_json(go_path.read_text(encoding="utf-8")).extraction.f1
     return Row(target=target, threshold=threshold,
                measured=f"F1 {f1[FINAL]:.3f} on the final labels, {f1[AGREED]:.3f} where both "
                         f"rounds agree, {f1[FIRST]:.3f} on round 1 alone; Go {go:.3f}",
@@ -189,13 +193,15 @@ def locator(reports: Path) -> Row:
         LOCATOR_SAMPLES[-1],
     )
     path = reports / f"locator-{sample}.json"
-    heuristics = LocatorReport.model_validate_json(path.read_text())
+    heuristics = LocatorReport.model_validate_json(path.read_text(encoding="utf-8"))
     scores = list(heuristics.scores)
     by_change = heuristics.scored_by_change
     sources = [path]
     agent_path = reports / f"locator-{sample}-{LOCATOR_AGENT}.json"
     if agent_path.exists():
-        report = LocatorReport.model_validate(json.loads(agent_path.read_text())["report"])
+        report = LocatorReport.model_validate(
+            json.loads(agent_path.read_text(encoding="utf-8"))["report"]
+        )
         scores = [*report.scores, *scores]
         by_change = report.scored_by_change
         sources.insert(0, agent_path)
@@ -232,13 +238,15 @@ def schema_valid(reports: Path) -> Row:
     sources = []
     for tag in (EXTRACTOR, SECOND):
         path = reports / f"extraction-dunlap-all-{tag}.json"
-        status = ExtractionRun.model_validate_json(path.read_text()).status
+        status = ExtractionRun.model_validate_json(path.read_text(encoding="utf-8")).status
         sent = sum(n for s, n in status.items() if s != "no_candidates")
         shares.append((f"{LABELS[tag]}, Dunlap", wilson(sent - status.get("dead_letter", 0), sent)))
         sources.append(_source(path))
     operations = reports / "operations.json"
     backfill = Counter[str]()
-    for session in OperationsReport.model_validate_json(operations.read_text()).sessions:
+    for session in OperationsReport.model_validate_json(
+        operations.read_text(encoding="utf-8")
+    ).sessions:
         if session.mode == "pypi":
             backfill.update(session.status)
     sent = backfill.total()
@@ -263,7 +271,10 @@ def citations(root: Path) -> Row:
 def false_suppressions(reports: Path) -> Row:
     database_path = latest(reports, "reachability-fixtures")
     labelled_path = reports / "reachability-fixtures-labelled.json"
-    runs = [FixtureRun.model_validate_json(p.read_text()) for p in (database_path, labelled_path)]
+    runs = [
+        FixtureRun.model_validate_json(p.read_text(encoding="utf-8"))
+        for p in (database_path, labelled_path)
+    ]
     calling = sum(o.calls for o in runs[0].outcomes)
     measured = "; ".join(
         f"{len(r.false_suppressions)} with "
@@ -278,7 +289,7 @@ def false_suppressions(reports: Path) -> Row:
 
 def _panel(reports: Path) -> tuple[Path, PanelReport]:
     path = latest(reports, "panel")
-    return path, PanelReport.model_validate_json(path.read_text())
+    return path, PanelReport.model_validate_json(path.read_text(encoding="utf-8"))
 
 
 def coverage(reports: Path) -> Row:
@@ -314,7 +325,7 @@ def prompt_tokens(reports: Path) -> Row:
     sources = []
     for benchmark, label in (("dunlap-all", "Dunlap"), ("go-holdout-v1", "Go holdout")):
         path = reports / f"extraction-{benchmark}-{EXTRACTOR}.json"
-        run = ExtractionRun.model_validate_json(path.read_text())
+        run = ExtractionRun.model_validate_json(path.read_text(encoding="utf-8"))
         sent = [o.prompt_tokens for o in run.outcomes if o.calls]
         medians.append((label, statistics.median(sent), len(sent)))
         sources.append(_source(path))
@@ -329,7 +340,7 @@ def nightly_dead_letters(reports: Path) -> Row:
     path = reports / "operations.json"
     outcomes = Counter[str]()
     nights = 0
-    for night in OperationsReport.model_validate_json(path.read_text()).nightly:
+    for night in OperationsReport.model_validate_json(path.read_text(encoding="utf-8")).nightly:
         if night.extraction:
             nights += 1
             outcomes.update(night.extraction)
@@ -349,12 +360,14 @@ def extraction_splits(reports: Path) -> list[SplitRow]:
     found = []
     benchmarks = {"dunlap-all": "Dunlap, all", "dunlap-dev": "Dunlap, dev",
                   "dunlap-test": "Dunlap, test", "go-holdout-v1": "Go holdout"}  # fmt: skip
-    keyword = KeywordReport.model_validate_json((reports / f"{KEYWORD}.json").read_text())
+    keyword = KeywordReport.model_validate_json(
+        (reports / f"{KEYWORD}.json").read_text(encoding="utf-8")
+    )
     keyword_f1 = {("dunlap-" + s.split if s.benchmark == "dunlap-v1" else s.benchmark):
                   s.keyword.f1 for s in keyword.splits}  # fmt: skip
     for benchmark, label in benchmarks.items():
         path = reports / f"extraction-{benchmark}-{EXTRACTOR}.json"
-        run = ExtractionRun.model_validate_json(path.read_text())
+        run = ExtractionRun.model_validate_json(path.read_text(encoding="utf-8"))
         found.append(SplitRow(split=label, scores=run.extraction,
                               changedfuncs_f1=run.changedfuncs.f1,
                               keyword_f1=keyword_f1[benchmark],
@@ -362,7 +375,9 @@ def extraction_splits(reports: Path) -> list[SplitRow]:
     gold = reports / f"{GOLD}-eval.json"
     label = f"Python gold set ({DECLARED} declared)"
     if gold.exists():
-        scores = [GoldScores.model_validate(s) for s in json.loads(gold.read_text())]
+        scores = [
+            GoldScores.model_validate(s) for s in json.loads(gold.read_text(encoding="utf-8"))
+        ]
         strict = next(
             s for s in scores if s.system == "Extractor alone" and s.labels == FINAL
         ).strict

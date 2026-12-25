@@ -1183,7 +1183,9 @@ def _write_injection_report(root: Path, part: str, primary: str, secondary: str)
 
     plans = [
         injection.Plan.model_validate(p)
-        for p in json.loads((root / INJECTION_DIR / f"injection-plans-{part}.json").read_text())
+        for p in json.loads(
+            (root / INJECTION_DIR / f"injection-plans-{part}.json").read_text(encoding="utf-8")
+        )
     ]
     data = bundle.load(root / DUNLAP_BUNDLE)
     truth = {r.id: set(r.symbols) for r in data.reports}
@@ -1246,7 +1248,10 @@ def injection_suite_command(
     plans_path = root / INJECTION_DIR / f"injection-plans-{split}.json"
     try:
         if plans_path.exists():
-            plans = [injection.Plan.model_validate(p) for p in json.loads(plans_path.read_text())]
+            plans = [
+                injection.Plan.model_validate(p)
+                for p in json.loads(plans_path.read_text(encoding="utf-8"))
+            ]
         else:
             plans = injection.select(
                 github, llm_config, primary_role, template, counter, chosen, advisories, sample
@@ -2198,7 +2203,9 @@ def locator_sample_command(
     left_out = frozenset(
         c.vulnerability
         for path in exclude or ()
-        for c in masked.MaskedSample.model_validate_json((root / path).read_text()).cases
+        for c in masked.MaskedSample.model_validate_json(
+            (root / path).read_text(encoding="utf-8")
+        ).cases
     )
     manifest, dump = _load_verified(root)
     by_id, groups, _ = _fix_groups(dump)

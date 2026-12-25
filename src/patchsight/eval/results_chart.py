@@ -63,8 +63,12 @@ class Bar:
 
 def bars(root: Path) -> list[Bar]:
     """The systems in the README's headline table, best first, from the committed reports."""
-    run = ExtractionRun.model_validate_json((root / REPORTS / f"{EXTRACTION}.json").read_text())
-    keyword = KeywordReport.model_validate_json((root / REPORTS / f"{KEYWORD}.json").read_text())
+    run = ExtractionRun.model_validate_json(
+        (root / REPORTS / f"{EXTRACTION}.json").read_text(encoding="utf-8")
+    )
+    keyword = KeywordReport.model_validate_json(
+        (root / REPORTS / f"{KEYWORD}.json").read_text(encoding="utf-8")
+    )
     kw = next(s.keyword for s in keyword.splits if s.benchmark == "dunlap-v1" and s.split == "all")
     ours, base = run.extraction, run.changedfuncs
     found = [

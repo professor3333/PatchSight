@@ -7,9 +7,19 @@ from pathlib import Path
 
 import pytest
 
-# The Action runs its steps from the virtual environment's bin/ directory, so it needs a Linux
-# or macOS runner; on Windows, plain ``bash`` is the launcher for WSL, not Git's bash.
-pytestmark = pytest.mark.skipif(sys.platform == "win32", reason="the Action runs on Linux/macOS")
+
+def _bash() -> str | None:
+    """On Windows, Git's bash: GitHub's Windows runners use it for ``shell: bash``, and plain
+    ``bash`` there is the launcher for WSL."""
+    if sys.platform != "win32":
+        return "bash"
+    programs = Path(os.environ.get("PROGRAMFILES", r"C:\Program Files"))
+    git_bash = programs / "Git" / "bin" / "bash.exe"
+    return str(git_bash) if git_bash.is_file() else None
+
+
+BASH = _bash()
+pytestmark = pytest.mark.skipif(BASH is None, reason="needs Git's bash on Windows")
 
 SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "pr-comment.sh"
 STUB = """#!/usr/bin/env bash
@@ -28,19 +38,23 @@ def _run(tmp_path: Path, report: str | None = "<!-- patchsight -->\n## PatchSigh
          number: str = "12", **env: str) -> Run:  # fmt: skip
     bin_dir = tmp_path / "bin"
     bin_dir.mkdir(exist_ok=True)
-    (bin_dir / "gh").write_text(STUB)
+    # Bytes, not text: on Windows write_text would end each line in CRLF, which bash and the
+    # script's marker check both refuse. The CLI writes reports with LF on every system.
+    (bin_dir / "gh").write_bytes(STUB.encode())
     (bin_dir / "gh").chmod(0o755)
     path = tmp_path / "report.md"
     if report is not None:
-        path.write_text(report)
+        path.write_bytes(report.encode())
     log = tmp_path / "gh.log"
+    system = {k: os.environ[k] for k in ("SYSTEMROOT",) if k in os.environ}  # Windows needs it
+    assert BASH is not None
     result = subprocess.run(
-        ["bash", str(SCRIPT)], capture_output=True, text=True, check=False,  # noqa: S607
+        [BASH, str(SCRIPT)], capture_output=True, text=True, check=False,
         env={"PATH": f"{bin_dir}{os.pathsep}{os.environ['PATH']}", "GH_LOG": str(log),
              "GH_TOKEN": "t", "REPOSITORY": "owner/repo", "NUMBER": number,
-             "REPORT": str(path), **env},
+             "REPORT": str(path), **system, **env},
     )  # fmt: skip
-    calls = log.read_text().splitlines() if log.exists() else []
+    calls = log.read_text(encoding="utf-8").splitlines() if log.exists() else []
     return result, calls
 
 

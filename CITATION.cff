@@ -14,8 +14,8 @@ abstract: >-
   analysis only and no model at scan time.
 authors:
   - alias: Niroj33
-version: 0.13.0
-date-released: "2026-12-21"
+version: 0.14.0
+date-released: "2026-12-25"
 license: Apache-2.0
 repository-code: "https://github.com/professor3333/PatchSight"
 url: "https://professor3333.github.io/PatchSight/"

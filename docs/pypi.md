@@ -41,7 +41,7 @@ As a [pre-commit](https://pre-commit.com) hook, it scans when a commit changes a
 In GitHub Actions, the [PatchSight action](https://github.com/professor3333/PatchSight#in-ci-the-github-action) scans, uploads the SARIF report to code scanning, writes the full report to the job summary and, with `comment: "true"` (and `pull-requests: write`), keeps one pull-request comment up to date:
 
 ```yaml
-- uses: professor3333/PatchSight@v0.13.0
+- uses: professor3333/PatchSight@v0.14.0
   with:
     fail-on: called
     comment: "true"

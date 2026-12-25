@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.14.0] - 2026-12-25
+
 ### Added
 
 - A [pre-commit](https://pre-commit.com) hook, `id: patchsight`: it scans when a commit changes a lockfile or a Python file and stops the commit on a CALLED alert ([how](README.md#before-each-commit-the-pre-commit-hook)).
@@ -162,7 +164,8 @@ Found by the new reachability fixtures, so that none of them is falsely suppress
 - `--fail-on <verdict>` for CI gates.
 - `patchsight db update` downloads the current symbol database over HTTPS, checks its SHA-256 and schema, and swaps it in; `db info` says which database a scan uses.
 
-[Unreleased]: https://github.com/professor3333/PatchSight/compare/v0.13.0...HEAD
+[Unreleased]: https://github.com/professor3333/PatchSight/compare/v0.14.0...HEAD
+[0.14.0]: https://github.com/professor3333/PatchSight/compare/v0.13.0...v0.14.0
 [0.13.0]: https://github.com/professor3333/PatchSight/compare/v0.12.0...v0.13.0
 [0.12.0]: https://github.com/professor3333/PatchSight/compare/v0.11.1...v0.12.0
 [0.11.1]: https://github.com/professor3333/PatchSight/compare/v0.11.0...v0.11.1

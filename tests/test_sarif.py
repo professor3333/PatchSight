@@ -1,6 +1,8 @@
 """SARIF 2.1.0 output: every alert is a result, ranked by level, with stable identities."""
 
 import json
+import os
+import posixpath
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -138,17 +140,21 @@ def test_run_properties_keep_the_database_unpinned_packages_and_the_caveat() -> 
         ("app/x.py", "src", "src/app/x.py"),
         ("x.py", "../other", "../other/x.py"),
         ("/abs/x.py", "", "file:///abs/x.py"),
+        ("/my project/x.py", "", "file:///my%20project/x.py"),
     ],
 )
 def test_uris_stay_relative_to_where_the_scan_runs(path: str, base: str, expected: str) -> None:
     assert uri(path, base) == expected
 
 
-def test_scan_cli_writes_sarif(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    project = tmp_path / "project"
-    (project / "app").mkdir(parents=True)
-    (project / "requirements.txt").write_text("PyYAML==5.3.1\n")
-    (project / "app/config.py").write_text("import yaml\n\nyaml.full_load(open('c'))\n")
+def _cli_scan(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, project: str = "project"
+) -> dict[str, Any]:
+    """Scan ``tmp_path/project`` (which calls yaml.full_load) from ``tmp_path``, as SARIF."""
+    root = tmp_path / project
+    (root / "app").mkdir(parents=True)
+    (root / "requirements.txt").write_text("PyYAML==5.3.1\n")
+    (root / "app/config.py").write_text("import yaml\n\nyaml.full_load(open('c'))\n")
     record = db.Record(
         vulnerability="GHSA-0001-0001-0001", package="pyyaml", confidence="low",
         source="fallback", import_roots=("yaml",), entry_points=("yaml.full_load",),
@@ -166,15 +172,59 @@ def test_scan_cli_writes_sarif(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) 
         lambda packages, client=None: {p: ["GHSA-0001-0001-0001"] for p in packages},
     )
     monkeypatch.chdir(tmp_path)
-    result = CliRunner().invoke(
-        app, ["scan", "project", "--db", str(database), "--format", "sarif"]
-    )
+    result = CliRunner().invoke(app, ["scan", project, "--db", str(database), "--format", "sarif"])
     assert result.exit_code == 0, result.output
-    log = json.loads(result.output)
+    log: dict[str, Any] = json.loads(result.output)
     _assert_valid(log)
+    return log
+
+
+def _first_location(log: dict[str, Any]) -> tuple[str, int]:
     (only,) = log["runs"][0]["results"]
     assert only["level"] == "error"
     location = only["locations"][0]["physicalLocation"]
-    assert (location["artifactLocation"]["uri"], location["region"]["startLine"]) == (
-        "project/app/config.py", 3,
-    )  # fmt: skip
+    return location["artifactLocation"]["uri"], location["region"]["startLine"]
+
+
+def test_scan_cli_writes_sarif(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    log = _cli_scan(tmp_path, monkeypatch)
+    assert _first_location(log) == ("project/app/config.py", 3)
+
+
+def test_a_nested_directory_is_joined_with_slashes(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Windows spells the relative path ``services\\api``; a SARIF URI needs ``/``."""
+    log = _cli_scan(tmp_path, monkeypatch, project="services/api")
+    assert _first_location(log) == ("services/api/app/config.py", 3)
+
+
+def test_a_directory_on_another_drive_gets_file_uris(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """On Windows, a directory on another drive has no relative path: relpath raises."""
+
+    def no_relative_path(path: str, start: str | None = None) -> str:
+        raise ValueError("path is on mount 'D:', start on mount 'C:'")
+
+    monkeypatch.setattr(os.path, "relpath", no_relative_path)
+    log = _cli_scan(tmp_path, monkeypatch)
+    root = (tmp_path / "project").resolve().as_uri()
+    assert _first_location(log) == (f"{root}/app/config.py", 3)
+
+
+@pytest.mark.parametrize(
+    ("path", "base", "expected"),
+    [
+        ("app/x.py", "D:/project", "file:///D:/project/app/x.py"),
+        ("D:/project/requirements.txt", "", "file:///D:/project/requirements.txt"),
+        ("app/x.py", "//server/share/project", "file://server/share/project/app/x.py"),
+        ("app/x.py", "D:/my project", "file:///D:/my%20project/app/x.py"),
+        ("/abs/x.py", "", "file:///abs/x.py"),
+        ("x.py", "../other", "../other/x.py"),
+    ],
+)
+def test_windows_paths_with_a_drive_become_file_uris(path: str, base: str, expected: str) -> None:
+    assert uri(path, base, windows=True) == expected
+    if expected.startswith("file:///D:"):
+        assert uri(path, base, windows=False) == posixpath.normpath(posixpath.join(base, path))

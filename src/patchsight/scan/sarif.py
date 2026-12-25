@@ -13,10 +13,12 @@ version change, so code scanning tracks it across scans.
 
 import hashlib
 import json
+import os
 import posixpath
 from collections.abc import Mapping, Sequence
-from pathlib import Path, PurePosixPath
+from pathlib import PureWindowsPath
 from typing import Any
+from urllib.parse import quote, quote_from_bytes
 
 from patchsight import __version__
 from patchsight.scan.lockfiles import Dependency
@@ -41,11 +43,22 @@ FINGERPRINT = "patchsight/v1"
 MAX_RELATED = 20
 
 
-def uri(path: str, base: str = "") -> str:
-    """A result path as a SARIF URI: relative paths stay relative, joined under ``base``."""
+def uri(path: str, base: str = "", *, windows: bool = os.name == "nt") -> str:
+    """A result path as a SARIF URI: relative paths stay relative, joined under ``base``.
+
+    Paths are POSIX-style (``/``). An absolute one becomes a ``file:`` URI; on Windows, so does
+    one on a drive or a network share, such as ``D:/project``: a directory on another drive
+    than the one the scan runs from has no relative path.
+    """
     joined = posixpath.normpath(posixpath.join(base, path)) if base else posixpath.normpath(path)
-    pure = PurePosixPath(joined)
-    return Path(joined).as_uri() if pure.is_absolute() else joined
+    # Spelled as pathlib's Path.as_uri() spells them; PurePath.as_uri() is deprecated (3.14).
+    if windows and (pure := PureWindowsPath(joined)).is_absolute():
+        if pure.drive.endswith(":"):  # D:/project/x.py
+            return f"file:///{pure.drive}{quote(pure.as_posix()[len(pure.drive) :])}"
+        return f"file:{quote(pure.as_posix())}"  # a network share: //server/share/x.py
+    if joined.startswith("/"):
+        return f"file://{quote_from_bytes(os.fsencode(joined))}"
+    return joined
 
 
 def _location(path: str, line: int, base: str = "", message: str | None = None) -> dict[str, Any]:

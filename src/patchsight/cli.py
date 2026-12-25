@@ -145,9 +145,12 @@ def scan(
         from patchsight.scan.sarif import render_sarif
 
         # Code locations are relative to the scanned directory; SARIF wants them relative to
-        # where the scan runs (the repository root, in CI).
-        root = path if path.is_dir() else path.parent
-        base = os.path.relpath(root.resolve(), Path.cwd().resolve())
+        # where the scan runs (the repository root, in CI), with ``/`` on every system.
+        root = (path if path.is_dir() else path.parent).resolve()
+        try:
+            base = Path(os.path.relpath(root, Path.cwd().resolve())).as_posix()
+        except ValueError:  # Windows: another drive, so no relative path exists
+            base = root.as_posix()
         typer.echo(render_sarif(alerts, dependencies, shown, meta, base))
     elif output == "markdown":
         from patchsight.scan.report import render_markdown

@@ -229,7 +229,7 @@ jobs:
 
 Outputs: `sarif-file`, `report-file` (the markdown report), `alerts`, `called` and `unknown`.
 
-The Action runs on Linux runners, where it is tested; on Windows, install the CLI with `pip install patchsight` in a step and run it there instead.
+The Action is tested on Linux, macOS and Windows runners. Windows needs the first release after v0.13.0, which ran from a Linux or macOS runner only.
 
 The Action keeps the symbol database between runs with `actions/cache`, under a key that changes once a day (UTC), so a repository's workflows download it at most once a day.
 

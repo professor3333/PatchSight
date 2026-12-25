@@ -13,6 +13,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Changed
 
 - The verdict step judges each distinct name once instead of once per alert, so projects with many alerts are scanned sooner. The panel's 3,815 alerts get the same verdicts as before.
+- Every push runs the tests on Python 3.12, 3.13 and 3.14, on Linux, macOS and Windows, and the package lists Python 3.13 and 3.14 as supported.
+
+### Fixed
+
+- On Windows, `scan --format sarif` wrote code locations with backslashes when the scanned directory was below the current one (`services\api`), which GitHub code scanning cannot place, and crashed when it was on another drive. Locations now use `/`, and are `file:` URIs when there is no relative path.
+- On Windows, `db update` crashed with a `PermissionError` when a download was not a usable database, instead of saying what was wrong with it.
 
 ## [0.13.0] - 2026-12-21
 

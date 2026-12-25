@@ -39,14 +39,17 @@ def _identifier(prefix: str) -> st.SearchStrategy[str]:
 
 
 MODULES = st.lists(_identifier("p"), min_size=1, max_size=3).map(".".join)
+# How files end their lines: the writer's own system would give LF on Linux and macOS and
+# CRLF on Windows, so each system tries both.
+LINE_ENDS = st.sampled_from(["\n", "\r\n"])
 
 
-def _scan(files: dict[str, str]) -> Usage:
+def _scan(files: dict[str, str], ends: str = "\n") -> Usage:
     with tempfile.TemporaryDirectory() as directory:
         root = Path(directory)
         for name, text in files.items():
             (root / name).parent.mkdir(parents=True, exist_ok=True)
-            (root / name).write_text(text, encoding="utf-8")
+            (root / name).write_text(text, encoding="utf-8", newline=ends)
         return ast_scanner.scan(root)
 
 
@@ -92,19 +95,19 @@ NOISE = st.sampled_from(["", "# a comment", "\t# indented comment",
 
 @SETTINGS
 @given(st.lists(_pin(), min_size=1, max_size=8, unique_by=lambda p: p[0]),
-       st.lists(NOISE, max_size=4))  # fmt: skip
+       st.lists(NOISE, max_size=4), LINE_ENDS)  # fmt: skip
 def test_every_exact_pin_is_read_whatever_its_decoration(
-    pins: list[tuple[str, str, str]], noise: list[str]
+    pins: list[tuple[str, str, str]], noise: list[str], ends: str
 ) -> None:
     """An exact pin pip would install is read with its version, through extras, markers,
-    hashes, continuations, comments and blank lines. One read as unpinned is never
-    checked against OSV, so its alerts would be missing."""
+    hashes, continuations, comments, blank lines and either line end. One read as unpinned
+    is never checked against OSV, so its alerts would be missing."""
     lines = [line for _, _, line in pins]
     for i, extra in enumerate(noise):
         lines.insert(i * 2 % (len(lines) + 1), extra)
     with tempfile.TemporaryDirectory() as directory:
         path = Path(directory) / "requirements.txt"
-        path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+        path.write_text("\n".join(lines) + "\n", encoding="utf-8", newline=ends)
         found = {d.name: d.version for d in requirements.parse(path)}
     assert found == {name: version for name, version, _ in pins}
 
@@ -152,16 +155,17 @@ def _locked(draw: st.DrawFn) -> tuple[str, str, list[tuple[str, str | None, str 
 
 
 @SETTINGS
-@given(_locked())
+@given(_locked(), LINE_ENDS)
 def test_every_locked_package_is_read_with_its_version_and_line(
-    locked: tuple[str, str, list[tuple[str, str | None, str | None, int]]],
+    locked: tuple[str, str, list[tuple[str, str | None, str | None, int]]], ends: str
 ) -> None:
     """Registry packages keep their exact version; git, URL, path and workspace packages are
-    unpinned with the reason; each points at its own [[package]] header, however written."""
+    unpinned with the reason; each points at its own [[package]] header, however written
+    and whatever its line ends."""
     kind, text, expected = locked
     with tempfile.TemporaryDirectory() as directory:
         path = Path(directory) / kind
-        path.write_text(text, encoding="utf-8")
+        path.write_text(text, encoding="utf-8", newline=ends)
         found = [(d.name, d.version, d.unpinned_reason, d.line) for d in lockfiles.parse(path)]
     assert found == expected, text
 
@@ -217,14 +221,14 @@ UNRELATED = st.sampled_from(["zv = 1", "import zmod", "from zmod import zthing",
        attribute=_identifier("x"), form=st.integers(0, 4), use=st.sampled_from(sorted(USES)),
        place=st.sampled_from(sorted(PLACES)), import_last=st.booleans(),
        before=st.lists(UNRELATED, max_size=3), after=st.lists(UNRELATED, max_size=3),
-       confidence=st.sampled_from(["high", "low"]))  # fmt: skip
+       confidence=st.sampled_from(["high", "low"]), ends=LINE_ENDS)  # fmt: skip
 def test_every_resolvable_use_is_found_and_called(
     module: str, member: str, alias: str, attribute: str, form: int, use: str, place: str,
-    import_last: bool, before: list[str], after: list[str], confidence: str,
+    import_last: bool, before: list[str], after: list[str], confidence: str, ends: str,
 ) -> None:  # fmt: skip
     """However the name is imported and wherever it is used, the scanner resolves the use
     to the full dotted name at the right line, and the alert is CALLED at either
-    confidence. Unrelated code around it changes nothing."""
+    confidence. Unrelated code around it, and the file's line ends, change nothing."""
     forms = _import_forms(module, member, alias)
     statement, expression = forms[form % len(forms)]
     use_lines, at, suffix = USES[use](expression, attribute)
@@ -234,7 +238,7 @@ def test_every_resolvable_use_is_found_and_called(
     lines = head + blocks[0] + blocks[1] + "\n".join(after).splitlines()
     line = len(head) + (0 if import_last else len(imports)) + at + 1
 
-    usage = _scan({"app/main.py": "\n".join(lines) + "\n"})
+    usage = _scan({"app/main.py": "\n".join(lines) + "\n"}, ends)
 
     expected = Reference(name=f"{module}.{member}{suffix}",
                          location=Location(path="app/main.py", line=line))  # fmt: skip

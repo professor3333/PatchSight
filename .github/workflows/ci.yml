@@ -60,3 +60,33 @@ jobs:
         run: |
           docker build --quiet --tag patchsight-pipeline .
           docker run --rm --volume "$PWD":/work:ro patchsight-pipeline reproduce --root /work
+
+  compat:
+    # The ci job above is the full check, on Linux with the Python in .python-version.
+    # This one runs the offline tests on the other Pythons the package supports and on
+    # the systems people scan from, so the CLI is known to work where it is installed.
+    name: compat (${{ matrix.os }}, Python ${{ matrix.python }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        python: ["3.12", "3.13", "3.14"]
+        exclude:
+          - os: ubuntu-latest
+            python: "3.12"  # what the ci job runs
+    env:
+      UV_PYTHON: ${{ matrix.python }}  # wins over .python-version
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+
+      - name: Install
+        run: uv sync --locked --all-extras
+
+      - name: Test
+        run: uv run pytest -m "not live and not slow"

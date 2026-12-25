@@ -234,6 +234,22 @@ The Action is tested on Linux, macOS and Windows runners. Windows needs the firs
 
 The Action keeps the symbol database between runs with `actions/cache`, under a key that changes once a day (UTC), so a repository's workflows download it at most once a day.
 
+## Before each commit: the pre-commit hook
+
+With [pre-commit](https://pre-commit.com), the hook scans the project when a commit changes a lockfile or a Python file, and stops the commit if an alert is CALLED:
+
+```yaml
+# .pre-commit-config.yaml
+repos:
+  - repo: https://github.com/professor3333/PatchSight
+    rev: v0.14.0
+    hooks:
+      - id: patchsight
+        # args: [--fail-on, unknown]   # to stop on UNKNOWN alerts too
+```
+
+It runs `patchsight scan --update-db --fail-on called`, so it downloads a newer database when there is one, and shows the report only when it stops a commit. Like any scan, it sends package names and versions to OSV and no code. The hook is in releases from v0.14.0, and needs Python 3.12 or newer.
+
 ## Reading the verdicts
 
 | | Verdict | Meaning |

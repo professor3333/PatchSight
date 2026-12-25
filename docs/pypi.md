@@ -36,6 +36,8 @@ PatchSight needs Python 3.12 or newer, and is tested on Python 3.12, 3.13 and 3.
 | `patchsight vex PATH --approvals FILE` | Write OpenVEX 0.2.0 for the statements a person approved in a TOML file, each checked against a fresh scan; a "not affected" claim is refused for a CALLED alert, and any problem means no document ([how](https://github.com/professor3333/PatchSight#writing-vex-for-alerts-you-reviewed)) |
 | `patchsight db info` | Show which database a scan uses, and its age |
 
+As a [pre-commit](https://pre-commit.com) hook, it scans when a commit changes a lockfile or a Python file and stops the commit on a CALLED alert ([how](https://github.com/professor3333/PatchSight#before-each-commit-the-pre-commit-hook)).
+
 In GitHub Actions, the [PatchSight action](https://github.com/professor3333/PatchSight#in-ci-the-github-action) scans, uploads the SARIF report to code scanning, writes the full report to the job summary and, with `comment: "true"` (and `pull-requests: write`), keeps one pull-request comment up to date:
 
 ```yaml

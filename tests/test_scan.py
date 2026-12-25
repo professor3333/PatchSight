@@ -1,6 +1,7 @@
 """Scan path: requirements parsing, the AST scanner, verdicts, and the CLI end to end."""
 
 import json
+import sys
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -114,8 +115,12 @@ def test_code_nested_past_the_recursion_limit_is_scanned_not_crashed_on(tmp_path
     assert {r.location for r in found if r.location.path == "app/dispatch.py"} == {
         ast_scanner.Location(path="app/dispatch.py", line=4)
     }
-    assert sum(r.location.path == "app/sums.py" for r in found) == 3000
-    assert list(usage.unparsable) == ["app/deep.py"]
+    sums = sum(r.location.path == "app/sums.py" for r in found)
+    if sys.platform == "win32" and sys.version_info < (3, 14):
+        # The parser's stack is smaller there: the long sum is unparsable, so it stays UNKNOWN.
+        assert (sums, sorted(usage.unparsable)) == (0, ["app/deep.py", "app/sums.py"])
+    else:
+        assert (sums, list(usage.unparsable)) == (3000, ["app/deep.py"])
     assert decide("GHSA-1", "pyyaml", "5.3.1", _record(), usage).verdict == "CALLED"
 
 

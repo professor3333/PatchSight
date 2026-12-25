@@ -135,7 +135,7 @@ Each alert also says what the vulnerability is, how severe its advisory rates it
 <summary>The same output as text</summary>
 
 ```text
-Lockfile: requirements.txt (3 pinned, 1 unpinned)   Alerts: 5 (10 advisory IDs)   DB: 2026.12.20 (llm-v1)
+Lockfile: requirements.txt (3 pinned, 1 unpinned)   Alerts: 5 (10 advisory IDs)   DB: 2026.12.24 (llm-v1)
 
 CALLED (fix first)  3
   GHSA-8q59-q68h-6hv4 (also PYSEC-2021-142)  pyyaml 5.3.1

@@ -102,6 +102,31 @@ def db_info(
         typer.echo(f"  warning: {warning}")
 
 
+def _update_before_scan() -> None:
+    """``db update`` for ``scan --update-db``. Messages go to stderr, so the report on stdout
+    stays parseable. A failed update keeps a database already downloaded: OSV is asked live
+    either way, so every alert is still reported, and the report names the database."""
+    from patchsight.db import DatabaseError
+    from patchsight.scan import dbcache
+
+    try:
+        status, pointer = dbcache.update()
+    except (DatabaseError, OSError) as error:
+        if not dbcache.default_db_path().exists():
+            typer.echo(f"error: {error}", err=True)
+            raise typer.Exit(code=2) from None
+        typer.echo(
+            f"warning: could not update the database ({error}); scanning with the one "
+            "already downloaded",
+            err=True,
+        )
+        return
+    if status == "updated":
+        typer.echo(
+            f"Downloaded database {pointer.db_version} ({pointer.records:,} records)", err=True
+        )
+
+
 @app.command()
 def scan(
     path: Annotated[Path, typer.Argument(help="Project directory to scan.")] = Path(),
@@ -129,6 +154,14 @@ def scan(
     fail_on: Annotated[
         str, typer.Option(help="Exit 1 when an alert is: called, unknown (or called), or never.")
     ] = "never",
+    update_db: Annotated[
+        bool,
+        typer.Option(
+            "--update-db",
+            help="First download the latest database if it is newer, as 'db update' does. "
+            "If that fails, scan with the one already downloaded.",
+        ),
+    ] = False,
 ) -> None:
     """Label every dependency alert as called, imported but not called, not imported, or unknown."""
     from patchsight.db import DatabaseError
@@ -143,6 +176,11 @@ def scan(
         looked = lockfile if lockfile is not None else f"{path} ({', '.join(DISCOVERY_ORDER)})"
         typer.echo(f"error: no lockfile at {looked}; pass --lockfile", err=True)
         raise typer.Exit(code=2)
+    if update_db:
+        if database is not None:
+            typer.echo("error: --update-db updates the downloaded database, not --db", err=True)
+            raise typer.Exit(code=2)
+        _update_before_scan()
     try:
         result = run_scan(path, lockfile, database or default_db_path())
     except DatabaseError as error:

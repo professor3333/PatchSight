@@ -10,7 +10,7 @@ from typer.testing import CliRunner
 
 from patchsight import db
 from patchsight.cli import app
-from patchsight.scan import ast_scanner, run
+from patchsight.scan import ast_scanner, dbcache, run
 from patchsight.scan.lockfiles import requirements
 from patchsight.scan.verdicts import decide, matches
 
@@ -536,6 +536,90 @@ def test_scan_cli_errors(tmp_path: Path) -> None:
     _write(tmp_path, {"requirements.txt": "x==1\n"})
     missing_db = runner.invoke(app, ["scan", str(tmp_path), "--db", str(tmp_path / "none.sqlite")])
     assert missing_db.exit_code == 2
+
+
+def _update_db_case(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, *, cached: bool, fails: bool
+) -> tuple[Path, list[str]]:
+    """A project, an empty cache (or one with a database) and a stub db update that writes
+    the database, or fails as a busy server would."""
+    project = _write(tmp_path / "project", {
+        "requirements.txt": "PyYAML==5.3.1\n",
+        "app/config.py": "import yaml\nyaml.full_load(open('c.yml'))\n",
+    })  # fmt: skip
+    monkeypatch.setenv("PATCHSIGHT_CACHE", str(tmp_path / "cache"))
+    target = tmp_path / "cache" / "patchsight.sqlite"
+
+    def write(path: Path, version: str) -> None:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        db.write(path, [_record()], {"CVE-2020-14343": "GHSA-0001-0001-0001"},
+                 {"db_version": version, "built_at": datetime.now(UTC).isoformat()})  # fmt: skip
+
+    if cached:
+        write(target, "2026.12.01")
+    updates: list[str] = []
+
+    def update() -> tuple[str, dbcache.Pointer]:
+        updates.append("asked")
+        if fails:
+            raise db.DatabaseError("https://example.org/latest.json answered HTTP 503, 4 times")
+        write(target, "2026.12.24")
+        return "updated", dbcache.Pointer(
+            db_version="2026.12.24", schema_version=db.SCHEMA_VERSION, url="https://e/x",
+            sha256="0" * 64, size=1, built_at=datetime.now(UTC), records=1,
+        )  # fmt: skip
+
+    monkeypatch.setattr(dbcache, "update", update)
+    monkeypatch.setattr(
+        run.osv_client,
+        "query",
+        lambda packages, client=None: {p: ["CVE-2020-14343"] for p in packages},
+    )
+    return project, updates
+
+
+def test_update_db_downloads_first_and_keeps_stdout_for_the_report(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    project, updates = _update_db_case(tmp_path, monkeypatch, cached=False, fails=False)
+    result = CliRunner().invoke(app, ["scan", str(project), "--update-db", "--format", "json"])
+    assert result.exit_code == 0, result.output
+    assert updates == ["asked"]
+    assert result.stderr == "Downloaded database 2026.12.24 (1 records)\n"
+    report = json.loads(result.stdout)  # the status line is not in the report
+    assert report["database"]["db_version"] == "2026.12.24"
+    assert [a["verdict"] for a in report["alerts"]] == ["CALLED"]
+
+
+def test_a_failed_update_scans_with_the_database_already_downloaded(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    project, _ = _update_db_case(tmp_path, monkeypatch, cached=True, fails=True)
+    result = CliRunner().invoke(app, ["scan", str(project), "--update-db", "--format", "json"])
+    assert result.exit_code == 0, result.output
+    assert result.stderr.startswith("warning: could not update the database (https://example.org")
+    assert "scanning with the one already downloaded" in result.stderr
+    assert json.loads(result.stdout)["database"]["db_version"] == "2026.12.01"
+
+
+def test_a_failed_update_with_no_database_is_an_error(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    project, _ = _update_db_case(tmp_path, monkeypatch, cached=False, fails=True)
+    result = CliRunner().invoke(app, ["scan", str(project), "--update-db"])
+    assert result.exit_code == 2
+    assert result.output == "error: https://example.org/latest.json answered HTTP 503, 4 times\n"
+
+
+def test_update_db_is_refused_with_another_database(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    project, updates = _update_db_case(tmp_path, monkeypatch, cached=True, fails=False)
+    other = tmp_path / "other.sqlite"
+    result = CliRunner().invoke(app, ["scan", str(project), "--update-db", "--db", str(other)])
+    assert result.exit_code == 2
+    assert "--update-db updates the downloaded database, not --db" in result.output
+    assert updates == []
 
 
 def test_ids_of_one_vulnerability_become_one_alert(

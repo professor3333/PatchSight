@@ -71,8 +71,8 @@ def test_release_notes_come_from_the_section_with_links_that_work_elsewhere() ->
     text = notes.notes(TEXT, version)
     assert text.startswith(f"Install with `pip install patchsight=={version}`")
     assert "### " in text
-    assert "](docs/" not in text
-    assert f"](https://github.com/professor3333/PatchSight/blob/v{version}/docs/" in text
+    assert not re.search(r"\]\((?!https?://|#)", text), "a relative link would break on GitHub"
+    assert f"](https://github.com/professor3333/PatchSight/blob/v{version}/" in text
     assert "[Unreleased]:" not in text
 
 

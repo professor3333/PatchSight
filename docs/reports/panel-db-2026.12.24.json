@@ -1,0 +1,604 @@
+{
+  "panel": "benchmarks/panel-v1.toml",
+  "db_version": "2026.12.24",
+  "machine": "GitHub-hosted runner, Linux 7.0.0-1024-azure x86_64, 4 CPUs (AMD EPYC 9V74 80-Core Processor), Python 3.12.16",
+  "measured_at": "2026-12-25",
+  "runs": 5,
+  "results": [
+    {
+      "name": "netbox",
+      "commit": "0dde0b506e942661d234cb235e67b5b8694a8b44",
+      "lockfile": "requirements.txt",
+      "dependencies": 37,
+      "pinned": 37,
+      "python_files": 823,
+      "alerts": 117,
+      "with_data": 92,
+      "verdicts": {
+        "CALLED": 16,
+        "IMPORTED_NOT_CALLED": 0,
+        "NOT_IMPORTED": 0,
+        "UNKNOWN": 101
+      },
+      "unknown_reasons": {
+        "dynamic use of the package": 38,
+        "no symbol data for the advisory": 25,
+        "a computed dynamic import somewhere in the code": 38
+      },
+      "seconds": [
+        2.963,
+        5.122,
+        2.849,
+        2.912,
+        2.883
+      ],
+      "code_scan_seconds": 2.616,
+      "load": 0.49
+    },
+    {
+      "name": "healthchecks",
+      "commit": "24e5e83bbcdd221e99642c0265251f8cbbf0bf0d",
+      "lockfile": "requirements.txt",
+      "dependencies": 14,
+      "pinned": 14,
+      "python_files": 451,
+      "alerts": 33,
+      "with_data": 30,
+      "verdicts": {
+        "CALLED": 10,
+        "IMPORTED_NOT_CALLED": 0,
+        "NOT_IMPORTED": 0,
+        "UNKNOWN": 23
+      },
+      "unknown_reasons": {
+        "dynamic use of the package": 20,
+        "no symbol data for the advisory": 3
+      },
+      "seconds": [
+        0.615,
+        0.592,
+        0.61,
+        0.614,
+        0.598
+      ],
+      "code_scan_seconds": 0.517,
+      "load": 0.83
+    },
+    {
+      "name": "saleor",
+      "commit": "02236f6b1603a0fc4abb2f2eb8f2301685a6d86e",
+      "lockfile": "poetry.lock",
+      "dependencies": 246,
+      "pinned": 246,
+      "python_files": 3486,
+      "alerts": 270,
+      "with_data": 204,
+      "verdicts": {
+        "CALLED": 23,
+        "IMPORTED_NOT_CALLED": 0,
+        "NOT_IMPORTED": 0,
+        "UNKNOWN": 247
+      },
+      "unknown_reasons": {
+        "dynamic use of the package": 80,
+        "a computed dynamic import somewhere in the code": 101,
+        "no symbol data for the advisory": 66
+      },
+      "seconds": [
+        5.524,
+        5.749,
+        5.602,
+        5.689,
+        5.856
+      ],
+      "code_scan_seconds": 5.309,
+      "load": 0.85
+    },
+    {
+      "name": "zulip",
+      "commit": "58145836940fc18b4cbb85c3591f451b06d8477e",
+      "lockfile": "requirements/prod.txt",
+      "dependencies": 156,
+      "pinned": 152,
+      "python_files": 1621,
+      "alerts": 265,
+      "with_data": 211,
+      "verdicts": {
+        "CALLED": 41,
+        "IMPORTED_NOT_CALLED": 0,
+        "NOT_IMPORTED": 0,
+        "UNKNOWN": 224
+      },
+      "unknown_reasons": {
+        "a computed dynamic import somewhere in the code": 83,
+        "no symbol data for the advisory": 54,
+        "dynamic use of the package": 87
+      },
+      "seconds": [
+        4.15,
+        4.284,
+        4.127,
+        4.245,
+        4.323
+      ],
+      "code_scan_seconds": 3.678,
+      "load": 1.04
+    },
+    {
+      "name": "redash",
+      "commit": "ec051a89398a0c2483ed56a4773509af15bc03f4",
+      "lockfile": "poetry.lock",
+      "dependencies": 230,
+      "pinned": 230,
+      "python_files": 279,
+      "alerts": 182,
+      "with_data": 146,
+      "verdicts": {
+        "CALLED": 21,
+        "IMPORTED_NOT_CALLED": 0,
+        "NOT_IMPORTED": 0,
+        "UNKNOWN": 161
+      },
+      "unknown_reasons": {
+        "a computed dynamic import somewhere in the code": 84,
+        "no symbol data for the advisory": 36,
+        "dynamic use of the package": 41
+      },
+      "seconds": [
+        0.951,
+        0.642,
+        1.299,
+        0.6,
+        0.597
+      ],
+      "code_scan_seconds": 0.435,
+      "load": 1.1
+    },
+    {
+      "name": "superset",
+      "commit": "35e1820f8a6a27fd66e581e0702458eb9db7386b",
+      "lockfile": "requirements/base.txt",
+      "dependencies": 134,
+      "pinned": 133,
+      "python_files": 1396,
+      "alerts": 86,
+      "with_data": 62,
+      "verdicts": {
+        "CALLED": 17,
+        "IMPORTED_NOT_CALLED": 0,
+        "NOT_IMPORTED": 0,
+        "UNKNOWN": 69
+      },
+      "unknown_reasons": {
+        "a computed dynamic import somewhere in the code": 20,
+        "no symbol data for the advisory": 24,
+        "dynamic use of the package": 25
+      },
+      "seconds": [
+        2.292,
+        2.304,
+        2.334,
+        2.363,
+        2.38
+      ],
+      "code_scan_seconds": 2.117,
+      "load": 1.09
+    },
+    {
+      "name": "posthog",
+      "commit": "9e2003c8d389a3a6ed531aa5036cc77052896979",
+      "lockfile": "requirements.txt",
+      "dependencies": 227,
+      "pinned": 226,
+      "python_files": 1865,
+      "alerts": 350,
+      "with_data": 270,
+      "verdicts": {
+        "CALLED": 80,
+        "IMPORTED_NOT_CALLED": 0,
+        "NOT_IMPORTED": 51,
+        "UNKNOWN": 219
+      },
+      "unknown_reasons": {
+        "low-confidence record, no reference": 106,
+        "no symbol data for the advisory": 80,
+        "the project runs the package as a command": 33
+      },
+      "seconds": [
+        5.013,
+        5.11,
+        5.107,
+        5.12,
+        5.135
+      ],
+      "code_scan_seconds": 4.579,
+      "load": 1.13
+    },
+    {
+      "name": "open-webui",
+      "commit": "5b01d7994a8627abfb40fcbb0aae259d12f6c271",
+      "lockfile": "backend/requirements.txt",
+      "dependencies": 47,
+      "pinned": 47,
+      "python_files": 52,
+      "alerts": 177,
+      "with_data": 151,
+      "verdicts": {
+        "CALLED": 23,
+        "IMPORTED_NOT_CALLED": 0,
+        "NOT_IMPORTED": 80,
+        "UNKNOWN": 74
+      },
+      "unknown_reasons": {
+        "low-confidence record, no reference": 45,
+        "no symbol data for the advisory": 26,
+        "the project runs the package as a command": 3
+      },
+      "seconds": [
+        0.771,
+        0.716,
+        1.185,
+        0.773,
+        0.741
+      ],
+      "code_scan_seconds": 0.104,
+      "load": 1.19
+    },
+    {
+      "name": "langflow",
+      "commit": "81f61201be8d1869d81877d649100ac2e2beb446",
+      "lockfile": "poetry.lock",
+      "dependencies": 390,
+      "pinned": 389,
+      "python_files": 465,
+      "alerts": 501,
+      "with_data": 363,
+      "verdicts": {
+        "CALLED": 40,
+        "IMPORTED_NOT_CALLED": 0,
+        "NOT_IMPORTED": 0,
+        "UNKNOWN": 461
+      },
+      "unknown_reasons": {
+        "a computed dynamic import somewhere in the code": 207,
+        "no symbol data for the advisory": 138,
+        "dynamic use of the package": 116
+      },
+      "seconds": [
+        2.181,
+        1.353,
+        1.12,
+        1.163,
+        1.784
+      ],
+      "code_scan_seconds": 0.4,
+      "load": 1.09
+    },
+    {
+      "name": "tandoor-recipes",
+      "commit": "6d4dbc26a4aaa977d0764f6d4679fc4b48bb171d",
+      "lockfile": "requirements.txt",
+      "dependencies": 56,
+      "pinned": 55,
+      "python_files": 374,
+      "alerts": 185,
+      "with_data": 142,
+      "verdicts": {
+        "CALLED": 24,
+        "IMPORTED_NOT_CALLED": 0,
+        "NOT_IMPORTED": 0,
+        "UNKNOWN": 161
+      },
+      "unknown_reasons": {
+        "dynamic use of the package": 117,
+        "no symbol data for the advisory": 43,
+        "a computed dynamic import somewhere in the code": 1
+      },
+      "seconds": [
+        0.861,
+        0.83,
+        0.891,
+        1.402,
+        0.799
+      ],
+      "code_scan_seconds": 0.479,
+      "load": 1.0
+    },
+    {
+      "name": "mealie",
+      "commit": "f4f2b863e054bae15735ab1250c49cef9304343e",
+      "lockfile": "poetry.lock",
+      "dependencies": 138,
+      "pinned": 138,
+      "python_files": 511,
+      "alerts": 243,
+      "with_data": 169,
+      "verdicts": {
+        "CALLED": 9,
+        "IMPORTED_NOT_CALLED": 0,
+        "NOT_IMPORTED": 92,
+        "UNKNOWN": 142
+      },
+      "unknown_reasons": {
+        "no symbol data for the advisory": 74,
+        "dynamic use of the package": 17,
+        "low-confidence record, no reference": 50,
+        "the project runs the package as a command": 1
+      },
+      "seconds": [
+        0.701,
+        0.746,
+        1.007,
+        0.742,
+        0.758
+      ],
+      "code_scan_seconds": 0.525,
+      "load": 0.92
+    },
+    {
+      "name": "addons-server",
+      "commit": "ee3a753da0436a19d0fb8c1ad81dd12f9a537b4d",
+      "lockfile": "requirements/prod.txt",
+      "dependencies": 109,
+      "pinned": 109,
+      "python_files": 1190,
+      "alerts": 167,
+      "with_data": 118,
+      "verdicts": {
+        "CALLED": 23,
+        "IMPORTED_NOT_CALLED": 0,
+        "NOT_IMPORTED": 0,
+        "UNKNOWN": 144
+      },
+      "unknown_reasons": {
+        "no symbol data for the advisory": 49,
+        "a computed dynamic import somewhere in the code": 17,
+        "dynamic use of the package": 78
+      },
+      "seconds": [
+        3.035,
+        3.014,
+        3.06,
+        3.01,
+        3.073
+      ],
+      "code_scan_seconds": 2.595,
+      "load": 0.93
+    },
+    {
+      "name": "bakerydemo",
+      "commit": "cd572f58a8ce8300a815d4f4e36205c7f8f372f2",
+      "lockfile": "requirements/base.txt",
+      "dependencies": 8,
+      "pinned": 4,
+      "python_files": 81,
+      "alerts": 0,
+      "with_data": 0,
+      "verdicts": {
+        "CALLED": 0,
+        "IMPORTED_NOT_CALLED": 0,
+        "NOT_IMPORTED": 0,
+        "UNKNOWN": 0
+      },
+      "unknown_reasons": {},
+      "seconds": [
+        0.172,
+        0.183,
+        0.181,
+        0.176,
+        0.177
+      ],
+      "code_scan_seconds": 0.071,
+      "load": 0.87
+    },
+    {
+      "name": "jumpserver",
+      "commit": "a313753757a5be516bda64b5b9a11aa1d44efc7d",
+      "lockfile": "poetry.lock",
+      "dependencies": 296,
+      "pinned": 292,
+      "python_files": 1144,
+      "alerts": 311,
+      "with_data": 245,
+      "verdicts": {
+        "CALLED": 17,
+        "IMPORTED_NOT_CALLED": 0,
+        "NOT_IMPORTED": 0,
+        "UNKNOWN": 294
+      },
+      "unknown_reasons": {
+        "a computed dynamic import somewhere in the code": 174,
+        "no symbol data for the advisory": 66,
+        "dynamic use of the package": 54
+      },
+      "seconds": [
+        1.495,
+        1.356,
+        1.323,
+        1.356,
+        1.38
+      ],
+      "code_scan_seconds": 1.01,
+      "load": 0.87
+    },
+    {
+      "name": "defectdojo",
+      "commit": "bacd367076dd182e6661712b32dbf9d921d069db",
+      "lockfile": "requirements.txt",
+      "dependencies": 75,
+      "pinned": 72,
+      "python_files": 1135,
+      "alerts": 169,
+      "with_data": 121,
+      "verdicts": {
+        "CALLED": 42,
+        "IMPORTED_NOT_CALLED": 0,
+        "NOT_IMPORTED": 0,
+        "UNKNOWN": 127
+      },
+      "unknown_reasons": {
+        "no symbol data for the advisory": 48,
+        "dynamic use of the package": 27,
+        "a computed dynamic import somewhere in the code": 52
+      },
+      "seconds": [
+        2.295,
+        2.302,
+        2.308,
+        2.311,
+        2.312
+      ],
+      "code_scan_seconds": 2.098,
+      "load": 0.89
+    },
+    {
+      "name": "ctfd",
+      "commit": "2cf0aeca5b13e20f6b94840e059d01201640ace6",
+      "lockfile": "requirements.txt",
+      "dependencies": 62,
+      "pinned": 62,
+      "python_files": 300,
+      "alerts": 114,
+      "with_data": 78,
+      "verdicts": {
+        "CALLED": 14,
+        "IMPORTED_NOT_CALLED": 0,
+        "NOT_IMPORTED": 0,
+        "UNKNOWN": 100
+      },
+      "unknown_reasons": {
+        "no symbol data for the advisory": 36,
+        "a computed dynamic import somewhere in the code": 18,
+        "dynamic use of the package": 43,
+        "the project runs the package as a command": 3
+      },
+      "seconds": [
+        1.065,
+        0.8,
+        0.556,
+        0.822,
+        0.561
+      ],
+      "code_scan_seconds": 0.44,
+      "load": 0.92
+    },
+    {
+      "name": "aws-sam-cli",
+      "commit": "dc0b6b9ca0407a940cb5a0bdb6053c43b12fad5c",
+      "lockfile": "requirements/base.txt",
+      "dependencies": 23,
+      "pinned": 6,
+      "python_files": 1352,
+      "alerts": 0,
+      "with_data": 0,
+      "verdicts": {
+        "CALLED": 0,
+        "IMPORTED_NOT_CALLED": 0,
+        "NOT_IMPORTED": 0,
+        "UNKNOWN": 0
+      },
+      "unknown_reasons": {},
+      "seconds": [
+        2.021,
+        1.995,
+        2.076,
+        2.045,
+        2.074
+      ],
+      "code_scan_seconds": 2.023,
+      "load": 0.92
+    },
+    {
+      "name": "label-studio",
+      "commit": "b59fb98c35b73b36b111e004639807a637f3f74b",
+      "lockfile": "poetry.lock",
+      "dependencies": 180,
+      "pinned": 178,
+      "python_files": 429,
+      "alerts": 284,
+      "with_data": 221,
+      "verdicts": {
+        "CALLED": 11,
+        "IMPORTED_NOT_CALLED": 0,
+        "NOT_IMPORTED": 0,
+        "UNKNOWN": 273
+      },
+      "unknown_reasons": {
+        "a computed dynamic import somewhere in the code": 179,
+        "no symbol data for the advisory": 63,
+        "dynamic use of the package": 31
+      },
+      "seconds": [
+        1.042,
+        1.467,
+        1.469,
+        0.882,
+        1.029
+      ],
+      "code_scan_seconds": 0.496,
+      "load": 1.09
+    },
+    {
+      "name": "warehouse",
+      "commit": "cfda7f268889d9a687cd76ebcd06fd7906f4617d",
+      "lockfile": "requirements/main.txt",
+      "dependencies": 166,
+      "pinned": 166,
+      "python_files": 717,
+      "alerts": 101,
+      "with_data": 72,
+      "verdicts": {
+        "CALLED": 9,
+        "IMPORTED_NOT_CALLED": 0,
+        "NOT_IMPORTED": 0,
+        "UNKNOWN": 92
+      },
+      "unknown_reasons": {
+        "a computed dynamic import somewhere in the code": 27,
+        "no symbol data for the advisory": 29,
+        "dynamic use of the package": 32,
+        "the project runs the package as a command": 4
+      },
+      "seconds": [
+        1.46,
+        1.534,
+        1.474,
+        1.532,
+        1.485
+      ],
+      "code_scan_seconds": 1.37,
+      "load": 0.92
+    },
+    {
+      "name": "awx",
+      "commit": "a15bcf1d552d5430f5dfe7cdcb71906f327fe57b",
+      "lockfile": "requirements/requirements.txt",
+      "dependencies": 177,
+      "pinned": 177,
+      "python_files": 980,
+      "alerts": 298,
+      "with_data": 246,
+      "verdicts": {
+        "CALLED": 67,
+        "IMPORTED_NOT_CALLED": 0,
+        "NOT_IMPORTED": 0,
+        "UNKNOWN": 231
+      },
+      "unknown_reasons": {
+        "dynamic use of the package": 133,
+        "no symbol data for the advisory": 52,
+        "a computed dynamic import somewhere in the code": 45,
+        "the project runs the package as a command": 1
+      },
+      "seconds": [
+        2.185,
+        2.156,
+        2.207,
+        2.157,
+        2.204
+      ],
+      "code_scan_seconds": 1.761,
+      "load": 1.01
+    }
+  ]
+}

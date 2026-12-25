@@ -79,12 +79,12 @@ On the Go benchmark of [Dunlap et al. (DIMVA 2024)](https://www.enck.org/pubs/du
 
 **On Go, precision is three times the naive baseline's.** Recall is lower, so the model alone sometimes misses the vulnerable function. That is why PatchSight never trusts it alone to say "not called" (see [the safety rule](#reading-the-verdicts)).
 
-**On 20 real projects**, each pinned to its lockfile from May 2024 ([panel](benchmarks/panel-v1.toml), [report](docs/reports/panel-db-2026.12.20.md)):
+**On 20 real projects**, each pinned to its lockfile from May 2024 ([panel](benchmarks/panel-v1.toml), [report](docs/reports/panel-db-2026.12.24.md)):
 
 | Metric | Measured | Target |
 |:---|:---:|:---:|
-| Alerts with symbol data | **76.4%** of 3,815 | 50% or more |
-| Scan time, projects with 200+ dependencies (p50 / p95) | **2.69 s / 9.16 s** | under 5 s / under 15 s |
+| Alerts with symbol data | **76.3%** of 3,853 | 50% or more |
+| Scan time, projects with 200+ dependencies (p50 / p95) | **1.50 s / 5.74 s** | under 5 s / under 15 s |
 | LLM tokens per scan | **0** | 0 |
 
 <sub>Scan time includes the OSV query, on a 4-CPU GitHub-hosted runner with the database already downloaded ([how it was measured](docs/evaluation.md#scan-time-and-a-busy-machine)). Since every record is low confidence for now, most alerts are UNKNOWN: the report breaks down why.</sub>
@@ -393,7 +393,7 @@ The offline pipeline is `python -m patchsight.pipeline <command>`.
 - [x] Held-out test evaluation of the confidence rule, declared in advance and run once: the safety target is **not met** ([ADR 0004](docs/adr/0004-fall-back-to-the-baseline.md#test-result-2026-11-18))
 - [x] Reachability fixtures: 58 programs, 0 false suppressions ([report](docs/reports/reachability-fixtures-labelled.md))
 - [x] Prompt-injection suite on cached answers ([report](docs/reports/injection-dunlap-dev-extract-v1-qwen3.8-27b-vs-extract-v1-gpt-oss-120b.md)): an advisory that names a decoy makes both model families agree on it, 8 of 15 times. One more reason high confidence stays withheld
-- [x] A panel of 20 real projects: 76.4% of alerts with symbol data, and scan time within target, measured [on a GitHub runner](.github/workflows/panel.yml) ([report](docs/reports/panel-db-2026.12.20.md))
+- [x] A panel of 20 real projects: 76.3% of alerts with symbol data, and scan time within target, measured [on a GitHub runner](.github/workflows/panel.yml) ([report](docs/reports/panel-db-2026.12.24.md))
 - [x] **Callers:** the package's own functions that reach each vulnerable one, from a static call graph of a release the advisory affects. A call through the package's API, such as `yaml.full_load`, marks an alert CALLED with the call path ([ADR 0017](docs/adr/0017-stored-callers-mark-an-alert-called.md)). On the panel, CALLED rises from 170 to 460 of 3,550 alerts (the same release, `db-2026.12.04.1`, without and with its callers), with still no false suppression on the fixtures ([report](docs/reports/reachability-fixtures-db-2026.12.04.1.md))
 - [x] **What fixes it:** each alert shows its advisory's title, severity and lowest fixed version, and the report suggests one upgrade per package. The facts cover all 7,299 vulnerabilities in `db-2026.12.20`, with or without symbol data, and 7,530 of the 8,492 package entries name a fixed version ([ADR 0025](docs/adr/0025-advisory-facts-in-the-database.md))
 - [x] Retrieval at the prompt budget: on the 32 benchmark prompts cut to fit, BM25 keeps 42% of the true functions and no ranking keeps 69% ([E9](docs/experiments.md#e9-ordering-candidates-to-fit-the-prompt-budget)). A replacement, keeping the smallest candidates first, was chosen on dev and passed a declared evaluation on the Go holdout ([E10](docs/experiments.md#e10-a-replacement-for-bm25-at-the-prompt-budget-declared-before-measuring)); switched on in a shadow database, its picks were no better, so it is not used ([E12](docs/experiments.md#e12-the-switch-on-batch-before-and-after))

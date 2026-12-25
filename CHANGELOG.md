@@ -20,6 +20,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 - On Windows, `scan --format sarif` wrote code locations with backslashes when the scanned directory was below the current one (`services\api`), which GitHub code scanning cannot place, and crashed when it was on another drive. Locations now use `/`, and are `file:` URIs when there is no relative path.
 - On Windows, `db update` crashed with a `PermissionError` when a download was not a usable database, instead of saying what was wrong with it.
+- `db update` tries again when the server is busy (a 5xx or 429 answer) or a connection drops, four times in all, instead of failing at once with a traceback. A download that still fails is one error line, with exit status 2.
 - On Windows, output redirected to a file or a pipe was encoded as cp1252, so `--format markdown` failed part-way at its first "→" with exit status 1, and lines ended in CRLF. Redirected output is now UTF-8 with LF line ends on every system.
 
 ## [0.13.0] - 2026-12-21

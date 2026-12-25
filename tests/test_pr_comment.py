@@ -2,9 +2,14 @@
 
 import os
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
+
+# The Action runs its steps from the virtual environment's bin/ directory, so it needs a Linux
+# or macOS runner; on Windows, plain ``bash`` is the launcher for WSL, not Git's bash.
+pytestmark = pytest.mark.skipif(sys.platform == "win32", reason="the Action runs on Linux/macOS")
 
 SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "pr-comment.sh"
 STUB = """#!/usr/bin/env bash

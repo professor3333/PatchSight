@@ -17,8 +17,16 @@ permissions:
 
 jobs:
   smoke:
-    runs-on: ubuntu-latest
+    name: smoke (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    defaults:
+      run:
+        shell: bash  # on Windows, Git's bash, as the action's own steps use
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -45,9 +53,10 @@ jobs:
           test "$ALERTS" -gt 0
           head -n 1 "$REPORT" | grep -qx '<!-- patchsight -->'
           grep -q "## PatchSight: $ALERTS dependency alert" "$REPORT"
-          python3 -I - "$SARIF" "$ALERTS" <<'PY'
+          # The Python uv set up for the action: Windows has no python3 of its own.
+          uv run --no-project --python 3.12 python -I - "$SARIF" "$ALERTS" <<'PY'
           import json, sys
-          log = json.load(open(sys.argv[1]))
+          log = json.load(open(sys.argv[1], encoding="utf-8"))
           results = log["runs"][0]["results"]
           assert log["version"] == "2.1.0"
           assert len(results) == int(sys.argv[2]), "every alert must be a result"

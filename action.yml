@@ -59,6 +59,7 @@ runs:
       uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
 
     - name: Install PatchSight
+      id: install
       shell: bash
       env:
         ACTION_PATH: ${{ github.action_path }}
@@ -66,7 +67,11 @@ runs:
       run: |
         # Its own virtualenv and Python, so the job's Python is left alone.
         uv venv --quiet --python 3.12 "$VENV"
-        uv pip install --quiet --python "$VENV/bin/python" "$ACTION_PATH"
+        # Windows keeps a virtualenv's programs in Scripts and names them .exe.
+        if [ "$RUNNER_OS" = Windows ]; then bin="$VENV/Scripts" exe=.exe; else bin="$VENV/bin" exe=; fi
+        uv pip install --quiet --python "$bin/python$exe" "$ACTION_PATH"
+        echo "patchsight=$bin/patchsight$exe" >> "$GITHUB_OUTPUT"
+        echo "python=$bin/python$exe" >> "$GITHUB_OUTPUT"
 
     - name: Name today's database cache
       id: db-key
@@ -87,8 +92,8 @@ runs:
       id: scan
       shell: bash
       env:
-        PATCHSIGHT: ${{ runner.temp }}/patchsight-venv/bin/patchsight
-        PYTHON: ${{ runner.temp }}/patchsight-venv/bin/python
+        PATCHSIGHT: ${{ steps.install.outputs.patchsight }}
+        PYTHON: ${{ steps.install.outputs.python }}
         PATCHSIGHT_CACHE: ${{ runner.temp }}/patchsight-cache
         INPUT_PATH: ${{ inputs.path }}
         INPUT_LOCKFILE: ${{ inputs.lockfile }}

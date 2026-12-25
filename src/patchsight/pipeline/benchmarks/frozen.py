@@ -40,9 +40,12 @@ class Manifest(BaseModel):
 
 
 def _files(folder: Path) -> list[Path]:
+    # Sorted by the parts of the relative path, case-sensitively: Windows compares paths
+    # without case, which would put README.md after app/ there and change the pin.
     return sorted(
-        p for p in folder.rglob("*")
-        if p.is_file() and not IGNORED.intersection(p.relative_to(folder).parts)
+        (p for p in folder.rglob("*")
+         if p.is_file() and not IGNORED.intersection(p.relative_to(folder).parts)),
+        key=lambda p: p.relative_to(folder).parts,
     )  # fmt: skip
 
 

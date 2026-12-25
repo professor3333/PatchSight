@@ -1,5 +1,6 @@
 """Evaluation sets frozen by SHA-256 in git (ADR 0014): no set changes unnoticed."""
 
+import hashlib
 import json
 from pathlib import Path
 
@@ -21,6 +22,23 @@ def test_every_committed_evaluation_set_matches_its_pin() -> None:
                      "benchmarks/pypi-regression-v1/cases.json",
                      "benchmarks/dunlap-v1/injection-plans-dev.json"):  # fmt: skip
         assert required in paths
+
+
+def test_a_folder_digest_is_the_same_on_every_system(tmp_path: Path) -> None:
+    """Files are listed case-sensitively by path, as on Linux: Windows sorts paths without
+    case, so README.md would follow app/ there and every folder pin would differ."""
+    files = {
+        "README.md": b"r\n",
+        "app/x.py": b"x\n",
+        "app-b/y.py": b"y\n",
+        "app/__pycache__/c": b"",
+    }
+    for name, data in files.items():
+        (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / name).write_bytes(data)
+    listed = ["README.md", "app/x.py", "app-b/y.py"]  # by parts: "app" < "app-b"
+    lines = "".join(f"{hashlib.sha256(files[n]).hexdigest()}  {n}\n" for n in listed)
+    assert frozen.digest(tmp_path) == hashlib.sha256(lines.encode()).hexdigest()
 
 
 def test_the_regression_set_is_pinned_the_same_in_code_and_manifest() -> None:

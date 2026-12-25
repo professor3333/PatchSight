@@ -561,6 +561,15 @@ class SymbolDatabase:
             raise DatabaseError(f"no symbol database at {path}")
         self._connection = sqlite3.connect(f"file:{path}?mode=ro", uri=True)
         try:
+            self._check(path)
+        except BaseException:
+            # A refused file must not stay open: Windows cannot delete or replace an open file,
+            # so ``db update`` could not remove a bad download.
+            self._connection.close()
+            raise
+
+    def _check(self, path: Path) -> None:
+        try:
             self.meta = dict(self._connection.execute("SELECT key, value FROM meta").fetchall())
         except sqlite3.DatabaseError as error:
             raise DatabaseError(f"{path} is not a PatchSight database: {error}") from None

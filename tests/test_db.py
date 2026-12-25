@@ -72,6 +72,41 @@ def test_not_a_database(tmp_path: Path) -> None:
         db.SymbolDatabase(path)
 
 
+@pytest.mark.parametrize("damage", ["not a database", "other schema version"])
+def test_a_refused_file_is_closed(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, damage: str
+) -> None:
+    """Windows cannot delete an open file, so ``db update`` could not remove a refused one."""
+    path = tmp_path / "p.sqlite"
+    if damage == "not a database":
+        path.write_text("not sqlite")
+    else:
+        db.write(path, [], {}, {})
+        connection = sqlite3.connect(path)
+        connection.execute("UPDATE meta SET value = '999' WHERE key = 'schema_version'")
+        connection.commit()
+        connection.close()
+
+    class Tracked(sqlite3.Connection):
+        closed = False
+
+        def close(self) -> None:
+            self.closed = True
+            super().close()
+
+    opened: list[Tracked] = []
+    real = sqlite3.connect
+
+    def connect(*args: object, **kwargs: object) -> sqlite3.Connection:
+        opened.append(real(*args, factory=Tracked, **kwargs))  # type: ignore[call-overload]
+        return opened[-1]
+
+    monkeypatch.setattr(db.sqlite3, "connect", connect)
+    with pytest.raises(db.DatabaseError):
+        db.SymbolDatabase(path)
+    assert [c.closed for c in opened] == [True]
+
+
 def test_constraints_reject_bad_confidence(tmp_path: Path) -> None:
     path = tmp_path / "p.sqlite"
     with pytest.raises(ValueError, match="confidence"):

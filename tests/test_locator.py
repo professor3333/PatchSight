@@ -187,10 +187,10 @@ def test_the_report_gives_rates_with_intervals_and_abstain_reasons() -> None:
 def test_the_committed_report_renders_from_its_json(name: str) -> None:
     reports = Path(__file__).resolve().parents[1] / "docs" / "reports"
     source = reports / f"locator-{name}.json"
-    report = masked.LocatorReport.model_validate_json(source.read_text())
-    assert masked.render_markdown(report) == source.with_suffix(".md").read_text()
+    report = masked.LocatorReport.model_validate_json(source.read_text(encoding="utf-8"))
+    assert masked.render_markdown(report) == source.with_suffix(".md").read_text(encoding="utf-8")
     sample = Path(__file__).resolve().parents[1] / "benchmarks" / "locator" / f"{name}.json"
-    frozen = masked.MaskedSample.model_validate_json(sample.read_text())
+    frozen = masked.MaskedSample.model_validate_json(sample.read_text(encoding="utf-8"))
     assert len(frozen.cases) == masked.SAMPLE_SIZE
     assert {c.vulnerability for c in frozen.cases} == {
         r.vulnerability for r in report.results["baseline"]
@@ -200,7 +200,8 @@ def test_the_committed_report_renders_from_its_json(name: str) -> None:
 
 def test_masked_v2_shares_no_vulnerability_with_masked_v1() -> None:
     folder = Path(__file__).resolve().parents[1] / "benchmarks" / "locator"
-    v1, v2 = (masked.MaskedSample.model_validate_json((folder / f"masked-v{n}.json").read_text())
+    v1, v2 = (masked.MaskedSample.model_validate_json(
+                  (folder / f"masked-v{n}.json").read_text(encoding="utf-8"))
               for n in (1, 2))  # fmt: skip
     assert not {c.vulnerability for c in v1.cases} & {c.vulnerability for c in v2.cases}
     assert (v2.seed, v2.snapshot_sha256) == (20261130, v1.snapshot_sha256)

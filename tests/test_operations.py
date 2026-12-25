@@ -66,7 +66,9 @@ def test_the_command_reads_runs_ledgers_and_the_database(tmp_path: Path) -> None
         "".join(json.dumps({"t": start + 30 * i, "tokens": 100}) + "\n" for i in range(4))
     )
     (tmp_path / "configs").mkdir()
-    (tmp_path / "configs" / "llm.toml").write_text((REPO / "configs" / "llm.toml").read_text())
+    (tmp_path / "configs" / "llm.toml").write_text(
+        (REPO / "configs" / "llm.toml").read_text(encoding="utf-8")
+    )
     usage = tmp_path / ".cache" / "llm" / "usage"
     usage.mkdir(parents=True)
     (usage / "qwen__qwen3.8-27b.jsonl").write_text(
@@ -79,7 +81,7 @@ def test_the_command_reads_runs_ledgers_and_the_database(tmp_path: Path) -> None
     ])  # fmt: skip
     assert result.exit_code == 0, result.output
     assert "1 Kaggle sessions, 0.0 hours; 1 hosted models" in result.output
-    text = (tmp_path / "docs" / "reports" / "operations.md").read_text()
+    text = (tmp_path / "docs" / "reports" / "operations.md").read_text(encoding="utf-8")
     assert "| pypi | 1/4 | `abc1234` | 2026-11-20 00:00 | 0.03 | 4 | 30 / 30 | 400 |" in text
     assert "### `qwen/qwen3.8-27b`, cap 200,000 tokens a day" in text
     assert "| 2026-11-20 | 1 | 50,000 | 25% |" in text
@@ -89,8 +91,10 @@ def test_the_committed_report_renders_from_its_json() -> None:
     source = REPO / "docs" / "reports" / "operations.json"
     if not source.exists():
         pytest.skip("no committed operations report")
-    report = operations.OperationsReport.model_validate_json(source.read_text())
-    assert operations.render_markdown(report) == source.with_suffix(".md").read_text()
+    report = operations.OperationsReport.model_validate_json(source.read_text(encoding="utf-8"))
+    assert operations.render_markdown(report) == source.with_suffix(".md").read_text(
+        encoding="utf-8"
+    )
 
 
 def test_traced_runs_are_listed_with_where_they_ran(tmp_path: Path) -> None:

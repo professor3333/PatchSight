@@ -127,8 +127,10 @@ def test_the_committed_report_renders_from_its_json() -> None:
     reports = sorted((REPO / "docs" / "reports").glob("panel-db-*.json"))
     assert reports
     for source in reports:
-        report = panel.PanelReport.model_validate_json(source.read_text())
-        assert panel.render_markdown(report) == source.with_suffix(".md").read_text()
+        report = panel.PanelReport.model_validate_json(source.read_text(encoding="utf-8"))
+        assert panel.render_markdown(report) == source.with_suffix(".md").read_text(
+            encoding="utf-8"
+        )
 
 
 def test_the_panel_fetches_the_files_that_start_processes(tmp_path: Path) -> None:

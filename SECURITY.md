@@ -59,7 +59,7 @@ alert is always shown.
     pypi:patchsight-0.13.0-py3-none-any.whl
   ```
 
-- **The files on a CLI release on GitHub**, from the first release after 0.13.0, come with a
+- **The files on a CLI release on GitHub**, from 0.14.0 on, come with a
   build provenance attestation: the workflow, the tagged commit and each file's SHA-256,
   signed through Sigstore. The wheel and sdist are the same bytes as on PyPI, so this checks a
   file from either place:

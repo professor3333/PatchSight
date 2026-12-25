@@ -2,6 +2,7 @@
 them wherever a record is read, and never above low confidence."""
 
 import sqlite3
+from contextlib import closing
 from datetime import UTC, date, datetime
 from pathlib import Path
 
@@ -101,7 +102,7 @@ def test_replace_creates_a_record_and_add_needs_one() -> None:
 def test_the_table_round_trips_and_exists_only_with_overrides(tmp_path: Path) -> None:
     path = tmp_path / "p.sqlite"
     db.write(path, [_record()], {VULN: VULN}, {})
-    with sqlite3.connect(path) as connection:
+    with closing(sqlite3.connect(path)) as connection:
         tables = {n for (n,) in connection.execute("SELECT name FROM sqlite_master")}
     assert "overrides" not in tables
     plain = db.SymbolDatabase(path)

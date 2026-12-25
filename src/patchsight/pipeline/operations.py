@@ -6,6 +6,7 @@ ledgers, and a published database. Nothing here calls a model or the network.
 
 import sqlite3
 from collections.abc import Sequence
+from contextlib import closing
 from datetime import date, datetime
 from pathlib import Path
 
@@ -40,7 +41,7 @@ class DatabaseView(BaseModel):
 
 
 def database_view(path: Path) -> DatabaseView:
-    with sqlite3.connect(f"file:{path}?mode=ro", uri=True) as db:
+    with closing(sqlite3.connect(f"file:{path}?mode=ro", uri=True)) as db:
         meta = dict(db.execute("SELECT key, value FROM meta"))
         records = {
             f"{source}, {confidence}": n

@@ -68,7 +68,7 @@ def _files(root: Path, **texts: str) -> Path:
     directory.mkdir(parents=True, exist_ok=True)
     (directory / "README.md").write_text("not an override")
     for name, text in texts.items():
-        (directory / f"{name}.toml").write_text(text)
+        (directory / f"{name}.toml").write_bytes(text.encode())  # as written, on any system
     return directory
 
 

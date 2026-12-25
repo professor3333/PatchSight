@@ -3590,7 +3590,7 @@ def gold_sample_command(
         raise typer.BadParameter(f"{gold.SAMPLE} exists: the sample is chosen once")
     manifest, dump = _load_verified(root)
     by_id, fixed, unfixed = _fix_groups(dump)
-    with sqlite3.connect(f"file:{database}?mode=ro", uri=True) as connection:
+    with contextlib.closing(sqlite3.connect(f"file:{database}?mode=ro", uri=True)) as connection:
         rows = connection.execute("SELECT vulnerability FROM builds WHERE status = 'built'")
         built = {key for (key,) in rows}
     sample = gold.draw(fixed + unfixed, by_id, built, manifest.file(DUMP).sha256, size, seed)

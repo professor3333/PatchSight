@@ -7,6 +7,7 @@ import sqlite3
 import tarfile
 import time
 import zipfile
+from contextlib import closing
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -218,7 +219,7 @@ def test_the_database_keeps_callers_and_an_older_one_has_none(tmp_path: Path) ->
     path = tmp_path / "db.sqlite"
     db.write(path, [_record("pkg.core._parse")], {"GHSA-1": "GHSA-1"}, {}, callers=[stored])
     assert db.SymbolDatabase(path).callers() == {("GHSA-1", "pkg"): stored}
-    with sqlite3.connect(path) as connection:
+    with closing(sqlite3.connect(path)) as connection, connection:
         connection.execute("DROP TABLE callers")
         connection.execute("DROP TABLE callers_source")
     assert db.SymbolDatabase(path).callers() == {}
@@ -228,7 +229,7 @@ def test_the_database_keeps_callers_and_an_older_one_has_none(tmp_path: Path) ->
 def test_a_database_without_callers_keeps_exactly_its_old_tables(tmp_path: Path) -> None:
     path = tmp_path / "db.sqlite"
     db.write(path, [_record("pkg.core._parse")], {"GHSA-1": "GHSA-1"}, {})
-    with sqlite3.connect(path) as connection:
+    with closing(sqlite3.connect(path)) as connection:
         tables = {
             r[0] for r in connection.execute("SELECT name FROM sqlite_master WHERE type = 'table'")
         }

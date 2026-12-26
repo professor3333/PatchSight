@@ -24,7 +24,7 @@ PatchSight needs Python 3.12 or newer, and is tested on Python 3.12, 3.13 and 3.
 
 | Option | What it does |
 |:---|:---|
-| `--lockfile PATH` | Scan a specific lockfile: `requirements.txt`, `uv.lock` or `poetry.lock` (default: the first found, in that order) |
+| `--lockfile PATH` | Scan a specific lockfile: `requirements.txt`, `uv.lock`, `poetry.lock`, `pylock.toml` (or a named `pylock.<name>.toml`), `pdm.lock` or `Pipfile.lock` (default: the first found, in that order) |
 | `--format json` | Machine-readable output |
 | `--format sarif` | SARIF 2.1.0 for GitHub code scanning and other SARIF readers |
 | `--format markdown` | Every alert, for a pull-request comment or a CI job summary |
@@ -79,7 +79,7 @@ On 20 real projects pinned to their May 2024 lockfiles, **76.3% of 3,853 alerts 
 
 ## Status: early release
 
-- Reads `requirements.txt` (exact `==` pins only), `uv.lock` and `poetry.lock`. Packages without a PyPI release version (unpinned requirements, git, URL or local sources) are listed, not guessed.
+- Reads `requirements.txt` (exact `==` pins only), `uv.lock`, `poetry.lock`, `pylock.toml` ([PEP 751](https://peps.python.org/pep-0751/)), `pdm.lock` and `Pipfile.lock`. Packages without a PyPI release version (unpinned requirements, git, URL or local sources) are listed, not guessed.
 - The [symbol database](https://github.com/professor3333/PatchSight/releases) is updated every night and covers more than 3,700 PyPI vulnerabilities, all at **low confidence** so far: every function the fix changed, plus the model's picks for most of them. High-confidence records are withheld because the confidence rule missed its safety target, so expect UNKNOWN rather than IMPORTED, NOT CALLED.
 - Transitive use and dynamic code (`getattr` with a computed name, `importlib`, star imports) aren't analysed. They give UNKNOWN or NOT IMPORTED, never a false "not called".
 

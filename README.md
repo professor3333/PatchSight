@@ -102,7 +102,7 @@ patchsight db update                  # download the latest symbol database (SHA
 patchsight scan .                     # scan the lockfile and the code under .
 ```
 
-PatchSight needs Python 3.12 or newer. Every push runs its tests on Python 3.12, 3.13 and 3.14, on Linux, macOS and Windows.
+`scan` reads the first lockfile it finds, in this order: `requirements.txt`, `uv.lock`, `poetry.lock`, `pylock.toml` ([PEP 751](https://peps.python.org/pep-0751/)), `pdm.lock` and `Pipfile.lock`. Pass `--lockfile` for another, such as a named `pylock.<name>.toml`. PatchSight needs Python 3.12 or newer. Every push runs its tests on Python 3.12, 3.13 and 3.14, on Linux, macOS and Windows.
 
 <details>
 <summary><b>More options</b></summary>
@@ -221,7 +221,7 @@ jobs:
 | Input | Default | What it does |
 |:---|:---|:---|
 | `path` | `.` | Project directory to scan |
-| `lockfile` | the first found | `requirements.txt`, `uv.lock` or `poetry.lock` |
+| `lockfile` | the first found | `requirements.txt`, `uv.lock`, `poetry.lock`, `pylock.toml` (or a named `pylock.<name>.toml`), `pdm.lock` or `Pipfile.lock` |
 | `fail-on` | `never` | `called`, or `unknown` (unknown or called) |
 | `sarif-file` | `patchsight.sarif` | Where to write the report |
 | `upload-sarif` | `true` | Upload to code scanning; set `false` to keep the file only |
@@ -320,7 +320,7 @@ flowchart LR
     K --> F
   end
   subgraph SCAN["patchsight scan: no LLM, no server"]
-    G["Lockfile: requirements.txt,<br/>uv.lock or poetry.lock"] --> H["OSV batch query"]
+    G["Lockfile: requirements.txt, uv.lock,<br/>poetry.lock, pylock.toml,<br/>pdm.lock or Pipfile.lock"] --> H["OSV batch query"]
     I["Your code, parsed with ast"] --> J["Verdict per alert<br/>with file:line evidence"]
     H --> J
   end
@@ -386,7 +386,7 @@ The offline pipeline is `python -m patchsight.pipeline <command>`.
 - [x] Fix-commit resolution, and tree-sitter hunk-to-function mapping for Python and Go
 - [x] LLM extractor: versioned prompt, strict schema, validators, one repair attempt, dead-letter table, response cache
 - [x] Benchmark harness that reproduces the published baseline, and `make reproduce` in CI
-- [x] `patchsight scan` for `requirements.txt`, `uv.lock` and `poetry.lock`, with `patchsight explain`, `db update` and `db info`
+- [x] `patchsight scan` for `requirements.txt`, `uv.lock`, `poetry.lock`, `pylock.toml`, `pdm.lock` and `Pipfile.lock`, with `patchsight explain`, `db update` and `db info`
 - [x] Confidence tiers from two model families, chosen on the dev split ([ADR 0004](docs/adr/0004-fall-back-to-the-baseline.md))
 - [x] **Public symbol database:** [releases](https://github.com/professor3333/PatchSight/releases), updated **every night** by the [nightly pipeline](.github/workflows/nightly.yml) after a release gate ([ADR 0006](docs/adr/0006-nightly-pipeline.md)). It ran unattended on 14 consecutive scheduled nights, 2026-11-18 to 2026-12-01, and runs on. 3,806 PyPI vulnerabilities and 3,970 records in `db-2026.12.21`, all low confidence so far
 - [x] LLM-extracted records for PyPI: the self-hosted backfill is merged (4 of 4 Kaggle shards, about 38 GPU hours). In [`db-2026.11.21.1`](https://github.com/professor3333/PatchSight/releases/tag/db-2026.11.21.1), 3,447 vulnerabilities (3,605 records) carry model picks with a rationale and cited hunks; the nightly extracts new and changed ones

@@ -69,7 +69,8 @@ alert is always shown.
   ```
 
   The release's `.sigstore.json` file is the same attestation, for checking with `--bundle`
-  without GitHub's API.
+  without GitHub's API. Use a current `gh`: 2.49 cannot read these bundles and stops with
+  "unsupported tlog public key type", while 2.108 verifies them.
 
 - **A database release built by the nightly** comes with the same kind of attestation, naming
   [`nightly.yml`](.github/workflows/nightly.yml) and the commit it ran:

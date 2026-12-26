@@ -1,5 +1,7 @@
-"""uv.lock, poetry.lock, pylock.toml and pdm.lock parsing, lockfile discovery, scanning."""
+"""Lockfile parsing (uv.lock, poetry.lock, pylock.toml, pdm.lock, Pipfile.lock),
+discovery, and scanning."""
 
+import json
 import re
 from pathlib import Path
 
@@ -214,6 +216,63 @@ version = "1.0"
 url = "file:///opt/wheels/wheelhouse-1.0-py3-none-any.whl"
 """
 
+# As pipenv 2026.17.3 writes it (hashes shortened): releases, a git source and an editable
+# path in "default", a development package in "develop".
+PIPFILE_LOCK = """\
+{
+    "_meta": {
+        "hash": {
+            "sha256": "00"
+        },
+        "pipfile-spec": 6,
+        "requires": {
+            "python_version": "3.12"
+        },
+        "sources": [
+            {
+                "name": "pypi",
+                "url": "https://pypi.org/simple",
+                "verify_ssl": true
+            }
+        ]
+    },
+    "default": {
+        "localpkg": {
+            "editable": true,
+            "path": "./localpkg"
+        },
+        "pyyaml": {
+            "hashes": [
+                "sha256:00"
+            ],
+            "index": "pypi",
+            "version": "==5.3.1"
+        },
+        "requests": {
+            "extras": [
+                "socks"
+            ],
+            "markers": "python_version >= '2.6'",
+            "version": "==2.19.0"
+        },
+        "sampleproject": {
+            "git": "https://github.com/pypa/sampleproject",
+            "ref": "621e4974ca25ce531773def586ba3ed8e736b3fc"
+        }
+    },
+    "develop": {
+        "pyyaml": {
+            "index": "pypi",
+            "version": "==5.3.1"
+        },
+        "six": {
+            "index": "pypi",
+            "version": "==1.16.0"
+        }
+    }
+}
+"""
+
 
 def _write(path: Path, text: str) -> Path:
     path.write_text(text, encoding="utf-8")
@@ -289,6 +348,72 @@ def test_pdm_lock_pins_releases_and_explains_the_rest(tmp_path: Path) -> None:
     ]
 
 
+def test_pipfile_lock_reads_default_then_develop(tmp_path: Path) -> None:
+    parsed = lockfiles.parse(_write(tmp_path / "Pipfile.lock", PIPFILE_LOCK))
+    found = [(d.name, d.version, d.unpinned_reason, d.line) for d in parsed]
+    assert found == [
+        ("localpkg", None, "local path source", 19),
+        ("pyyaml", "5.3.1", None, 23),
+        ("requests", "2.19.0", None, 30),
+        ("sampleproject", None, "git source", 37),
+        ("pyyaml", "5.3.1", None, 43),  # in "develop" too, at its own line
+        ("six", "1.16.0", None, 47),
+    ]
+
+
+@pytest.mark.parametrize(
+    ("entry", "version", "reason"),
+    [
+        ({"version": "==1.0"}, "1.0", None),
+        ({"version": "== 1.0"}, "1.0", None),
+        ({"version": "===1.0"}, None, "no exact version in the lockfile"),
+        ({"version": "==1.0.*"}, None, "no exact version in the lockfile"),
+        ({"version": "*"}, None, "no exact version in the lockfile"),
+        ({}, None, "no exact version in the lockfile"),
+        ({"hg": "https://hg.example.org/x", "version": "==1.0"}, None, "hg source"),
+        ({"file": "https://example.org/x-1.0.tar.gz"}, None, "URL source"),
+        ({"file": "./wheels/x-1.0-py3-none-any.whl"}, None, "local file source"),
+    ],
+)
+def test_a_pipfile_lock_entry_is_pinned_only_by_an_exact_release(
+    tmp_path: Path, entry: dict[str, str], version: str | None, reason: str | None
+) -> None:
+    text = json.dumps({"_meta": {}, "default": {"x": entry}}, indent=4)
+    (found,) = lockfiles.parse(_write(tmp_path / "Pipfile.lock", text))
+    assert (found.version, found.unpinned_reason) == (version, reason)
+
+
+def test_pipfile_lock_lines_hold_however_the_json_is_written(tmp_path: Path) -> None:
+    """One line, an escaped quote in a key, a value that looks like a section, a line
+    separator inside a string, and spaces before a colon."""
+    one_line = '{"default": {"a": {"version": "==1"}, "b": {"version": "==2"}}}'
+    parsed = lockfiles.parse(_write(tmp_path / "Pipfile.lock", one_line))
+    assert [(d.name, d.line) for d in parsed] == [("a", 1), ("b", 1)]
+    tricky = (
+        '{\n  "_meta": {"note": "\\"default\\": {\\"decoy\\": {}}", "x": "a\u2028b"},\n'
+        '  "default" : {\n    "we\\"ird" : {"version": "==1"},\n'
+        '    "c": {"markers": "{[", "version": "==3"}\n  }\n}\n'
+    )
+    parsed = lockfiles.parse(_write(tmp_path / "Pipfile.lock", tricky))
+    assert [(d.raw_name, d.line) for d in parsed] == [('we"ird', 4), ("c", 5)]
+
+
+@pytest.mark.parametrize(
+    ("text", "problem"),
+    [
+        ("{", "is not valid JSON"),
+        ("[]", "has no 'default' or 'develop' section"),
+        ('{"_meta": {}}', "has no 'default' or 'develop' section"),
+        ('{"default": []}', "has a 'default' section that is not an object"),
+    ],
+)
+def test_a_pipfile_lock_that_cannot_be_read_is_a_clear_error(
+    tmp_path: Path, text: str, problem: str
+) -> None:
+    with pytest.raises(ValueError, match=re.escape(problem)):
+        lockfiles.parse(_write(tmp_path / "Pipfile.lock", text))
+
+
 @pytest.mark.parametrize(
     ("name", "is_pylock"),
     [
@@ -335,11 +460,14 @@ def test_invalid_toml_is_a_clear_error(tmp_path: Path) -> None:
 
 
 def test_discovery_order(tmp_path: Path) -> None:
-    """requirements.txt, uv.lock, poetry.lock, pylock.toml, then pdm.lock: each format added
-    later goes at the end, so a project keeps scanning the file it scanned before."""
+    """requirements.txt, uv.lock, poetry.lock, pylock.toml, pdm.lock, then Pipfile.lock: each
+    format added later goes at the end, so a project keeps scanning the file it scanned
+    before."""
     assert lockfiles.find(tmp_path) is None
     _write(tmp_path / "pylock.dev.toml", PYLOCK)
     assert lockfiles.find(tmp_path) is None  # a named lock file is read only when passed
+    _write(tmp_path / "Pipfile.lock", PIPFILE_LOCK)
+    assert lockfiles.find(tmp_path) == tmp_path / "Pipfile.lock"
     _write(tmp_path / "pdm.lock", PDM_LOCK)
     assert lockfiles.find(tmp_path) == tmp_path / "pdm.lock"
     _write(tmp_path / "pylock.toml", PYLOCK)

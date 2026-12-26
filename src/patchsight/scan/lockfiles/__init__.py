@@ -4,6 +4,7 @@
   ``pdm.lock``: TOML lockfiles that pin every package, direct and transitive. Packages from
   git, URLs or local paths are listed as unpinned, because no PyPI release version
   describes them.
+* ``Pipfile.lock`` (pipenv): JSON, with the same rules, for ``default`` and ``develop``.
 * Any other file is read as a pip requirements file (``requirements``).
 
 Without an explicit lockfile, the first of ``DISCOVERY_ORDER`` in the project is used.
@@ -17,7 +18,14 @@ from pathlib import Path
 
 from pydantic import BaseModel, ConfigDict
 
-DISCOVERY_ORDER = ("requirements.txt", "uv.lock", "poetry.lock", "pylock.toml", "pdm.lock")
+DISCOVERY_ORDER = (
+    "requirements.txt",
+    "uv.lock",
+    "poetry.lock",
+    "pylock.toml",
+    "pdm.lock",
+    "Pipfile.lock",
+)
 # File names PEP 751 allows: pylock.toml, and pylock.<name>.toml for a named lock file.
 PYLOCK_NAME = re.compile(r"pylock\.([^.]+\.)?toml")
 
@@ -52,6 +60,10 @@ def parse(path: Path) -> list[Dependency]:
         from patchsight.scan.lockfiles import pdm
 
         return pdm.parse(path)
+    if path.name == "Pipfile.lock":
+        from patchsight.scan.lockfiles import pipfile
+
+        return pipfile.parse(path)
     if PYLOCK_NAME.fullmatch(path.name):
         from patchsight.scan.lockfiles import pylock
 

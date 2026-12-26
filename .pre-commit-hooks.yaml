@@ -16,4 +16,4 @@
   language: python
   pass_filenames: false
   require_serial: true
-  files: (^|/)(requirements[^/]*\.txt|requirements/[^/]+\.txt|uv\.lock|poetry\.lock|pylock\.([^./]+\.)?toml|pdm\.lock)$|\.py$
+  files: (^|/)(requirements[^/]*\.txt|requirements/[^/]+\.txt|uv\.lock|poetry\.lock|pylock\.([^./]+\.)?toml|pdm\.lock|Pipfile\.lock)$|\.py$

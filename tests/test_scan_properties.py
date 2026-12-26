@@ -222,6 +222,62 @@ def test_every_locked_package_is_read_with_its_version_and_line(
     assert found == expected, text
 
 
+# Pipfile.lock: an entry's source keys, the reason it is unpinned, and whether it has a pin.
+PIPFILE_SOURCES = {"pypi": ({"index": "pypi"}, None, True),
+                   "git": ({"git": "https://github.com/o/r", "ref": "1"}, "git source", False),
+                   "svn": ({"svn": "https://svn.example.org/r"}, "svn source", False),
+                   "path": ({"path": "./x", "editable": True}, "local path source", False),
+                   "url": ({"file": "https://example.org/x.tar.gz"}, "URL source", False),
+                   "file": ({"file": "./x.whl"}, "local file source", False)}  # fmt: skip
+# Strings a line counter or a key finder could trip on: braces, quotes, an escaped quote
+# before a brace, a decoy section.
+DECOYS = st.sampled_from(["", "{[", '"{', '"default": {"x": {}}', "a\u2028b", "\\", "}]"])
+COLONS = st.sampled_from([": ", ":", " : "])
+
+
+@st.composite
+def _pipfile_locked(draw: st.DrawFn) -> tuple[str, list[tuple[str, str | None, str | None, int]]]:
+    """A Pipfile.lock written line by line, and per package: name, version if pinned, reason,
+    line. A name may be in both sections."""
+    lines = ["{", f'    "_meta": {{"note": {json.dumps(draw(DECOYS))}, "pipfile-spec": 6}},']
+    expected = []
+    sections = draw(st.lists(st.sampled_from(["default", "develop"]), min_size=1, max_size=2,
+                             unique=True))  # fmt: skip
+    sections.sort(key=["default", "develop"].index)  # the parser reads default first
+    for s, section in enumerate(sections):
+        names = draw(st.lists(NAMES, max_size=5, unique=True))
+        lines.append(f'    "{section}"{draw(COLONS)}{{')
+        for n, name in enumerate(names):
+            source, reason, pinned = PIPFILE_SOURCES[draw(st.sampled_from(sorted(PIPFILE_SOURCES)))]
+            version = draw(VERSIONS)
+            entry = {**source, "markers": draw(DECOYS)}
+            if pinned:
+                entry["version"] = f"=={version}"
+            comma = "," if n < len(names) - 1 else ""
+            expected.append((canonical_package_name(name), version if pinned else None, reason,
+                             len(lines) + 1))  # fmt: skip
+            value = json.dumps(entry, ensure_ascii=draw(st.booleans()))
+            lines.append(f"        {json.dumps(name)}{draw(COLONS)}{value}{comma}")
+        lines.append("    }" + ("," if s < len(sections) - 1 else ""))
+    lines.append("}")
+    return "\n".join(lines) + "\n", expected
+
+
+@SETTINGS
+@given(_pipfile_locked(), LINE_ENDS)
+def test_every_pipfile_lock_package_is_read_at_its_own_line(
+    locked: tuple[str, list[tuple[str, str | None, str | None, int]]], ends: str
+) -> None:
+    """Releases keep their exact version; VCS, path and file sources are unpinned with the
+    reason; each package points at the line of its key, whatever strings the file holds."""
+    text, expected = locked
+    with tempfile.TemporaryDirectory() as directory:
+        path = Path(directory) / "Pipfile.lock"
+        path.write_text(text, encoding="utf-8", newline=ends)
+        found = [(d.name, d.version, d.unpinned_reason, d.line) for d in lockfiles.parse(path)]
+    assert found == expected, text
+
+
 # --- the AST scanner -----------------------------------------------------------------
 
 

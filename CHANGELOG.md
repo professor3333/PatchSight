@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Fixed
+
+- In a `poetry.lock` or `uv.lock`, a package summary containing a Unicode line separator (U+2028, U+2029 or U+0085) moved the reported line of every later package down by one. The versions read were never affected.
+
 ## [0.14.0] - 2026-12-26
 
 ### Added

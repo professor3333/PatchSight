@@ -126,6 +126,8 @@ POETRY_SOURCES = {"pypi": (None, None), "legacy": ("legacy", None), "git": ("git
                   "url": ("url", "URL source"), "file": ("file", "local file source"),
                   "directory": ("directory", "local path source")}  # fmt: skip
 HEADERS = st.sampled_from(["[[package]]", "[[package]]  # pinned", "[[ package ]]", "[[package]] "])
+# A PyPI summary as poetry.lock copies it: TOML allows these line separators in a string.
+DESCRIPTIONS = st.text(st.sampled_from(["a", " ", "\u2028", "\u2029", "\x85"]), max_size=4)
 
 
 @st.composite
@@ -145,7 +147,8 @@ def _locked(draw: st.DrawFn) -> tuple[str, str, list[tuple[str, str | None, str 
             lines += [f"source = {source}", "[package.metadata]", "requires-dist = []"]
         else:
             kind_of_source, reason = POETRY_SOURCES[draw(st.sampled_from(sorted(POETRY_SOURCES)))]
-            lines += ['description = ""', "", "[package.dependencies]", 'idna = ">=2.5"']
+            lines += [f'description = "{draw(DESCRIPTIONS)}"', "", "[package.dependencies]",
+                      'idna = ">=2.5"']  # fmt: skip
             if kind_of_source:
                 lines += ["", "[package.source]", f'type = "{kind_of_source}"',
                           'url = "https://example.org"']  # fmt: skip

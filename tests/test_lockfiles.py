@@ -119,6 +119,16 @@ def test_each_package_points_at_its_header_however_written(tmp_path: Path) -> No
     assert found == [("a", "1.0", 3), ("b", "2.0", 7)]
 
 
+@pytest.mark.parametrize("separator", ["\u2028", "\u2029", "\x85"])
+def test_a_line_separator_inside_a_string_moves_no_header(tmp_path: Path, separator: str) -> None:
+    """TOML strings may hold U+2028, U+2029 and U+0085, and poetry.lock copies each package's
+    PyPI summary into one. Counting them as line breaks moved every later package's line."""
+    text = (f'[[package]]\nname = "a"\nversion = "1.0"\ndescription = "one{separator}two"\n'
+            '\n[[package]]\nname = "b"\nversion = "2.0"\n')  # fmt: skip
+    parsed = lockfiles.parse(_write(tmp_path / "poetry.lock", text))
+    assert [(d.name, d.line) for d in parsed] == [("a", 1), ("b", 6)]
+
+
 def test_invalid_toml_is_a_clear_error(tmp_path: Path) -> None:
     with pytest.raises(ValueError, match="not valid TOML"):
         lockfiles.parse(_write(tmp_path / "uv.lock", "[[package]\nname = "))

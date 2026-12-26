@@ -21,7 +21,9 @@ def parse(path: Path, unpinned_reason: Callable[[dict[str, Any]], str | None]) -
         packages = tomllib.loads(text).get("package", [])
     except tomllib.TOMLDecodeError as error:
         raise ValueError(f"{path} is not valid TOML: {error}") from None
-    headers = [n for n, line in enumerate(text.splitlines(), 1) if _HEADER.match(line)]
+    # TOML ends a line only at "\n" (read_text has turned "\r\n" into it). splitlines() would
+    # also break inside a string at U+2028, U+2029 or U+0085, which TOML allows there.
+    headers = [n for n, line in enumerate(text.split("\n"), 1) if _HEADER.match(line)]
     found: list[Dependency] = []
     for index, package in enumerate(packages):
         name = str(package.get("name", ""))

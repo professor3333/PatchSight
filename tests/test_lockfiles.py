@@ -1,5 +1,6 @@
-"""uv.lock and poetry.lock parsing, lockfile discovery, and scanning a uv project."""
+"""uv.lock, poetry.lock and pylock.toml parsing, lockfile discovery, and scanning."""
 
+import re
 from pathlib import Path
 
 import pytest
@@ -82,6 +83,69 @@ python-versions = "^3.12"
 content-hash = "00"
 """
 
+# Shaped like the example in the pylock.toml specification (PEP 751), with one package of
+# each kind of source.
+PYLOCK = """\
+lock-version = "1.0"
+environments = ["sys_platform == 'linux'", "sys_platform == 'darwin'"]
+requires-python = ">=3.12"
+created-by = "pip"
+
+[[packages]]
+name = "pyyaml"
+version = "5.3.1"
+index = "https://pypi.org/simple"
+sdist = { url = "https://files.pythonhosted.org/p/pyyaml-5.3.1.tar.gz", hashes = { sha256 = "00" } }
+
+[[packages]]
+name = "numpy"
+version = "1.26.4"
+marker = "python_version < '3.13'"
+index = "https://pypi.org/simple"
+wheels = [{ url = "https://files.pythonhosted.org/p/np-1.26.4.whl", hashes = { sha256 = "00" } }]
+
+[[packages.dependencies]]
+name = "pyyaml"
+
+[[packages]]
+name = "numpy"
+version = "2.2.3"
+marker = "python_version >= '3.13'"
+index = "https://pypi.org/simple"
+wheels = [{ url = "https://files.pythonhosted.org/p/np-2.2.3.whl", hashes = { sha256 = "00" } }]
+
+[[packages]]
+name = "internal-tool"
+version = "3.0.0"
+index = "https://pypi.example.org/simple"
+wheels = [{ url = "https://pypi.example.org/f/it-3.0.0.whl", hashes = { sha256 = "00" } }]
+
+[[packages]]
+name = "patched"
+
+[packages.vcs]
+type = "git"
+url = "https://github.com/o/patched.git"
+commit-id = "abc123"
+
+[[packages]]
+name = "my-app"
+directory = { path = ".", editable = true }
+
+[[packages]]
+name = "fork"
+version = "1.0.0"
+archive = { url = "https://example.org/fork-1.0.0.tar.gz", hashes = { sha256 = "00" } }
+
+[[packages]]
+name = "local-build"
+version = "0.2.0"
+wheels = [{ path = "dist/local_build-0.2.0-py3-none-any.whl", hashes = { sha256 = "00" } }]
+
+[tool.pip]
+note = "tool tables are ignored"
+"""
+
 
 def _write(path: Path, text: str) -> Path:
     path.write_text(text, encoding="utf-8")
@@ -129,13 +193,72 @@ def test_a_line_separator_inside_a_string_moves_no_header(tmp_path: Path, separa
     assert [(d.name, d.line) for d in parsed] == [("a", 1), ("b", 6)]
 
 
+def test_pylock_pins_index_releases_and_explains_the_rest(tmp_path: Path) -> None:
+    parsed = lockfiles.parse(_write(tmp_path / "pylock.toml", PYLOCK))
+    found = [(d.name, d.version, d.unpinned_reason, d.line) for d in parsed]
+    assert found == [
+        ("pyyaml", "5.3.1", None, 6),
+        ("numpy", "1.26.4", None, 12),  # one entry per environment: both are checked
+        ("numpy", "2.2.3", None, 22),
+        ("internal-tool", "3.0.0", None, 29),  # another index keeps its version
+        ("patched", None, "git source", 35),
+        ("my-app", None, "local path source", 43),
+        ("fork", None, "URL source", 47),
+        ("local-build", None, "local file source", 52),
+    ]
+
+
+@pytest.mark.parametrize(
+    ("name", "is_pylock"),
+    [
+        ("pylock.toml", True), ("pylock.dev.toml", True), ("pylock.py312-linux.toml", True),
+        ("pylock.a.b.toml", False), ("pylock..toml", False), ("pylock.toml.bak", False),
+        ("mypylock.toml", False), ("pylock.lock", False),
+    ],
+)  # fmt: skip
+def test_pylock_file_names_follow_pep_751(name: str, is_pylock: bool) -> None:
+    assert bool(lockfiles.PYLOCK_NAME.fullmatch(name)) is is_pylock
+
+
+def test_a_named_pylock_file_is_read_as_one(tmp_path: Path) -> None:
+    parsed = lockfiles.parse(_write(tmp_path / "pylock.dev.toml", PYLOCK))
+    assert [d.name for d in parsed if d.version] == ["pyyaml", "numpy", "numpy", "internal-tool"]
+
+
+@pytest.mark.parametrize(
+    ("header", "problem"),
+    [
+        ('lock-version = "2.0"\n', "has lock-version '2.0'; PatchSight reads lock-version 1"),
+        ("lock-version = 1.0\n", "has lock-version 1.0;"),
+        ("", "has no lock-version"),
+        ('lock-version = "1.0"\npackages = "none"\n', "'packages' key that is not an array"),
+    ],
+)
+def test_a_pylock_file_this_version_cannot_read_is_refused(
+    tmp_path: Path, header: str, problem: str
+) -> None:
+    """PEP 751: a tool MUST raise an error on a major lock-version it does not support."""
+    path = _write(tmp_path / "pylock.toml", header + 'created-by = "x"\n')
+    with pytest.raises(ValueError, match=re.escape(problem)):
+        lockfiles.parse(path)
+
+
+def test_a_later_minor_lock_version_is_read(tmp_path: Path) -> None:
+    text = PYLOCK.replace('lock-version = "1.0"', 'lock-version = "1.3"')
+    assert len(lockfiles.parse(_write(tmp_path / "pylock.toml", text))) == 8
+
+
 def test_invalid_toml_is_a_clear_error(tmp_path: Path) -> None:
     with pytest.raises(ValueError, match="not valid TOML"):
         lockfiles.parse(_write(tmp_path / "uv.lock", "[[package]\nname = "))
 
 
-def test_discovery_prefers_requirements_then_uv_then_poetry(tmp_path: Path) -> None:
+def test_discovery_prefers_requirements_then_uv_then_poetry_then_pylock(tmp_path: Path) -> None:
     assert lockfiles.find(tmp_path) is None
+    _write(tmp_path / "pylock.dev.toml", PYLOCK)
+    assert lockfiles.find(tmp_path) is None  # a named lock file is read only when passed
+    _write(tmp_path / "pylock.toml", PYLOCK)
+    assert lockfiles.find(tmp_path) == tmp_path / "pylock.toml"
     _write(tmp_path / "poetry.lock", POETRY_LOCK)
     assert lockfiles.find(tmp_path) == tmp_path / "poetry.lock"
     _write(tmp_path / "uv.lock", UV_LOCK)
@@ -167,3 +290,33 @@ def test_scan_finds_a_uv_lock_and_queries_only_pinned_packages(
     )
     assert explicit.exit_code == 2
     assert "no lockfile at" in explicit.output
+
+
+def test_scan_reads_a_named_pylock_file_and_queries_only_releases(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _write(tmp_path / "pylock.dev.toml", PYLOCK)
+    queried: list[list[tuple[str, str]]] = []
+
+    def fake_query(
+        packages: list[tuple[str, str]], client: object = None
+    ) -> dict[object, list[str]]:
+        queried.append(packages)
+        return {}
+
+    monkeypatch.setattr(run.osv_client, "query", fake_query)
+    lockfile = str(tmp_path / "pylock.dev.toml")
+    database = str(tmp_path / "missing.sqlite")
+    result = CliRunner().invoke(
+        app, ["scan", str(tmp_path), "--lockfile", lockfile, "--db", database]
+    )
+    assert queried == [
+        [("pyyaml", "5.3.1"), ("numpy", "1.26.4"), ("numpy", "2.2.3"), ("internal-tool", "3.0.0")]
+    ]
+    assert result.exit_code == 2  # no database here, after the lockfile was read
+    _write(tmp_path / "pylock.dev.toml", 'lock-version = "2.0"\n')
+    refused = CliRunner().invoke(
+        app, ["scan", str(tmp_path), "--lockfile", lockfile, "--db", database]
+    )
+    assert refused.exit_code == 2
+    assert "has lock-version '2.0'; PatchSight reads lock-version 1" in refused.output

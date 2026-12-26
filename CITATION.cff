@@ -15,7 +15,7 @@ abstract: >-
 authors:
   - alias: Niroj33
 version: 0.14.0
-date-released: "2026-12-25"
+date-released: "2026-12-26"
 license: Apache-2.0
 repository-code: "https://github.com/professor3333/PatchSight"
 url: "https://professor3333.github.io/PatchSight/"

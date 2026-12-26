@@ -20,6 +20,7 @@ LOCKFILES = {
     "poetry.lock",
     "pylock.toml",
     "pdm.lock",
+    "Pipfile.lock",
     "pyproject.toml",
     "Pipfile",
 }

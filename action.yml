@@ -11,7 +11,7 @@ inputs:
     required: false
     default: "."
   lockfile:
-    description: requirements.txt, uv.lock, poetry.lock or pylock.toml (or a named pylock.<name>.toml). By default, the first one found in path.
+    description: requirements.txt, uv.lock, poetry.lock, pylock.toml (or a named pylock.<name>.toml) or pdm.lock. By default, the first one found in path.
     required: false
     default: ""
   fail-on:

@@ -112,7 +112,7 @@ def test_every_exact_pin_is_read_whatever_its_decoration(
     assert found == {name: version for name, version, _ in pins}
 
 
-# --- uv.lock and poetry.lock -----------------------------------------------------------
+# --- uv.lock, poetry.lock and pylock.toml ----------------------------------------------
 
 WORKSPACE = "the project itself or a workspace member"
 UV_SOURCES = {"registry": ('{ registry = "https://pypi.org/simple" }', None),
@@ -125,27 +125,58 @@ UV_SOURCES = {"registry": ('{ registry = "https://pypi.org/simple" }', None),
 POETRY_SOURCES = {"pypi": (None, None), "legacy": ("legacy", None), "git": ("git", "git source"),
                   "url": ("url", "URL source"), "file": ("file", "local file source"),
                   "directory": ("directory", "local path source")}  # fmt: skip
-HEADERS = st.sampled_from(["[[package]]", "[[package]]  # pinned", "[[ package ]]", "[[package]] "])
+# pylock.toml (PEP 751): the source's lines, the reason it is unpinned, and whether it may
+# carry a version (a source tree must not).
+HASHES = 'hashes = { sha256 = "0" }'
+PYLOCK_SOURCES = {
+    "pypi": (['index = "https://pypi.org/simple"',
+              f'wheels = [{{ url = "https://files.example.org/x.whl", {HASHES} }}]'], None, True),
+    "index": (['index = "https://pypi.example.org/simple"',
+               f'sdist = {{ url = "https://files.example.org/x.tar.gz", {HASHES} }}'], None, True),
+    "vcs": (["[packages.vcs]", 'type = "git"', 'url = "https://github.com/o/r"',
+             'commit-id = "1"'], "git source", False),
+    "directory": (['directory = { path = "." }'], "local path source", False),
+    "archive": ([f'archive = {{ url = "https://example.org/x.tar.gz", {HASHES} }}'],
+                "URL source", True),
+    "archive path": ([f'archive = {{ path = "x.tar.gz", {HASHES} }}'], "local file source", True),
+    "local wheel": ([f'wheels = [{{ path = "dist/x.whl", {HASHES} }}]'], "local file source",
+                    True),
+}  # fmt: skip
+HEADERS = st.sampled_from(["[[{}]]", "[[{}]]  # pinned", "[[ {} ]]", "[[{}]] "])
 # A PyPI summary as poetry.lock copies it: TOML allows these line separators in a string.
 DESCRIPTIONS = st.text(st.sampled_from(["a", " ", "\u2028", "\u2029", "\x85"]), max_size=4)
 
 
 @st.composite
 def _locked(draw: st.DrawFn) -> tuple[str, str, list[tuple[str, str | None, str | None, int]]]:
-    """A uv.lock or poetry.lock, and per package: name, version if pinned, reason, line."""
-    kind = draw(st.sampled_from(["uv.lock", "poetry.lock"]))
-    names = draw(st.lists(NAMES, min_size=1, max_size=6, unique_by=canonical_package_name))
-    lines = ["version = 1"] if kind == "uv.lock" else ["# This file is generated."]
+    """A uv.lock, poetry.lock or pylock.toml, and per package: name, version if pinned,
+    reason, line. A pylock.toml may list one name more than once, as PEP 751 allows."""
+    kind = draw(st.sampled_from(["uv.lock", "poetry.lock", "pylock.toml"]))
+    unique = None if kind == "pylock.toml" else canonical_package_name
+    names = draw(st.lists(NAMES, min_size=1, max_size=6, unique_by=unique))
+    lines = {"uv.lock": ["version = 1"], "poetry.lock": ["# This file is generated."],
+             "pylock.toml": ['lock-version = "1.0"', 'created-by = "test"']}[kind]  # fmt: skip
+    table = "packages" if kind == "pylock.toml" else "package"
     expected = []
     for name in names:
         version = draw(VERSIONS)
         lines.append("")
         expected_line = len(lines) + 1
-        lines += [draw(HEADERS), f'name = "{name}"', f'version = "{version}"']
+        lines += [draw(HEADERS).format(table), f'name = "{name}"']
+        if kind == "pylock.toml":
+            source, reason, versioned = PYLOCK_SOURCES[
+                draw(st.sampled_from(sorted(PYLOCK_SOURCES)))
+            ]
+            lines += ([f'version = "{version}"'] if versioned else []) + source
+            lines += ["[packages.tool.example]", f'note = "{draw(DESCRIPTIONS)}"']
+            if draw(st.booleans()):
+                lines += ["[[packages.dependencies]]", 'name = "idna"']
+        else:
+            lines.append(f'version = "{version}"')
         if kind == "uv.lock":
             source, reason = UV_SOURCES[draw(st.sampled_from(sorted(UV_SOURCES)))]
             lines += [f"source = {source}", "[package.metadata]", "requires-dist = []"]
-        else:
+        elif kind == "poetry.lock":
             kind_of_source, reason = POETRY_SOURCES[draw(st.sampled_from(sorted(POETRY_SOURCES)))]
             lines += [f'description = "{draw(DESCRIPTIONS)}"', "", "[package.dependencies]",
                       'idna = ">=2.5"']  # fmt: skip
@@ -162,9 +193,9 @@ def _locked(draw: st.DrawFn) -> tuple[str, str, list[tuple[str, str | None, str 
 def test_every_locked_package_is_read_with_its_version_and_line(
     locked: tuple[str, str, list[tuple[str, str | None, str | None, int]]], ends: str
 ) -> None:
-    """Registry packages keep their exact version; git, URL, path and workspace packages are
-    unpinned with the reason; each points at its own [[package]] header, however written
-    and whatever its line ends."""
+    """Registry and index packages keep their exact version; git, URL, path and workspace
+    packages are unpinned with the reason; each points at its own [[package]] or
+    [[packages]] header, however written and whatever its line ends."""
     kind, text, expected = locked
     with tempfile.TemporaryDirectory() as directory:
         path = Path(directory) / kind

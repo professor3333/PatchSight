@@ -29,6 +29,8 @@ def _logical_lines(text: str) -> list[tuple[int, str]]:
     """Join backslash continuations and strip comments, keeping the first line number."""
     lines: list[tuple[int, str]] = []
     buffer, start = "", 0
+    # splitlines() on purpose, unlike the TOML lockfiles: pip reads a requirements file with
+    # content.splitlines(), so a requirement after a U+2028 is one pip installs too.
     for number, raw in enumerate(text.splitlines(), 1):
         stripped = _COMMENT.sub("", raw).rstrip()
         if not buffer:

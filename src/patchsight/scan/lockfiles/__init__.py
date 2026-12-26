@@ -1,8 +1,9 @@
 """Lockfile parsers. Each returns the pinned dependencies, and the unpinned ones with why.
 
-* ``uv.lock``, ``poetry.lock`` and ``pylock.toml`` (PEP 751, also ``pylock.<name>.toml``):
-  TOML lockfiles that pin every package, direct and transitive. Packages from git, URLs or
-  local paths are listed as unpinned, because no PyPI release version describes them.
+* ``uv.lock``, ``poetry.lock``, ``pylock.toml`` (PEP 751, also ``pylock.<name>.toml``) and
+  ``pdm.lock``: TOML lockfiles that pin every package, direct and transitive. Packages from
+  git, URLs or local paths are listed as unpinned, because no PyPI release version
+  describes them.
 * Any other file is read as a pip requirements file (``requirements``).
 
 Without an explicit lockfile, the first of ``DISCOVERY_ORDER`` in the project is used.
@@ -16,7 +17,7 @@ from pathlib import Path
 
 from pydantic import BaseModel, ConfigDict
 
-DISCOVERY_ORDER = ("requirements.txt", "uv.lock", "poetry.lock", "pylock.toml")
+DISCOVERY_ORDER = ("requirements.txt", "uv.lock", "poetry.lock", "pylock.toml", "pdm.lock")
 # File names PEP 751 allows: pylock.toml, and pylock.<name>.toml for a named lock file.
 PYLOCK_NAME = re.compile(r"pylock\.([^.]+\.)?toml")
 
@@ -47,6 +48,10 @@ def parse(path: Path) -> list[Dependency]:
         from patchsight.scan.lockfiles import poetry
 
         return poetry.parse(path)
+    if path.name == "pdm.lock":
+        from patchsight.scan.lockfiles import pdm
+
+        return pdm.parse(path)
     if PYLOCK_NAME.fullmatch(path.name):
         from patchsight.scan.lockfiles import pylock
 

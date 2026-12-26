@@ -1,5 +1,5 @@
 """Shared reading for TOML lockfiles that list their packages as an array of tables:
-``[[package]]`` in uv.lock and poetry.lock, ``[[packages]]`` in pylock.toml."""
+``[[package]]`` in uv.lock, poetry.lock and pdm.lock, ``[[packages]]`` in pylock.toml."""
 
 import re
 import tomllib

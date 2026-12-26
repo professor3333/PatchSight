@@ -135,8 +135,8 @@ def scan(
         typer.Option(
             "--lockfile",
             "--requirements",
-            help="requirements.txt, uv.lock or poetry.lock (default: the first found, in "
-            "that order).",
+            help="requirements.txt, uv.lock, poetry.lock or pylock.toml, also a named "
+            "pylock.<name>.toml (default: the first found, in that order).",
         ),
     ] = None,
     database: Annotated[
@@ -307,7 +307,7 @@ def vex(
     ] = Path("patchsight-vex.toml"),
     lockfile_option: Annotated[
         Path | None,
-        typer.Option("--lockfile", help="requirements.txt, uv.lock or poetry.lock."),
+        typer.Option("--lockfile", help="requirements.txt, uv.lock, poetry.lock or pylock.toml."),
     ] = None,
     database: Annotated[
         Path | None,

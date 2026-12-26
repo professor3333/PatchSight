@@ -44,4 +44,5 @@ body:
         - requirements.txt
         - uv.lock
         - poetry.lock
+        - pylock.toml
         - not relevant

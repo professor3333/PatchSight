@@ -112,7 +112,7 @@ def test_every_exact_pin_is_read_whatever_its_decoration(
     assert found == {name: version for name, version, _ in pins}
 
 
-# --- uv.lock, poetry.lock and pylock.toml ----------------------------------------------
+# --- uv.lock, poetry.lock, pylock.toml and pdm.lock -------------------------------------
 
 WORKSPACE = "the project itself or a workspace member"
 UV_SOURCES = {"registry": ('{ registry = "https://pypi.org/simple" }', None),
@@ -142,6 +142,15 @@ PYLOCK_SOURCES = {
     "local wheel": ([f'wheels = [{{ path = "dist/x.whl", {HASHES} }}]'], "local file source",
                     True),
 }  # fmt: skip
+# pdm.lock: the source's lines and the reason it is unpinned. PDM writes a version for each.
+PDM_SOURCES = {"pypi": ([], None),
+               "git": (['git = "https://github.com/o/r"', 'ref = "main"', 'revision = "1"'],
+                       "git source"),
+               "hg": (['hg = "https://hg.example.org/r"'], "hg source"),
+               "path": (['path = "./x"'], "local path source"),
+               "editable": (['path = "./x"', "editable = true"], "local path source"),
+               "url": (['url = "https://example.org/x.whl"'], "URL source"),
+               "file url": (['url = "file:///w/x.whl"'], "local file source")}  # fmt: skip
 HEADERS = st.sampled_from(["[[{}]]", "[[{}]]  # pinned", "[[ {} ]]", "[[{}]] "])
 # A PyPI summary as poetry.lock copies it: TOML allows these line separators in a string.
 DESCRIPTIONS = st.text(st.sampled_from(["a", " ", "\u2028", "\u2029", "\x85"]), max_size=4)
@@ -149,13 +158,16 @@ DESCRIPTIONS = st.text(st.sampled_from(["a", " ", "\u2028", "\u2029", "\x85"]), 
 
 @st.composite
 def _locked(draw: st.DrawFn) -> tuple[str, str, list[tuple[str, str | None, str | None, int]]]:
-    """A uv.lock, poetry.lock or pylock.toml, and per package: name, version if pinned,
-    reason, line. A pylock.toml may list one name more than once, as PEP 751 allows."""
-    kind = draw(st.sampled_from(["uv.lock", "poetry.lock", "pylock.toml"]))
-    unique = None if kind == "pylock.toml" else canonical_package_name
+    """A uv.lock, poetry.lock, pylock.toml or pdm.lock, and per package: name, version if
+    pinned, reason, line. A pylock.toml may list one name more than once, as PEP 751 allows,
+    and a pdm.lock does for a package with extras."""
+    kind = draw(st.sampled_from(["uv.lock", "poetry.lock", "pylock.toml", "pdm.lock"]))
+    unique = None if kind in ("pylock.toml", "pdm.lock") else canonical_package_name
     names = draw(st.lists(NAMES, min_size=1, max_size=6, unique_by=unique))
     lines = {"uv.lock": ["version = 1"], "poetry.lock": ["# This file is generated."],
-             "pylock.toml": ['lock-version = "1.0"', 'created-by = "test"']}[kind]  # fmt: skip
+             "pylock.toml": ['lock-version = "1.0"', 'created-by = "test"'],
+             "pdm.lock": ["[metadata]", 'lock_version = "4.6.0"', "", "[[metadata.targets]]",
+                          'requires_python = ">=3.12"']}[kind]  # fmt: skip
     table = "packages" if kind == "pylock.toml" else "package"
     expected = []
     for name in names:
@@ -176,6 +188,12 @@ def _locked(draw: st.DrawFn) -> tuple[str, str, list[tuple[str, str | None, str 
         if kind == "uv.lock":
             source, reason = UV_SOURCES[draw(st.sampled_from(sorted(UV_SOURCES)))]
             lines += [f"source = {source}", "[package.metadata]", "requires-dist = []"]
+        elif kind == "pdm.lock":
+            source, reason = PDM_SOURCES[draw(st.sampled_from(sorted(PDM_SOURCES)))]
+            if draw(st.booleans()):
+                lines.append('extras = ["socks"]')
+            lines += [f'summary = "{draw(DESCRIPTIONS)}"', *source, "files = [",
+                      '    {file = "x.whl", hash = "sha256:0"},', "]"]  # fmt: skip
         elif kind == "poetry.lock":
             kind_of_source, reason = POETRY_SOURCES[draw(st.sampled_from(sorted(POETRY_SOURCES)))]
             lines += [f'description = "{draw(DESCRIPTIONS)}"', "", "[package.dependencies]",

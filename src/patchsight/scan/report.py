@@ -50,7 +50,9 @@ def render_text(
     now: datetime | None = None,
     upgrades: Sequence[Suggestion] = (),
 ) -> str:
-    pinned = [d for d in dependencies if d.version]
+    # Releases checked, as OSV is asked: a release locked twice (pdm.lock extras, or one
+    # pylock.toml entry per environment) counts once.
+    pinned = {(d.name, d.version) for d in dependencies if d.version}
     unpinned = [d for d in dependencies if not d.version]
     lines = [
         f"Lockfile: {lockfile} ({len(pinned)} pinned, {len(unpinned)} unpinned)   "
@@ -177,7 +179,9 @@ def render_markdown(
     """A report for a pull-request comment or a job summary. Every verdict is counted; if
     the list would pass ``limit`` characters, the least urgent rows are left out and the
     report says how many, so no alert disappears without a trace."""
-    pinned = [d for d in dependencies if d.version]
+    # Releases checked, as OSV is asked: a release locked twice (pdm.lock extras, or one
+    # pylock.toml entry per environment) counts once.
+    pinned = {(d.name, d.version) for d in dependencies if d.version}
     unpinned = [d for d in dependencies if not d.version]
     ordered = order(alerts)
     groups = {v: [a for a in ordered if a.verdict == v] for v in DISPLAY_ORDER}

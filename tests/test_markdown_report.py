@@ -7,7 +7,7 @@ from hypothesis import strategies as st
 
 from patchsight.scan.ast_scanner import Location
 from patchsight.scan.lockfiles import Dependency
-from patchsight.scan.report import MARKDOWN_MARKER, render_markdown
+from patchsight.scan.report import MARKDOWN_MARKER, render_markdown, render_text
 from patchsight.scan.verdicts import DISPLAY_ORDER, Alert, Verdict, order
 
 NOW = datetime(2026, 11, 20, tzinfo=UTC)
@@ -105,6 +105,14 @@ def test_no_alert_is_listed_after_a_more_urgent_one_was_left_out(
     assert listed == ids[: len(listed)]
     if len(listed) < len(ids):
         assert f"{len(ids) - len(listed)} alerts are counted above but not listed" in text
+
+
+def test_a_release_locked_twice_is_counted_once() -> None:
+    """pdm.lock writes a package with extras again, and a pylock.toml may lock one release
+    once per environment: the header counts the releases checked, not the entries."""
+    twice = [*DEPENDENCIES, DEPENDENCIES[0].model_copy(update={"line": 9})]
+    assert "(1 pinned, 1 unpinned)" in render_text([], twice, "pdm.lock", META, now=NOW)
+    assert "(1 pinned, 1 unpinned)" in render_markdown([], twice, "pdm.lock", META, now=NOW)
 
 
 def test_a_stale_database_is_flagged() -> None:

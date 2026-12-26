@@ -6,11 +6,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.15.0] - 2026-12-26
+
 ### Added
 
-- `scan` and `vex` read `pylock.toml`, the standard lockfile of [PEP 751](https://peps.python.org/pep-0751/) that `pip lock` and `uv export` write. It is found after `requirements.txt`, `uv.lock` and `poetry.lock`; a named `pylock.<name>.toml` is read when passed with `--lockfile`. Packages from an index keep their version, a package locked once per environment is checked at each version, and VCS, directory and archive sources are listed as unpinned with the reason. A file with a `lock-version` other than 1.x is refused, as PEP 751 requires. The pre-commit hook runs when one changes.
+- `scan` and `vex` read `pylock.toml`, the standard lockfile of [PEP 751](https://peps.python.org/pep-0751/) that `pip lock` and `uv export` write. It is found after `requirements.txt`, `uv.lock` and `poetry.lock`; a named `pylock.<name>.toml` is read when passed with `--lockfile`. Packages from an index keep their version, a package locked once per environment is checked at each version, and VCS, directory and archive sources are listed as unpinned with the reason. A file with a `lock-version` other than 1.x is refused, as PEP 751 requires.
 - `scan` and `vex` read `pdm.lock`, found after `pylock.toml`. Releases keep their version; git and other VCS, local path and URL sources are listed as unpinned, though PDM records a version for them. A package with extras, which PDM writes a second time, is checked once, and the report's header counts each release checked once, however often a lockfile lists it.
 - `scan` and `vex` read `Pipfile.lock` (pipenv), found last: the packages of `default` and then `develop`, each at the line of its key. An exact `==` release keeps its version; git and other VCS, `path` and `file` sources are listed as unpinned with the reason.
+- The pre-commit hook also runs when a `pylock.toml`, `pdm.lock` or `Pipfile.lock` changes.
 
 ### Fixed
 
@@ -174,7 +177,8 @@ Found by the new reachability fixtures, so that none of them is falsely suppress
 - `--fail-on <verdict>` for CI gates.
 - `patchsight db update` downloads the current symbol database over HTTPS, checks its SHA-256 and schema, and swaps it in; `db info` says which database a scan uses.
 
-[Unreleased]: https://github.com/professor3333/PatchSight/compare/v0.14.0...HEAD
+[Unreleased]: https://github.com/professor3333/PatchSight/compare/v0.15.0...HEAD
+[0.15.0]: https://github.com/professor3333/PatchSight/compare/v0.14.0...v0.15.0
 [0.14.0]: https://github.com/professor3333/PatchSight/compare/v0.13.0...v0.14.0
 [0.13.0]: https://github.com/professor3333/PatchSight/compare/v0.12.0...v0.13.0
 [0.12.0]: https://github.com/professor3333/PatchSight/compare/v0.11.1...v0.12.0

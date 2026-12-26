@@ -212,7 +212,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: professor3333/PatchSight@v0.14.0
+      - uses: professor3333/PatchSight@v0.15.0
         with:
           fail-on: called   # fail the job if any alert is CALLED
           comment: "true"   # keep one pull-request comment up to date
@@ -242,7 +242,7 @@ With [pre-commit](https://pre-commit.com), the hook scans the project when a com
 # .pre-commit-config.yaml
 repos:
   - repo: https://github.com/professor3333/PatchSight
-    rev: v0.14.0
+    rev: v0.15.0
     hooks:
       - id: patchsight
         # args: [--fail-on, unknown]   # to stop on UNKNOWN alerts too
@@ -404,7 +404,7 @@ The offline pipeline is `python -m patchsight.pipeline <command>`.
 - [x] The proposal's definition of done, checked item by item: 13 of 15 conditions met, 1 met with exceptions and 1 not met, because the injection suite finds attacks that work ([page](docs/definition-of-done.md))
 - [x] Tracing of every model run, and an operations dashboard: Kaggle sessions, quota against each daily cap, and what the database holds ([report](docs/reports/operations.md))
 - [x] **On PyPI:** [`pip install patchsight`](https://pypi.org/project/patchsight/), published from CI with Trusted Publishing and a required approval, and every file has signed provenance ([how to check](SECURITY.md#verifying-what-you-download))
-- [x] **SARIF output and a GitHub Action, with a pull-request comment** (`professor3333/PatchSight@v0.14.0`), with a [smoke test](.github/workflows/action-smoke.yml) on every change
+- [x] **SARIF output and a GitHub Action, with a pull-request comment** (`professor3333/PatchSight@v0.15.0`), with a [smoke test](.github/workflows/action-smoke.yml) on every change
 - [x] Python gold set: 60 entries, frozen before labelling and scored once, as declared beforehand. The target is **missed** ([result](docs/evaluation.md#python-gold-set-f1)). It is not a human gold standard: a language model helped with the second round and decided the 35 disagreements ([how it was labelled](docs/labelling-guideline.md#how-python-gold-v1-was-labelled))
 - [ ] Fix-commit locator agent: built, bounded and evaluated ([ADR 0011](docs/adr/0011-fix-commit-locator-agent.md#result-2026-11-30)): 40.0% exact and 11.5% wrong against targets of 70% and 5%. A second evaluation on a fresh sample ([ADR 0020](docs/adr/0020-locator-agent-v2-declared.md#result-2026-12-01)) found 54.0% and was wrong on 9.0%, counting a commit that makes the linked fix's change. Both missed, so it builds no records
 - [x] **Manual overrides:** reviewed corrections in [`overrides/`](overrides/README.md) beat the model's answer wherever a record is read, and a [wrong-symbol report](https://github.com/professor3333/PatchSight/issues/new?template=wrong_symbols.yml) asks for the correction in their terms ([ADR 0021](docs/adr/0021-manual-overrides.md))

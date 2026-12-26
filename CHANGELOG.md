@@ -9,6 +9,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Added
 
 - `scan` and `vex` read `pylock.toml`, the standard lockfile of [PEP 751](https://peps.python.org/pep-0751/) that `pip lock` and `uv export` write. It is found after `requirements.txt`, `uv.lock` and `poetry.lock`; a named `pylock.<name>.toml` is read when passed with `--lockfile`. Packages from an index keep their version, a package locked once per environment is checked at each version, and VCS, directory and archive sources are listed as unpinned with the reason. A file with a `lock-version` other than 1.x is refused, as PEP 751 requires. The pre-commit hook runs when one changes.
+- `scan` and `vex` read `pdm.lock`, found after `pylock.toml`. Releases keep their version; git and other VCS, local path and URL sources are listed as unpinned, though PDM records a version for them. A package with extras, which PDM writes a second time, is checked once, and the report's header counts each release checked once, however often a lockfile lists it.
 
 ### Fixed
 

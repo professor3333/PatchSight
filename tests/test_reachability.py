@@ -19,6 +19,7 @@ LOCKFILES = {
     "uv.lock",
     "poetry.lock",
     "pylock.toml",
+    "pdm.lock",
     "pyproject.toml",
     "Pipfile",
 }

@@ -135,8 +135,9 @@ def scan(
         typer.Option(
             "--lockfile",
             "--requirements",
-            help="requirements.txt, uv.lock, poetry.lock, pylock.toml or pdm.lock, also a "
-            "named pylock.<name>.toml (default: the first found, in that order).",
+            help="requirements.txt, uv.lock, poetry.lock, pylock.toml, pdm.lock or "
+            "Pipfile.lock, also a named pylock.<name>.toml (default: the first found, in that "
+            "order).",
         ),
     ] = None,
     database: Annotated[
@@ -309,7 +310,7 @@ def vex(
         Path | None,
         typer.Option(
             "--lockfile",
-            help="requirements.txt, uv.lock, poetry.lock, pylock.toml or pdm.lock.",
+            help="requirements.txt, uv.lock, poetry.lock, pylock.toml, pdm.lock or Pipfile.lock.",
         ),
     ] = None,
     database: Annotated[

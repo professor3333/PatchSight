@@ -32,7 +32,7 @@ flowchart TB
         Q -- fail --> X["GitHub issue"]
     end
     subgraph HOT["Hot path: patchsight scan, no LLM, no server"]
-        L["Lockfile<br/>requirements.txt, uv.lock, poetry.lock"] --> M["OSV querybatch"]
+        L["Lockfile<br/>requirements.txt, uv.lock,<br/>poetry.lock, pylock.toml"] --> M["OSV querybatch"]
         M --> N["Join with the cached database"]
         N --> O["AST scan of your code"]
         O --> V["Verdict and evidence per alert"]
@@ -98,7 +98,7 @@ No third-party source code is stored: only names, paths, line ranges and commit 
 
 `patchsight scan` does six things, in order:
 
-1. **Parse the lockfile.** `requirements.txt` (with `-r` includes, markers and hashes), `uv.lock` and `poetry.lock`. Only exact pins give a version; anything else is reported as unpinned (`scan/lockfiles/`).
+1. **Parse the lockfile.** `requirements.txt` (with `-r` includes, markers and hashes), `uv.lock`, `poetry.lock` and `pylock.toml` (PEP 751; a named `pylock.<name>.toml` when passed with `--lockfile`). Only exact pins give a version; anything else is reported as unpinned (`scan/lockfiles/`).
 2. **Ask OSV.** One `querybatch` request to `api.osv.dev` with package names and versions only (`scan/osv_client.py`).
 3. **Join with the database.** Through the alias table, so all IDs of one vulnerability become one alert.
 4. **Scan your code.** The standard library `ast` module finds imports and references: aliases, from-imports, attribute chains, names passed as arguments, and dynamic use such as `getattr` with a computed name or `importlib` (`scan/ast_scanner.py`). It also records what could reach vulnerable code unseen, each of which withholds "not called": unused from-imports (possible re-exports), attributes of objects it cannot type, and names inside template tags, in Python strings and template files. It also reads the files that start processes (Dockerfiles, Procfiles, scripts, CI workflows): a package named there is never "not imported" or "not called" ([ADR 0012](adr/0012-packages-run-as-commands.md)).

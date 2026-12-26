@@ -14,7 +14,14 @@ from patchsight.scan import osv_client
 
 REPO = Path(__file__).resolve().parents[1]
 FIXTURES = REPO / reachability.FIXTURES
-LOCKFILES = {"requirements.txt", "uv.lock", "poetry.lock", "pyproject.toml", "Pipfile"}
+LOCKFILES = {
+    "requirements.txt",
+    "uv.lock",
+    "poetry.lock",
+    "pylock.toml",
+    "pyproject.toml",
+    "Pipfile",
+}
 
 
 @pytest.fixture(scope="module")
